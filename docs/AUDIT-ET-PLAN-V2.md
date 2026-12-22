@@ -14,8 +14,14 @@
 > simulé : import, région, ligne de texte, citation, visionneuse, vérification, échange
 > d'annotations, renommage, corpus, rafraîchissement, collection interrompue et reprise.
 >
-> Reste à faire, hors du code : essayer sur un vrai téléphone ; vérifier Gallica, inaccessible depuis l'environnement de travail ; publier
-> la version ; la soumettre au catalogue ; la faire utiliser par trois à cinq chercheurs.
+> Gallica a été vérifiée sur deux documents par ses nouvelles adresses
+> (`openapi.bnf.fr`) : import, texte, région, image et citation. Elle limite les
+> manifestes à cinq par minute, ce qui rend lents les imports de grandes collections.
+>
+> Reste à faire, hors du code : essayer sur un vrai téléphone, Android et iOS (un
+> émulateur Android a été tenté, Obsidian s'y fermait avant l'installation du plugin,
+> faute d'accélération matérielle) ; publier la version ; la soumettre au catalogue ;
+> la faire utiliser par trois à cinq chercheurs.
 
 ## Résumé
 
