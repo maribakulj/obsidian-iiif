@@ -51,6 +51,7 @@ export function describeSource(fm: Record<string, unknown>): SourceDescription {
     repository: textField(fm, "repository"),
     shelfmark: textField(fm, "shelfmark"),
     rights: textField(fm, "rights"),
+    homepage: textField(fm, "homepage"),
     attribution: textField(fm, "attribution"),
   };
 }
@@ -74,6 +75,7 @@ export function describeFragmentSource(ctx: PluginContext, note: FragmentNote): 
     repository: current.repository ?? copy.repository,
     shelfmark: current.shelfmark ?? copy.shelfmark,
     rights: current.rights ?? copy.rights,
+    homepage: current.homepage ?? copy.homepage,
     attribution: current.attribution ?? copy.attribution,
   };
 }

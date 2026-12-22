@@ -1,6 +1,7 @@
 import { TFile, TFolder, type Vault } from "obsidian";
 import type { PluginContext } from "../context.ts";
 import type { RequestOptions } from "../core/http/client.ts";
+import { manifestAddress } from "../core/iiif/address.ts";
 import { parseManifest } from "../core/iiif/parser.ts";
 import type { IIIFManifest } from "../core/iiif/types.ts";
 import { sha256 } from "../core/util/hash.ts";
@@ -18,9 +19,10 @@ export async function loadManifest(
   url: string,
   opts: RequestOptions = {},
 ): Promise<LoadedManifest> {
-  const { data, text } = await ctx.http.json(url, opts);
+  const address = manifestAddress(url);
+  const { data, text } = await ctx.http.json(address, opts);
   const manifest = parseManifest(data, { preferredLanguages: ctx.settings.preferredLanguages });
-  return { manifest, url: url.trim(), text };
+  return { manifest, url: address, text };
 }
 
 // ---------- Source notes ----------

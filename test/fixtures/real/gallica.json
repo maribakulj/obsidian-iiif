@@ -1,0 +1,631 @@
+{
+ "@context": "http://iiif.io/api/presentation/3/context.json",
+ "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/manifest.json",
+ "type": "Manifest",
+ "label": {
+  "fr": [
+   "BnF, département Littérature et art, 4-Z-1628 (A,2)"
+  ]
+ },
+ "provider": [
+  {
+   "id": "https://gallica.bnf.fr/",
+   "type": "Agent",
+   "label": {
+    "fr": [
+     "BNF Gallica"
+    ]
+   },
+   "homepage": [
+    {
+     "id": "https://gallica.bnf.fr",
+     "type": "Text",
+     "label": {
+      "fr": [
+       "Page d'accueil Gallica"
+      ],
+      "en": [
+       "Homepage for BNF Gallica Project"
+      ]
+     }
+    }
+   ],
+   "logo": [
+    {
+     "id": "https://gallica.bnf.fr/mbImage/logos/logo-bnf.png",
+     "type": "Image",
+     "format": "image/png"
+    }
+   ],
+   "seeAlso": [
+    {
+     "id": "https://gallica.bnf.fr/edit/und/conditions-dutilisation-des-contenus-de-gallica",
+     "type": "Text",
+     "label": {
+      "fr": [
+       "Conditions d'utilisation des contenus de Gallica"
+      ],
+      "en": [
+       "Gallica's contents terms and conditions of use"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "behavior": [
+  "paged"
+ ],
+ "homepage": [
+  {
+   "id": "https://gallica.bnf.fr/ark:/12148/bpt6k1264641j",
+   "type": "Text",
+   "label": {
+    "fr": [
+     "Relatif à"
+    ],
+    "en": [
+     "Relates to"
+    ]
+   }
+  }
+ ],
+ "thumbnail": [
+  {
+   "id": "https://openapi.bnf.fr/image/iiif/gallica/1.0.0/image/v3/ark:/12148/bpt6k1264641j/f12/full/,120/0/default.webp",
+   "type": "Image",
+   "format": "image/webp",
+   "service": [
+    {
+     "id": "https://openapi.bnf.fr/image/iiif/gallica/1.0.0/image/v3/ark:/12148/bpt6k1264641j/f12",
+     "type": "ImageService3",
+     "profile": "level2"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "fr": [
+   "Oeuvres complètes de Victor Hugo. Roman. 2 / [publiées par Paul Meurice, puis par Gustave Simon]"
+  ]
+ },
+ "metadata": [
+  {
+   "label": {
+    "fr": [
+     "Langue"
+    ],
+    "en": [
+     "Language"
+    ]
+   },
+   "value": {
+    "fr": [
+     "Français"
+    ],
+    "en": [
+     "French"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Dépôt"
+    ],
+    "en": [
+     "Repository"
+    ]
+   },
+   "value": {
+    "fr": [
+     "Bibliothèque nationale de France"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Numérisation par"
+    ],
+    "en": [
+     "Digitised by"
+    ]
+   },
+   "value": {
+    "fr": [
+     "Bibliothèque nationale de France"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Source images"
+    ],
+    "en": [
+     "Images source"
+    ]
+   },
+   "value": {
+    "fr": [
+     "https://gallica.bnf.fr/ark:/12148/bpt6k1264641j"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Source métadonnées"
+    ],
+    "en": [
+     "Metadata source"
+    ]
+   },
+   "value": {
+    "fr": [
+     "http://oai.bnf.fr/oai2/OAIHandler?verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:bnf.fr:gallica/ark:/12148/bpt6k1264641j"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Titre"
+    ],
+    "en": [
+     "Title"
+    ]
+   },
+   "value": {
+    "fr": [
+     "Oeuvres complètes de Victor Hugo. Roman. 2 / [publiées par Paul Meurice, puis par Gustave Simon]"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Relation"
+    ],
+    "en": [
+     "Relation"
+    ]
+   },
+   "value": {
+    "fr": [
+     "Notice d'ensemble : http://catalogue.bnf.fr/ark:/12148/cb313699180",
+     "Notice du catalogue : http://catalogue.bnf.fr/ark:/12148/cb313699180"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Cote"
+    ],
+    "en": [
+     "Shelfmark"
+    ]
+   },
+   "value": {
+    "fr": [
+     "Bibliothèque nationale de France, département Littérature et art, 4-Z-1628 (A,2)"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Format"
+    ],
+    "en": [
+     "Format"
+    ]
+   },
+   "value": {
+    "fr": [
+     "9 vol. : portr., pl., fig., fac-sim. en noir et en coul. ; gr. in-8",
+     "Nombre total de vues : 522"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Type"
+    ],
+    "en": [
+     "Type"
+    ]
+   },
+   "value": {
+    "fr": [
+     "monographie imprimée"
+    ],
+    "en": [
+     "text",
+     "printed monograph"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Créateur"
+    ],
+    "en": [
+     "Creator"
+    ]
+   },
+   "value": {
+    "fr": [
+     "Hugo, Victor (1802-1885). Auteur du texte"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Contributeur"
+    ],
+    "en": [
+     "Contributor"
+    ]
+   },
+   "value": {
+    "fr": [
+     "Simon, Gustave (1848-1928). Éditeur scientifique",
+     "Meurice, Paul (1818-1905). Éditeur scientifique"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Description"
+    ],
+    "en": [
+     "Description"
+    ]
+   },
+   "value": {
+    "fr": [
+     "Contient une table des matières",
+     "Avec mode texte"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Editeur"
+    ],
+    "en": [
+     "Publisher"
+    ]
+   },
+   "value": {
+    "fr": [
+     "Ollendorff (Paris)"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Date"
+    ],
+    "en": [
+     "Date"
+    ]
+   },
+   "value": {
+    "fr": [
+     "1904-1924"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Type document"
+    ],
+    "en": [
+     "Document Type"
+    ]
+   },
+   "value": {
+    "fr": [
+     "Livre"
+    ],
+    "en": [
+     "Book"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Date de mise en ligne"
+    ],
+    "en": [
+     "Date of online publication"
+    ]
+   },
+   "value": {
+    "fr": [
+     "2016/08/29"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Taux OCR"
+    ],
+    "en": [
+     "OCR rate"
+    ]
+   },
+   "value": {
+    "fr": [
+     "99.15 %"
+    ]
+   }
+  },
+  {
+   "label": {
+    "fr": [
+     "Classification Dewey"
+    ],
+    "en": [
+     "Dewey classification"
+    ]
+   },
+   "value": {
+    "fr": [
+     "84"
+    ]
+   }
+  }
+ ],
+ "start": {
+  "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas",
+  "type": "Canvas"
+ },
+ "rights": "http://rightsstatements.org/vocab/NoC-NC/1.0/",
+ "requiredStatement": {
+  "label": {
+   "en": [
+    "Attribution"
+   ],
+   "fr": [
+    "Source"
+   ]
+  },
+  "value": {
+   "fr": [
+    "Bibliothèque nationale de France, département Littérature et art, 4-Z-1628 (A,2)"
+   ]
+  }
+ },
+ "seeAlso": [
+  {
+   "id": "http://oai.bnf.fr/oai2/OAIHandler?verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:bnf.fr:gallica/ark:/12148/bpt6k1264641j",
+   "type": "Dataset",
+   "label": {
+    "en": [
+     "Bibliographic Description in XML"
+    ],
+    "fr": [
+     "Description bibliographique en XML"
+    ]
+   },
+   "format": "application/xml",
+   "profile": "http://www.openarchives.org/OAI/2.0/"
+  }
+ ],
+ "items": [
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas",
+   "type": "Canvas",
+   "label": {
+    "fr": [
+     "NP"
+    ]
+   },
+   "height": 4616,
+   "width": 2920,
+   "thumbnail": [
+    {
+     "id": "https://openapi.bnf.fr/image/iiif/gallica/1.0.0/image/v3/ark:/12148/bpt6k1264641j/f12/full/,120/0/default.webp",
+     "type": "Image",
+     "format": "image/webp"
+    }
+   ],
+   "items": [
+    {
+     "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas/annotationpage/1",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas/annotationpage/1/annotation/1",
+       "type": "Annotation",
+       "motivation": "painting",
+       "metadata": [
+        {
+         "label": {
+          "en": [
+           "DPI"
+          ],
+          "fr": [
+           "PPP"
+          ]
+         },
+         "value": {
+          "en": [
+           "157"
+          ],
+          "fr": [
+           "157"
+          ]
+         }
+        },
+        {
+         "label": {
+          "en": [
+           "description"
+          ],
+          "fr": [
+           "description"
+          ]
+         },
+         "value": {
+          "en": [
+           "cover"
+          ],
+          "fr": [
+           "cover"
+          ]
+         }
+        }
+       ],
+       "body": {
+        "id": "https://openapi.bnf.fr/image/iiif/gallica/1.0.0/image/v3/ark:/12148/bpt6k1264641j/f12/full/max/0/default.webp",
+        "type": "Image",
+        "label": {
+         "fr": [
+          "T0000012.jp2"
+         ]
+        },
+        "format": "image/webp",
+        "height": 4616,
+        "width": 2920,
+        "service": [
+         {
+          "id": "https://openapi.bnf.fr/image/iiif/gallica/1.0.0/image/v3/ark:/12148/bpt6k1264641j/f12",
+          "type": "ImageService3",
+          "profile": "level2"
+         }
+        ]
+       },
+       "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing.json",
+     "type": "AnnotationPage"
+    }
+   ],
+   "seeAlso": [
+    {
+     "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/alto.xml",
+     "type": "Text",
+     "label": {
+      "none": [
+       "ALTO XML"
+      ]
+     },
+     "format": "application/xml",
+     "profile": "http://www.loc.gov/standards/alto/"
+    }
+   ]
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f30/canvas",
+   "type": "Canvas",
+   "label": {
+    "fr": [
+     "9",
+     "9"
+    ]
+   },
+   "height": 4592,
+   "width": 2752,
+   "thumbnail": [
+    {
+     "id": "https://openapi.bnf.fr/image/iiif/gallica/1.0.0/image/v3/ark:/12148/bpt6k1264641j/f30/full/,120/0/default.webp",
+     "type": "Image",
+     "format": "image/webp"
+    }
+   ],
+   "items": [
+    {
+     "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f30/canvas/annotationpage/1",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f30/canvas/annotationpage/1/annotation/1",
+       "type": "Annotation",
+       "motivation": "painting",
+       "metadata": [
+        {
+         "label": {
+          "en": [
+           "DPI"
+          ],
+          "fr": [
+           "PPP"
+          ]
+         },
+         "value": {
+          "en": [
+           "157"
+          ],
+          "fr": [
+           "157"
+          ]
+         }
+        }
+       ],
+       "body": {
+        "id": "https://openapi.bnf.fr/image/iiif/gallica/1.0.0/image/v3/ark:/12148/bpt6k1264641j/f30/full/max/0/default.webp",
+        "type": "Image",
+        "label": {
+         "fr": [
+          "T0000030.jp2"
+         ]
+        },
+        "format": "image/webp",
+        "height": 4592,
+        "width": 2752,
+        "service": [
+         {
+          "id": "https://openapi.bnf.fr/image/iiif/gallica/1.0.0/image/v3/ark:/12148/bpt6k1264641j/f30",
+          "type": "ImageService3",
+          "profile": "level2"
+         }
+        ]
+       },
+       "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f30/canvas"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f30/annotationpage/supplementing.json",
+     "type": "AnnotationPage"
+    }
+   ],
+   "seeAlso": [
+    {
+     "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f30/alto.xml",
+     "type": "Text",
+     "label": {
+      "none": [
+       "ALTO XML"
+      ]
+     },
+     "format": "application/xml",
+     "profile": "http://www.loc.gov/standards/alto/"
+    }
+   ]
+  }
+ ],
+ "structures": []
+}

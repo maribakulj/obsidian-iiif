@@ -6,6 +6,7 @@
 
 import { upgrade } from "@iiif/parser/upgrader";
 import { idOf, isObject, readTargets, readXywh, resolveRegion, str } from "../annotation/target.ts";
+import { enrichFrontmatter, titleInMetadata } from "../note/metadata-enrichment.ts";
 import { htmlToText } from "../text/html.ts";
 import { allLabels, pickLabel, type LanguagePickOptions } from "./language.ts";
 import type {
@@ -63,18 +64,20 @@ export function detectKind(raw: unknown): "Manifest" | "Collection" | null {
 export function parseManifest(raw: unknown, opts: ParseOptions = {}): IIIFManifest {
   const { source, v3, version, id } = open(raw, "Manifest");
   const read = reader(opts);
+  const metadata = parseMetadata(v3["metadata"], read);
   return {
     id,
     version,
-    label: read.text(v3["label"]) ?? fallbackLabelFromId(id),
+    label: titleOf(read.text(v3["label"]), metadata) ?? fallbackLabelFromId(id),
     summary: read.text(v3["summary"], "\n\n"),
-    metadata: parseMetadata(v3["metadata"], read),
+    metadata,
     thumbnail: parseThumbnail(v3["thumbnail"]),
     // The upgrade only keeps licences it knows: read the original field.
     rights: str(v3["rights"]) ?? str(asArray(source["license"])[0]),
     requiredStatement: parseRequiredStatement(v3["requiredStatement"], read),
     // For version 2 the upgrade invents a provider out of the logo.
     provider: version === "3" ? parseProvider(v3["provider"], read) : undefined,
+    homepage: asArray(v3["homepage"]).map((h) => (isObject(h) ? idOf(h) : undefined)).find((h) => h && /^https?:/i.test(h)),
     canvases: parseCanvases(v3["items"], read),
     rendering: parseResources(v3["rendering"], read),
     seeAlso: parseResources(v3["seeAlso"], read),
@@ -174,6 +177,18 @@ function parseRequiredStatement(raw: unknown, read: TextReader): IIIFMetadataPai
   if (!isObject(raw)) return undefined;
   const value = read.text(raw["value"]);
   return value ? { label: read.text(raw["label"]) ?? "Attribution", value } : undefined;
+}
+
+/**
+ * Some libraries use the shelfmark as label and give the title among the
+ * metadata: "BnF. Département des Manuscrits. Français 159".
+ */
+function titleOf(label: string | undefined, metadata: IIIFMetadataPair[]): string | undefined {
+  const title = titleInMetadata(metadata);
+  const { shelfmark } = enrichFrontmatter(metadata);
+  if (!label || !title || !shelfmark) return label;
+  const rest = label.replace(/^BnF[.,]\s*/, "").toLowerCase();
+  return shelfmark.toLowerCase().includes(rest) ? title : label;
 }
 
 function parseProvider(raw: unknown, read: TextReader): string | undefined {

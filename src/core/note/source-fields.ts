@@ -20,6 +20,7 @@ export function deriveSourceFields(manifest: IIIFManifest, thumbnailWidth: numbe
   };
   const thumbnail = pickHeaderThumbnailUrl(manifest, thumbnailWidth);
   if (thumbnail) out.iiif_thumbnail = thumbnail;
+  if (manifest.homepage) out.homepage = manifest.homepage;
   if (manifest.provider) out.provider = oneLine(manifest.provider);
   const attribution = oneLine(manifest.requiredStatement?.value.trim().split("\n")[0] ?? "");
   if (!manifest.provider && attribution && attribution.length <= MAX_ATTRIBUTION) {

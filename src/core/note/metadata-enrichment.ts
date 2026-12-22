@@ -56,13 +56,21 @@ export const CANONICAL_KEYS: readonly string[] = ALIASES.map(([k]) => k);
 export function enrichFrontmatter(metadata: IIIFMetadataPair[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [canonical, labels] of ALIASES) {
-    const accepted = new Set(labels);
-    const found = metadata.find((p) =>
-      [p.label, ...(p.labelVariants ?? [])].some((l) => accepted.has(normalize(l))),
-    );
-    if (found) out[canonical] = found.value;
+    const found = findValue(metadata, labels);
+    if (found !== undefined) out[canonical] = found;
   }
   return out;
+}
+
+/** The title given among the metadata, which the label may differ from. */
+export function titleInMetadata(metadata: IIIFMetadataPair[]): string | undefined {
+  return findValue(metadata, ["title", "titre", "titel", "titolo", "titulo"]);
+}
+
+function findValue(metadata: IIIFMetadataPair[], labels: readonly string[]): string | undefined {
+  return metadata.find((p) =>
+    [p.label, ...(p.labelVariants ?? [])].some((l) => labels.includes(normalize(l))),
+  )?.value;
 }
 
 function normalize(s: string): string {

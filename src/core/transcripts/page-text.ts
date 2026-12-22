@@ -109,7 +109,17 @@ function annotationLines(doc: unknown, canvas: IIIFCanvas, size: Dim): TextLayer
     const rect = resolveRegion(a.region, { width: size.w, height: size.h });
     if (text && rect) lines.push({ text, rect, words: [], block: 0 });
   }
-  return { width: size.w, height: size.h, lines };
+  return { width: size.w, height: size.h, lines: sideways(lines) ? [] : lines };
+}
+
+/**
+ * Words of the Latin alphabet that are nearly all taller than wide: the
+ * server exchanged x and y, as Gallica does (December 2026). Better no
+ * position than a wrong one.
+ */
+function sideways(lines: TextLine[]): boolean {
+  const words = lines.filter((l) => /^[\p{Script=Latin}\d\s\p{P}]{4,}$/u.test(l.text));
+  return words.length > 0 && words.filter((l) => l.rect!.h > l.rect!.w).length > words.length * 0.8;
 }
 
 /**

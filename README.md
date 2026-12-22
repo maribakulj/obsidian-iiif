@@ -72,6 +72,7 @@ title: 'Livre d''heures à l''usage de Paris'
 iiif_version: '3'
 canvas_count: 142
 provider: 'Bibliothèque d''Exemple'
+homepage: 'https://example.org/ms-42'
 rights: 'https://creativecommons.org/licenses/by/4.0/'
 date: circa 1450
 place: Paris

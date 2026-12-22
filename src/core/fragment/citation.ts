@@ -5,6 +5,8 @@ export interface SourceDescription {
   repository?: string;
   shelfmark?: string;
   rights?: string;
+  /** Public page of the object, better to cite than a data file. */
+  homepage?: string;
   /** Wording the institution asks for; often its name, not always. */
   attribution?: string;
 }
@@ -28,7 +30,7 @@ export function buildCitation(c: CitationInput): string {
     .filter((s): s is string => !!s);
   const unique = where.filter((s, i) => where.indexOf(s) === i);
   const head = unique.join(", ") + (c.detail ? " (detail)" : "");
-  const parts = [head, `${c.manifest}${c.retrieved ? ` (accessed ${c.retrieved})` : ""}`];
+  const parts = [head, `${c.homepage ?? c.manifest}${c.retrieved ? ` (accessed ${c.retrieved})` : ""}`];
   // Said as such: it may be a legal notice rather than a name.
   if (c.attribution && !c.provider && !c.repository) parts.push(`Attribution: ${c.attribution}`);
   if (c.rights) parts.push(`Rights: ${c.rights}`);

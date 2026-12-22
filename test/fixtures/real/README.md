@@ -14,6 +14,8 @@ once broke the plugin or has a shape no hand-written example had.
 | `e-codices.json` | https://www.e-codices.unifr.ch/metadata/iiif/csg-0730/manifest.json | 3 of 125 canvases, first sequence only, no table of contents |
 | `wellcome.json` | https://iiif.wellcomecollection.org/presentation/v3/b18035723 | 5 of 36 items, no table of contents |
 | `internet-archive.json` | https://iiif.archive.org/iiif/3/platowithenglish04platuoft/manifest.json | 10 of 548 items |
+| `gallica.json` | https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/manifest.json | 2 of 522 canvases, no table of contents |
+| `gallica.alto.xml`, `gallica.annotations.json` | the same document, view 12 | complete |
 | `chicago-artic.json` | https://api.artic.edu/api/v1/artworks/27992/manifest.json | complete |
 | `stanford.json` | https://purl.stanford.edu/bb157hs6068/iiif/manifest | complete |
 | `yale.json` | https://collections.library.yale.edu/manifests/2002826 | no table of contents |

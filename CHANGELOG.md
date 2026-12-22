@@ -8,6 +8,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 ## [2.1.0] — text and image together
 
 ### Added
+- **Gallica**: paste the address of a document as you see it in your browser.
+  Its new addresses on `openapi.bnf.fr` are supported, text included.
+- Citations give the public page of the object when the manifest names one.
 - When the institution publishes the text of a page with its position (ALTO,
   hOCR or annotations), **Insert region** lists its lines. Click one, insert,
   and you have a fragment with its text.
@@ -28,6 +31,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Pages without a real label are cited as “Image 12” rather than “-”.
 - The chosen line stays visible next to the image, and **Insert** is always in
   view.
+- The title of a document is used when its label is only a shelfmark.
+- Positions of words that a server published with x and y exchanged are ignored.
 - When a server asks for a long pause, no further request is sent to it.
 
 ## [2.0.0] — fragments

@@ -63,7 +63,8 @@ function groupByLanguage(value: unknown): Map<string, string[]> {
     if (typeof v === "number") v = String(v);
     if (typeof v !== "string" || v.trim().length === 0) return;
     const list = out.get(lang);
-    if (list) list.push(v);
+    // Gallica writes each page number twice.
+    if (list) list.includes(v) || list.push(v);
     else out.set(lang, [v]);
   };
   const visit = (v: unknown): void => {

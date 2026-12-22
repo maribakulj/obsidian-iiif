@@ -91,6 +91,8 @@ export interface IIIFManifest {
   rights?: string;
   /** v3 `requiredStatement`, or v2 `attribution` mapped in. */
   requiredStatement?: IIIFMetadataPair;
+  /** Public page of the object, to be read by people. */
+  homepage?: string;
   /** v3 provider label, if any. */
   provider?: string;
   canvases: IIIFCanvas[];
