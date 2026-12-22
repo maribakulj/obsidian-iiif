@@ -1,13 +1,9 @@
 import type { ViewerKind, ViewerPreset } from "./types.ts";
 
 /**
- * Built-in presets for the major IIIF viewers. These URLs are the
- * public hosted instances; users who run their own can switch to the
- * `custom` kind and provide a template.
- *
- * - Mirador's embed endpoint accepts either `?manifest=` or
- *   `?iiif-content=`; we use the broadly compatible `manifest` param.
- * - Universal Viewer v4 uses a hash-based route with `manifest=`.
+ * Public instances of the main viewers. What each accepts was tried on
+ * 2026-12-22: Mirador's page ignores content states, Universal Viewer
+ * only understands a page rank with `xywh`.
  */
 export const PRESETS: Record<Exclude<ViewerKind, "custom">, ViewerPreset> = {
   mirador: {
@@ -19,15 +15,16 @@ export const PRESETS: Record<Exclude<ViewerKind, "custom">, ViewerPreset> = {
     kind: "universal",
     label: "Universal Viewer",
     template: "https://uv-v4.netlify.app/#?manifest={url}",
+    placeTemplate: "https://uv-v4.netlify.app/#?manifest={url}&cv={index}&xywh={xywh}",
   },
   theseus: {
     kind: "theseus",
     label: "Theseus",
     template: "https://theseusviewer.org/?iiif-content={url}",
+    placeTemplate: "https://theseusviewer.org/?iiif-content={content-state}",
   },
 };
 
-/** True when a template contains at least one `{url}` placeholder. */
 export function templateIsValid(template: string): boolean {
-  return /\{url\}/.test(template);
+  return /\{(url|content-state)\}/.test(template);
 }

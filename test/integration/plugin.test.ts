@@ -16,11 +16,15 @@ describe("plugin", () => {
     const ids = plugin.commands.map((c) => c.id);
     assert.equal(new Set(ids).size, ids.length);
     notices.length = 0;
-    for (const id of ["refresh-manifest", "open-in-viewer", "copy-viewer-link", "export-annotations"]) {
+    for (const id of ["refresh-manifest", "open-in-viewer", "copy-viewer-link", "export-annotations", "copy-citation", "check-fragment"]) {
       plugin.commands.find((c) => c.id === id)!.callback!();
     }
     await new Promise((r) => setTimeout(r, 5));
-    assert.deepEqual([...new Set(notices)], ["Open a IIIF note first."]);
+    assert.deepEqual([...new Set(notices)].sort(), [
+      "Open a IIIF note first.",
+      "Open a IIIF note, or put the cursor on a line that links to one.",
+      "Open a note first.",
+    ]);
   });
 
   it("follows the naming rules of the community list", () => {

@@ -1,10 +1,12 @@
-import type { Editor } from "obsidian";
+import { type Editor, Notice } from "obsidian";
 import type { PluginContext } from "../context.ts";
+import { imageToCanvas } from "../core/iiif/canvas-geometry.ts";
 import { buildCanvasSnippet } from "../core/note/canvas-snippet.ts";
 import { buildRegionSnippet, regionUrl } from "../core/note/region-snippet.ts";
 import { CanvasBrowserModal } from "../ui/canvas-browser/CanvasBrowserModal.ts";
 import { RegionPickerModal } from "../ui/region-picker/RegionPickerModal.ts";
 import { InsertTranscriptModal } from "../ui/transcript-modal/InsertTranscriptModal.ts";
+import { createFragment, embedOf, findSamePlace } from "../vault/fragments.ts";
 import { loadImageInfo } from "../vault/image-info.ts";
 import { loadActiveManifest } from "./activeNote.ts";
 
@@ -12,6 +14,23 @@ export async function runInsertRegion(ctx: PluginContext, editor: Editor): Promi
   const source = await loadActiveManifest(ctx);
   new RegionPickerModal(ctx, source, async (s) => {
     const width = ctx.settings.regionInsertWidth;
+    if (s.asFragment) {
+      const known = findSamePlace(ctx, s.canvas.id, s.region);
+      if (known) new Notice(`You already have a note for this region: ${known.basename}. It was inserted.`);
+      const file =
+        known ??
+        (await createFragment(ctx, {
+          source: s.source,
+          canvas: s.canvas,
+          region: imageToCanvas(s.region, s.geometry),
+          service: s.service,
+          info: s.info,
+          imageRegion: s.region,
+          caption: s.caption,
+        }));
+      editor.replaceSelection(embedOf(ctx, file));
+      return;
+    }
     // Ask for the image once: a refusal must show now, not in the note.
     await ctx.http.image(regionUrl(s.service, s.region, width, s.info));
     editor.replaceSelection(

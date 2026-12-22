@@ -20,6 +20,12 @@ export interface IIIFSettings {
   transcriptMaxChars: number;
   /** Keep a local copy of the header thumbnail. */
   snapshotThumbnails: boolean;
+  /** Folder of the fragment notes. */
+  fragmentFolder: string;
+  /** Regions become notes by default, rather than plain images. */
+  regionsAsFragments: boolean;
+  /** Keep a local copy of the image of each fragment. */
+  snapshotFragments: boolean;
   /** Folder of the images copied into the vault. */
   snapshotAttachmentFolder: string;
   /** Folder of the archived manifests. */
@@ -41,6 +47,9 @@ export const DEFAULT_SETTINGS: IIIFSettings = {
   regionInsertWidth: 800,
   transcriptMaxChars: 20000,
   snapshotThumbnails: false,
+  fragmentFolder: "IIIF/Fragments",
+  regionsAsFragments: true,
+  snapshotFragments: true,
   snapshotAttachmentFolder: "IIIF/_attachments",
   manifestFolder: "IIIF/_manifests",
   externalViewer: "mirador",

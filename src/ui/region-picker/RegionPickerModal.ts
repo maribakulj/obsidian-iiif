@@ -1,3 +1,4 @@
+import { Setting } from "obsidian";
 import type { PluginContext } from "../../context.ts";
 import { type CanvasGeometry, geometryOf, visibleImageArea } from "../../core/iiif/canvas-geometry.ts";
 import type { ImageInfo } from "../../core/iiif/image-info.ts";
@@ -5,7 +6,7 @@ import type { IIIFCanvas, IIIFPaintedImage, Rect } from "../../core/iiif/types.t
 import { regionUrl } from "../../core/note/region-snippet.ts";
 import { formatError } from "../../core/util/errors.ts";
 import { loadImageInfo } from "../../vault/image-info.ts";
-import { loadManifest, type LoadedManifest } from "../../vault/sources.ts";
+import { listSourceNotes, loadManifest, type LoadedManifest } from "../../vault/sources.ts";
 import { renderCanvasGrid } from "../shared/canvas-grid.ts";
 import { IIIFModal } from "../shared/modal.ts";
 import { renderRegionStage, type RegionStage } from "./region-stage.ts";
@@ -20,6 +21,8 @@ export interface RegionSelection {
   /** Native image pixels, checked against `info.json`. */
   region: Rect;
   caption: string;
+  /** Make a note of it, rather than a plain image. */
+  asFragment: boolean;
 }
 
 interface CanvasStep {
@@ -34,6 +37,7 @@ export class RegionPickerModal extends IIIFModal {
   private url = "";
   private readonly grid = { query: "", page: 1 };
   private step: CanvasStep | null = null;
+  private asFragment: boolean;
 
   constructor(
     private readonly ctx: PluginContext,
@@ -41,6 +45,7 @@ export class RegionPickerModal extends IIIFModal {
     private readonly onInsert: (selection: RegionSelection) => Promise<void>,
   ) {
     super(ctx.app, "iiif-wide");
+    this.asFragment = ctx.settings.regionsAsFragments;
   }
 
   protected render(): void {
@@ -52,6 +57,7 @@ export class RegionPickerModal extends IIIFModal {
     this.renderUrlForm({
       title: "Insert IIIF region",
       name: "Manifest address",
+      known: listSourceNotes(this.ctx),
       desc: "Address of a IIIF Presentation manifest, version 2 or 3.",
       value: this.url,
       submit: "Next",
@@ -109,7 +115,7 @@ export class RegionPickerModal extends IIIFModal {
     }
     let info: ImageInfo;
     try {
-      info = await loadImageInfo(this.ctx, service, this.signal);
+      info = await loadImageInfo(this.ctx, service, { signal: this.signal });
     } catch (e) {
       if (this.isStale(body)) return;
       status.setText(`The size of the image could not be read. ${formatError(e)}`);
@@ -120,6 +126,10 @@ export class RegionPickerModal extends IIIFModal {
       return;
     }
     if (this.isStale(body)) return;
+    if (painted.rotated) {
+      status.setText("The manifest shows this image rotated: a region cannot be placed reliably.");
+      return;
+    }
     if (!info.canCrop) {
       status.setText("This server only delivers whole images: a region cannot be cut out.");
       return;
@@ -154,6 +164,7 @@ export class RegionPickerModal extends IIIFModal {
                 geometry,
                 region: step.region,
                 caption: step.caption.trim() || defaultCaption,
+                asFragment: this.asFragment,
               });
               this.close();
             } catch (e) {
@@ -183,6 +194,14 @@ export class RegionPickerModal extends IIIFModal {
     caption.addEventListener("input", () => {
       step.caption = caption.value;
     });
+    new Setting(body)
+      .setName("Keep as a note")
+      .setDesc("With its reference, to use in several places. Otherwise only the image is inserted.")
+      .addToggle((t) =>
+        t.setValue(this.asFragment).onChange((on) => {
+          this.asFragment = on;
+        }),
+      );
     showActions();
   }
 

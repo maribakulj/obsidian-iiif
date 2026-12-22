@@ -28,6 +28,14 @@ export function normalizePath(p: string): string {
   return p.replace(/[\\/]+/g, "/").replace(/^\/|\/$/g, "") || "/";
 }
 
+export function getLinkpath(link: string): string {
+  return link.split(/[#|]/)[0]!;
+}
+
+export function requireApiVersion(): boolean {
+  return true;
+}
+
 export function requestUrl(): never {
   throw new Error("tests inject their own HTTP client");
 }
@@ -88,6 +96,9 @@ if (typeof HTMLElement !== "undefined") {
     },
     addClass(this: HTMLElement, ...c: string[]) {
       this.classList.add(...c);
+    },
+    removeClass(this: HTMLElement, ...c: string[]) {
+      this.classList.remove(...c);
     },
     toggleClass(this: HTMLElement, c: string, on: boolean) {
       this.classList.toggle(c, on);

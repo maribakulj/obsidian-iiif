@@ -166,6 +166,16 @@
   display: block;
 }
 
+/* The old picture no longer matches the coordinates. */
+.iiif-stage.is-loading {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.iiif-hidden {
+  display: none;
+}
+
 .iiif-stage-readout {
   display: flex;
   flex-wrap: wrap;
@@ -180,6 +190,22 @@
 
 .iiif-caption {
   width: 100%;
+}
+
+/* Sources already in the vault */
+
+.iiif-known {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+}
+
+.iiif-known-item {
+  justify-content: flex-start;
+  height: auto;
+  padding: 0.4em 0.75em;
+  text-align: start;
+  white-space: normal;
 }
 
 /* Rows with a button */

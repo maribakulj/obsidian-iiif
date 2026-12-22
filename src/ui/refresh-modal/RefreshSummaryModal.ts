@@ -17,10 +17,11 @@ export class RefreshSummaryModal extends IIIFModal {
   }
 
   protected render(): void {
-    const { file, canvases, fields } = this.report;
+    const { file, canvases, fields, fragments } = this.report;
     const body = this.reset("Refresh from the institution");
     body.createEl("p", { text: file.basename, cls: "iiif-muted" });
 
+    const affected = fragments.filter((f) => f.check.status !== "unchanged");
     const canvasChanges = canvases
       ? canvases.added.length +
         canvases.removed.length +
@@ -33,8 +34,17 @@ export class RefreshSummaryModal extends IIIFModal {
         text:
           "This note has no earlier copy of the manifest, so removed or replaced canvases cannot be detected this time. A copy will be kept from now on.",
       });
-    } else if (canvasChanges === 0 && fields.length === 0) {
+    } else if (canvasChanges === 0 && fields.length === 0 && affected.length === 0) {
       body.createEl("p", { text: "Nothing has changed since the last copy." });
+    }
+
+    if (affected.length > 0) {
+      const heading = new Setting(body)
+        .setName(`${plural(affected.length, "fragment")} of yours affected`)
+        .setHeading();
+      heading.settingEl.addClass("iiif-warning");
+      const list = body.createEl("ul", { cls: "iiif-list" });
+      for (const f of affected) list.createEl("li", { text: `${f.file.basename}: ${f.check.reason}` });
     }
 
     if (canvases) {

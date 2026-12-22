@@ -213,3 +213,48 @@ describe("canvas browser", () => {
     await page.close();
   });
 });
+
+describe("fragments in the picker", () => {
+  it("zooming asks for the part in view, and refines the region in the same units", async () => {
+    const t = await bench.open(web(1));
+    const { page } = t;
+    await openRegionPicker(t, source(v3Manifest(M, "Bible")));
+    await page.click(".iiif-tile");
+    const field = page.locator(".iiif-stage-readout input");
+    await field.fill("1000, 1000, 400, 400");
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    await page.waitForFunction(() => !document.querySelector(".iiif-stage")!.classList.contains("is-loading"));
+    assert.ok(t.requests.some((u) => u.includes("/900,900,600,600/")), t.requests.join("\n"));
+    assert.equal(await field.inputValue(), "1000, 1000, 400, 400");
+    // In view: 600 pixels from (900, 900).
+    await drag(page, [0.5, 0.5], [0.75, 0.75]);
+    const [x, , w] = (await field.inputValue()).split(",").map(Number) as [number, number, number];
+    assert.ok(Math.abs(x - 1200) <= 3 && Math.abs(w - 150) <= 4, await field.inputValue());
+    await page.getByRole("button", { name: "Whole page" }).click();
+    await cta(page).click();
+    await page.waitForFunction(() => out.length > 0);
+    assert.equal((await received(page)).asFragment, true);
+    await page.close();
+  });
+
+  it("offers the sources of the vault, filtered by title", async () => {
+    const { page } = await bench.open(web(1));
+    await page.evaluate((url) => {
+      const files = ["Bible", "Psautier"].map((basename) => ({ basename, path: basename }));
+      const app = {
+        vault: { getMarkdownFiles: () => files },
+        metadataCache: {
+          getFileCache: (f: { basename: string }) => ({
+            frontmatter: { title: f.basename, iiif_manifest: f.basename === "Bible" ? url : "https://x.org/p" },
+          }),
+        },
+      };
+      new ui.RegionPickerModal({ ...ui.ctx, app } as never, null, async () => {}).open();
+    }, M);
+    assert.equal(await page.locator(".iiif-known-item").count(), 2);
+    await page.fill("input", "bib");
+    await page.locator(".iiif-known-item").click();
+    await page.locator(".iiif-tile").waitFor();
+    await page.close();
+  });
+});

@@ -24,7 +24,7 @@ const http = new HttpClient({
 });
 
 const ui = {
-  ctx: { app: {}, settings: { ...DEFAULT_SETTINGS }, http },
+  ctx: { app: { vault: { getMarkdownFiles: () => [] } }, settings: { ...DEFAULT_SETTINGS }, http },
   notices,
   ImportAnnotationsModal,
   CanvasBrowserModal,

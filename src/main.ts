@@ -1,4 +1,7 @@
 import { type Editor, Notice, Plugin } from "obsidian";
+import { runCheckFragment } from "./commands/checkFragment.ts";
+import { runCopyCitation } from "./commands/copyCitation.ts";
+import { runOpenCorpus } from "./commands/corpusView.ts";
 import { runExportAnnotations } from "./commands/exportAnnotations.ts";
 import { runImportAnnotations } from "./commands/importAnnotations.ts";
 import { handleImport } from "./commands/importManifest.ts";
@@ -31,6 +34,9 @@ export default class IIIFPlugin extends Plugin implements PluginContext {
     this.command("refresh-manifest", "Refresh this note from the institution", () =>
       runRefreshManifest(this),
     );
+    this.command("copy-citation", "Copy citation", () => runCopyCitation(this));
+    this.command("check-fragment", "Check fragment against its source", () => runCheckFragment(this));
+    this.command("open-corpus", "Open corpus view", () => runOpenCorpus(this));
     this.command("open-in-viewer", "Open in viewer", () => runOpenInViewer(this));
     this.command("copy-viewer-link", "Copy viewer link", () => runCopyViewerLink(this));
     this.command("export-annotations", "Export web annotations", () => runExportAnnotations(this));

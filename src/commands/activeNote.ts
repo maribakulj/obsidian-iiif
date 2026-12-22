@@ -1,6 +1,7 @@
 import { Notice, type TFile } from "obsidian";
 import type { PluginContext } from "../context.ts";
 import { formatError } from "../core/util/errors.ts";
+import { fragmentOf } from "../vault/fragments.ts";
 import { frontmatterOf, loadManifest, type LoadedManifest, textField } from "../vault/sources.ts";
 
 export interface ActiveSource {
@@ -29,7 +30,8 @@ export function requireActiveSource(ctx: PluginContext): ActiveSource | null {
 export async function loadActiveManifest(ctx: PluginContext): Promise<LoadedManifest | null> {
   const file = ctx.app.workspace.getActiveFile();
   if (!file) return null;
-  const url = textField(frontmatterOf(ctx, file), "iiif_manifest");
+  const url =
+    textField(frontmatterOf(ctx, file), "iiif_manifest") ?? fragmentOf(ctx, file)?.manifest;
   if (!url) return null;
   try {
     return await loadManifest(ctx, url);

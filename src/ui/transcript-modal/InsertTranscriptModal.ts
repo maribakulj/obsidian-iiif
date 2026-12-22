@@ -3,7 +3,7 @@ import { mdInline } from "../../core/text/markdown.ts";
 import { collectTranscripts } from "../../core/transcripts/detect.ts";
 import { fetchTranscriptText } from "../../core/transcripts/fetch.ts";
 import type { TranscriptSource } from "../../core/transcripts/types.ts";
-import { loadManifest, type LoadedManifest } from "../../vault/sources.ts";
+import { listSourceNotes, loadManifest, type LoadedManifest } from "../../vault/sources.ts";
 import { IIIFModal } from "../shared/modal.ts";
 
 /** List the texts a manifest declares and insert one of them. */
@@ -25,6 +25,7 @@ export class InsertTranscriptModal extends IIIFModal {
       this.renderUrlForm({
         title: "Insert IIIF transcript",
         name: "Manifest address",
+      known: listSourceNotes(this.ctx),
         desc: "Address of a IIIF Presentation manifest, version 2 or 3.",
         value: this.url,
         submit: "Next",

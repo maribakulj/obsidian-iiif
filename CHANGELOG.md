@@ -5,6 +5,26 @@ documented here.
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] — fragments
+
+A detail quoted in a note can now be found again, checked and reused.
+
+### Added
+- **Insert region** creates a fragment: a note with the exact reference of the
+  region, a copy of its image and a citation, embedded where you write. To
+  insert only the image as before, use the switch in the window or the settings.
+- **Copy citation**, using the corrections made in the source note.
+- **Open in viewer** goes to the region of a fragment.
+- **Check fragment against its source**; **Refresh** lists the fragments
+  affected by a change.
+- **Open corpus view**: sources and fragments as cards and tables, with Bases.
+- **Zoom in** while drawing a region, for small details.
+- Windows that ask for an address also offer the objects of your vault.
+
+### Changed
+- Exported annotations include fragments, may come from several manifests, and
+  keep their identifier. Importing them creates fragments, once.
+
 ## [1.0.1] — corrections and new name
 
 The plugin is now called **IIIF++**, identifier `iiif-plus-plus`: Obsidian does

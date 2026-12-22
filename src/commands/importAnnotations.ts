@@ -1,47 +1,101 @@
 import { type Editor, Notice, TFile } from "obsidian";
 import type { PluginContext } from "../context.ts";
-import { type AnnotationDocument, parseAnnotationDocument } from "../core/annotation/parse.ts";
-import type { IIIFManifest } from "../core/iiif/types.ts";
+import { stableUuid } from "../core/annotation/build.ts";
+import {
+  type AnnotationDocument,
+  type ParsedAnnotation,
+  parseAnnotationDocument,
+} from "../core/annotation/parse.ts";
 import { mdInline } from "../core/text/markdown.ts";
 import { formatError } from "../core/util/errors.ts";
-import { loadManifest } from "../vault/sources.ts";
+import { confirm } from "../ui/shared/confirm.ts";
+import { createFragment, embedOf, listFragments } from "../vault/fragments.ts";
+import { type LoadedManifest, loadManifest } from "../vault/sources.ts";
 import { loadActiveManifest } from "./activeNote.ts";
-import { annotationToEmbed } from "./annotationEmbeds.ts";
+import { placeAnnotation, placedToEmbed } from "./annotationEmbeds.ts";
+
+const ASK_ABOVE = 50;
+/** Beyond this, images stay on the institution's server. */
+const COPY_IMAGES_UP_TO = 20;
 
 /**
- * Insert the annotations of a document at the cursor. What cannot be
- * shown as an image is written as a quotation with the reason.
+ * Insert the annotations of a document at the cursor, as fragments or as
+ * plain images according to the settings. What has no known place is
+ * written as a quotation with the reason.
  */
 export async function runImportAnnotations(
   ctx: PluginContext,
   editor: Editor,
   source: string,
 ): Promise<void> {
-  const progress = new Notice("Reading annotations…", 0);
+  let progress = new Notice("Reading annotations…", 0);
   try {
     const doc = parseAnnotationDocument(await readSource(ctx, source.trim()));
-    if (doc.annotations.length === 0) {
+    const n = doc.annotations.length;
+    if (n === 0) {
       new Notice(`No usable annotation in this document.${skippedSummary(doc)}`);
       return;
     }
+    const asFragments = ctx.settings.regionsAsFragments;
+    if (asFragments && n > ASK_ABOVE) {
+      progress.hide();
+      const go = await confirm(ctx.app, {
+        title: `Import ${n} annotations?`,
+        text: `This creates ${n} notes in “${ctx.settings.fragmentFolder}”, without copying their images.`,
+        action: `Create ${n} notes`,
+      });
+      if (!go) return;
+      progress = new Notice(`Importing ${n} annotations…`, 0);
+    }
+    const known = new Map(listFragments(ctx).map((f) => [f.fragment.id, f.file]));
     const manifests = await manifestResolver(ctx);
+    const counts = { created: 0, known: 0, quoted: 0 };
     const lines: string[] = [];
-    let quoted = 0;
+
     for (const a of doc.annotations) {
-      const r = await annotationToEmbed(ctx, a, await manifests(a.manifestId, a.canvasId));
-      if ("embed" in r) {
-        lines.push(r.embed);
+      const id = asFragments ? await identify(a, n > 1 ? doc.annotations : []) : "";
+      const existing = known.get(id);
+      if (existing) {
+        counts.known++;
+        lines.push(embedOf(ctx, existing));
         continue;
       }
-      quoted++;
+      const loaded = await manifests(a.manifestId, a.canvasId);
+      let problem: string;
+      const placed = await placeAnnotation(ctx, a, loaded?.manifest ?? null);
+      if ("problem" in placed) problem = placed.problem;
+      else if (!asFragments || !loaded) {
+        lines.push(placedToEmbed(placed, ctx.settings.regionInsertWidth));
+        continue;
+      } else {
+        try {
+          const file = await createFragment(ctx, {
+            ...placed,
+            source: loaded,
+            id,
+            transcription: a.transcription,
+            localCopy: n > COPY_IMAGES_UP_TO ? false : undefined,
+          });
+          known.set(id, file);
+          counts.created++;
+          lines.push(embedOf(ctx, file));
+          continue;
+        } catch (e) {
+          problem = (e as Error).message;
+        }
+      }
+      counts.quoted++;
       const text = mdInline(a.body || a.transcription || "(no text)");
-      lines.push(`> ${text}\n> _Not shown: ${mdInline(r.problem)}._ ${mdInline(a.canvasId)}`);
+      lines.push(`> ${text}\n> _Not shown: ${mdInline(problem)}._ ${mdInline(a.canvasId)}`);
     }
     editor.replaceSelection(lines.join("\n\n") + "\n");
-    const n = doc.annotations.length;
+    const details = [
+      counts.known > 0 ? `${counts.known} already in your vault` : "",
+      counts.quoted > 0 ? `${counts.quoted} as text only` : "",
+    ].filter(Boolean);
     new Notice(
       `Inserted ${n} annotation${n === 1 ? "" : "s"}` +
-        (quoted > 0 ? `, ${quoted} of them as text only.` : ".") +
+        (details.length > 0 ? ` (${details.join(", ")}).` : ".") +
         skippedSummary(doc),
     );
   } catch (e) {
@@ -51,13 +105,23 @@ export async function runImportAnnotations(
   }
 }
 
-export function skippedSummary(doc: AnnotationDocument): string {
+/**
+ * Keep the identifier of the annotation. One that has none, or shares it
+ * with another target, gets one drawn from its content.
+ */
+async function identify(a: ParsedAnnotation, all: ParsedAnnotation[]): Promise<string> {
+  const shared = all.filter((o) => o.id === a.id).length > 1;
+  if (a.id && !shared) return a.id;
+  return stableUuid(JSON.stringify([a.id, a.canvasId, a.region, a.body, a.transcription]));
+}
+
+function skippedSummary(doc: AnnotationDocument): string {
   if (doc.skipped.length === 0) return "";
   const reasons = [...new Set(doc.skipped.map((s) => s.reason))].join(", ");
   return ` ${doc.skipped.length} could not be read (${reasons}).`;
 }
 
-export async function readSource(ctx: PluginContext, source: string): Promise<unknown> {
+async function readSource(ctx: PluginContext, source: string): Promise<unknown> {
   if (/^https?:\/\//i.test(source)) return (await ctx.http.json(source)).data;
   const file = ctx.app.vault.getAbstractFileByPath(source);
   if (!(file instanceof TFile)) throw new Error(`no file at “${source}” in this vault`);
@@ -68,24 +132,21 @@ export async function readSource(ctx: PluginContext, source: string): Promise<un
   }
 }
 
-type ManifestResolver = (
-  id: string | undefined,
-  canvasId: string,
-) => Promise<IIIFManifest | null>;
+type ManifestResolver = (id: string | undefined, canvasId: string) => Promise<LoadedManifest | null>;
 
 /**
  * An annotation usually names its manifest. When it does not, the
- * manifest of the active note is used if it contains the canvas.
+ * manifest of the active note is used.
  */
 async function manifestResolver(ctx: PluginContext): Promise<ManifestResolver> {
   const active = await loadActiveManifest(ctx);
   const failed = new Set<string>();
   return async (id, canvasId) => {
-    if (active?.manifest.canvases.some((c) => c.id === canvasId)) return active.manifest;
-    if (!id || id === active?.url || id === active?.manifest.id) return active?.manifest ?? null;
+    if (active?.manifest.canvases.some((c) => c.id === canvasId)) return active;
+    if (!id || id === active?.url || id === active?.manifest.id) return active;
     if (failed.has(id)) return null;
     try {
-      return (await loadManifest(ctx, id)).manifest;
+      return await loadManifest(ctx, id);
     } catch {
       failed.add(id);
       return null;

@@ -21,7 +21,7 @@ export function buildCanvasSnippet(canvas: IIIFCanvas, opts: CanvasSnippetOption
   return mdImage(opts.caption ?? canvas.label, mdUrl(url));
 }
 
-function canvasImageUrl(canvas: IIIFCanvas, opts: CanvasSnippetOptions): string | undefined {
+export function canvasImageUrl(canvas: IIIFCanvas, opts: CanvasSnippetOptions): string | undefined {
   const service = canvas.imageService?.id;
   if (!service) return canvas.imageUrl ?? canvas.thumbnail;
   const crop = canvas.images?.[0]?.crop;

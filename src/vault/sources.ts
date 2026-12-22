@@ -1,4 +1,4 @@
-import { TFile, TFolder } from "obsidian";
+import { TFile, TFolder, type Vault } from "obsidian";
 import type { PluginContext } from "../context.ts";
 import type { RequestOptions } from "../core/http/client.ts";
 import { parseManifest } from "../core/iiif/parser.ts";
@@ -52,8 +52,26 @@ export function listSourceNotes(ctx: PluginContext): SourceNote[] {
   return out.sort((a, b) => a.title.localeCompare(b.title));
 }
 
+/**
+ * Notes written in this session. Obsidian indexes a new file a moment
+ * after it is created; until then only this list knows about it.
+ */
+const written = new WeakMap<Vault, Map<string, TFile>>();
+
+export function rememberSourceNote(ctx: PluginContext, urls: string[], file: TFile): void {
+  const { vault } = ctx.app;
+  const known = written.get(vault) ?? new Map<string, TFile>();
+  written.set(vault, known);
+  for (const url of urls) known.set(comparable(url), file);
+}
+
 export function findSourceNote(ctx: PluginContext, url: string, id?: string): TFile | null {
   const wanted = new Set([comparable(url), ...(id ? [comparable(id)] : [])]);
+  for (const key of wanted) {
+    const file = written.get(ctx.app.vault)?.get(key);
+    const indexed = file && ctx.app.metadataCache.getFileCache(file) != null;
+    if (file && !indexed && ctx.app.vault.getAbstractFileByPath(file.path) === file) return file;
+  }
   for (const file of ctx.app.vault.getMarkdownFiles()) {
     const fm = frontmatterOf(ctx, file);
     for (const key of ["iiif_manifest", "iiif_id"]) {
@@ -110,12 +128,11 @@ function findArchive(ctx: PluginContext, hash: string): TFile | null {
   return null;
 }
 
-/** The manifest as it was when the note was last synchronized. */
-export async function readArchivedManifest(
+/** The archived manifest with that SHA-256, if the vault still has it. */
+export async function readArchive(
   ctx: PluginContext,
-  fm: Record<string, unknown>,
+  hash: string | undefined,
 ): Promise<IIIFManifest | null> {
-  const hash = textField(fm, "manifest_sha256");
   const file = hash ? findArchive(ctx, hash) : null;
   if (!file) return null;
   try {

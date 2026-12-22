@@ -3,8 +3,8 @@
 IIIF++ brings digitized manuscripts, prints, maps and archives into
 [Obsidian](https://obsidian.md). Give it the address of a
 [IIIF](https://iiif.io) manifest and it writes a note about the object,
-lets you cut out the passage you are studying, and keeps a copy of what the
-institution said that day.
+lets you cut out the passage you are studying, and keeps what is needed to find
+that passage again, check it and cite it.
 
 It is not a viewer. For deep zoom it opens the object in Mirador, Universal
 Viewer, Theseus or a viewer of your own.
@@ -36,8 +36,10 @@ need no change.
 1. Find a manifest. Most digital libraries have a IIIF logo or a “IIIF
    manifest” link next to the object.
 2. Open the command palette and run **IIIF++: Import manifest**.
-3. In the note, or in any note, run **IIIF++: Insert region**, choose a page and
-   draw a rectangle.
+3. In any note, run **IIIF++: Insert region**, choose the object and a page, and
+   draw a rectangle. For a small detail, **Zoom in** and adjust it.
+4. The region becomes a *fragment*: a small note with its image and its
+   reference, embedded where you were writing. Embed it again wherever you need.
 
 ## Commands
 
@@ -48,10 +50,16 @@ need no change.
 | Insert region | Choose a page, draw or type a region, insert it |
 | Insert canvases | Insert whole pages |
 | Insert transcript | Insert a text the manifest declares: ALTO, hOCR or plain text |
-| Refresh this note from the institution | Shows what changed since your copy |
-| Open in viewer, Copy viewer link | Hand over to a full viewer |
-| Export web annotations | Write the images of a note as W3C Web Annotations |
-| Import web annotations | Insert annotations from a file or an address |
+| Copy citation | Institution, shelfmark, title, page, address, date, rights |
+| Check fragment against its source | Is the page still there, with the same image? |
+| Open corpus view | All your sources and fragments, as cards and tables (Obsidian 1.9.10 or later) |
+| Refresh this note from the institution | Shows what changed since your copy, and which fragments are affected |
+| Open in viewer, Copy viewer link | Hand over to a full viewer, at the region of a fragment |
+| Export web annotations | Write the fragments and images of a note as W3C Web Annotations |
+| Import web annotations | Turn annotations from a file or an address into fragments |
+
+*Copy citation*, *Open in viewer*, *Copy viewer link* and *Check fragment* work
+in the note of a source or a fragment, and also on any line that embeds one.
 
 ## What a note contains
 
@@ -80,6 +88,32 @@ tags:
 languages (“Cote”, “Signatur”, “Shelfmark”). `place` is where the object was
 made, `location` where it is kept.
 
+### Fragments
+
+A fragment is an ordinary note. Its properties hold the reference:
+
+```yaml
+type: iiif-fragment
+fragment_id: 'urn:uuid:…'
+caption: Main levée
+manifest: 'https://example.org/iiif/ms-42/manifest'
+canvas: 'https://example.org/iiif/ms-42/canvas/12'
+canvas_label: f. 12r
+selector: 'xywh=1250,800,600,900'      # position on the page, IIIF units
+image_service: 'https://example.org/image/12'
+image_region: '2500,1600,1200,1800'    # the same, in pixels of the image
+retrieved: 2026-12-22
+manifest_sha256: '9f86d081…'
+source: '[[Livre d''heures]]'
+```
+
+Below them come the image and a citation, in plain Markdown: the note stays
+readable offline, in another editor, or without this plugin. You can rename it,
+move it and write in it. Drawing the same region again gives you the same note.
+
+Exported annotations keep the identifier of the fragment, so a colleague who
+imports the file gets the same fragments, and importing twice adds nothing.
+
 ### Your corrections are safe
 
 Institutions change their data. **Refresh** compares three things: the manifest
@@ -92,12 +126,16 @@ otherwise. The text of the note is never touched.
 
 - It contacts only the institutions whose addresses you give it, and the
   servers their manifests point to. Nothing else: no account, no statistics.
-- Images in a note are loaded from the institution each time the note is
-  displayed, unless a local copy was made.
-- **Open in viewer** gives the address of the manifest to the website you chose
-  in the settings.
-- Manifests are archived in `IIIF/_manifests`. Copies of images, when you ask
-  for them, go to `IIIF/_attachments`. Both folders can be changed.
+- The image of a fragment is copied to your vault. You can turn this off in the
+  settings; check that the terms of use of the institution allow it. Other
+  images are loaded from the institution each time a note is displayed, unless
+  you ask for copies.
+- **Open in viewer** gives the address of the manifest and the region to the
+  website you chose in the settings. Mirador's public page cannot open a
+  region, so Theseus is used for fragments.
+- Manifests are archived in `IIIF/_manifests`, fragments are in
+  `IIIF/Fragments`, copies of images in `IIIF/_attachments`. All three can be
+  changed.
 
 ## Limits
 

@@ -21,7 +21,7 @@ export interface RegionStage {
  */
 export function renderRegionStage(parent: HTMLElement, opts: RegionStageOptions): RegionStage {
   const { bounds } = opts;
-  const view: Rect = bounds;
+  let view: Rect = bounds;
   let region = opts.initial;
 
   const stage = parent.createDiv({ cls: "iiif-stage" });
@@ -33,9 +33,16 @@ export function renderRegionStage(parent: HTMLElement, opts: RegionStageOptions)
     problem.setText("The image could not be displayed. The server may be refusing this request.");
   });
 
+  img.addEventListener("load", () => {
+    problem.setText("");
+    stage.removeClass("is-loading");
+  });
+
   const row = parent.createDiv({ cls: "iiif-stage-readout" });
   const field = row.createEl("input", { type: "text", placeholder: "x, y, width, height" });
   field.setAttr("aria-label", "Region in image pixels: x, y, width, height");
+  const zoom = row.createEl("button", { text: "Zoom in" });
+  const whole = row.createEl("button", { text: "Whole page" });
   const hint = row.createSpan({ cls: "iiif-muted" });
 
   const place = (el: HTMLElement, r: Rect): void => {
@@ -48,6 +55,8 @@ export function renderRegionStage(parent: HTMLElement, opts: RegionStageOptions)
   };
   const draw = (): void => {
     box.toggleClass("is-visible", region !== null);
+    zoom.disabled = !region || (region.w >= view.w * 0.8 && region.h >= view.h * 0.8);
+    whole.toggleClass("iiif-hidden", view === bounds);
     if (region) place(box, region);
     if (field.ownerDocument.activeElement !== field) {
       field.value = region ? `${region.x}, ${region.y}, ${region.w}, ${region.h}` : "";
@@ -115,7 +124,33 @@ export function renderRegionStage(parent: HTMLElement, opts: RegionStageOptions)
     draw();
   });
 
-  img.src = opts.imageUrl(view);
-  draw();
+  // The server is asked for the part in view only, at full display width:
+  // this is what makes small details precise.
+  const show = (next: Rect): void => {
+    view = next;
+    stage.addClass("is-loading");
+    img.src = opts.imageUrl(view);
+    draw();
+  };
+  zoom.addEventListener("click", () => {
+    if (region) show(around(region, bounds));
+  });
+  whole.addEventListener("click", () => show(bounds));
+
+  show(bounds);
   return { select };
+}
+
+/** The region with a margin, so that it can still be enlarged. */
+function around(r: Rect, bounds: Rect): Rect {
+  const mx = Math.round(r.w * 0.25);
+  const my = Math.round(r.h * 0.25);
+  const x = Math.max(bounds.x, r.x - mx);
+  const y = Math.max(bounds.y, r.y - my);
+  return {
+    x,
+    y,
+    w: Math.min(bounds.x + bounds.w, r.x + r.w + mx) - x,
+    h: Math.min(bounds.y + bounds.h, r.y + r.h + my) - y,
+  };
 }

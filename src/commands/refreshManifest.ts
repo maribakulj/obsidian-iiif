@@ -3,14 +3,19 @@ import type { PluginContext } from "../context.ts";
 import { type CanvasDiff, diffCanvases, diffFields, type FieldChange } from "../core/iiif/diff.ts";
 import { isoDate } from "../core/note/builder.ts";
 import { deriveSourceFields } from "../core/note/source-fields.ts";
+import type { IIIFManifest } from "../core/iiif/types.ts";
+import { checkFragment, type FragmentCheck } from "../core/fragment/status.ts";
 import { formatError } from "../core/util/errors.ts";
 import { RefreshSummaryModal } from "../ui/refresh-modal/RefreshSummaryModal.ts";
 import {
   archiveManifest,
   type LoadedManifest,
   loadManifest,
-  readArchivedManifest,
+  readArchive,
+  textField,
 } from "../vault/sources.ts";
+import { type FragmentNote, listFragments } from "../vault/fragments.ts";
+import { writeStatus } from "./checkFragment.ts";
 import { requireActiveSource } from "./activeNote.ts";
 
 export interface RefreshReport {
@@ -19,6 +24,8 @@ export interface RefreshReport {
   /** Null when no earlier copy exists: canvases cannot be compared. */
   canvases: CanvasDiff | null;
   fields: FieldChange[];
+  /** Fragments of this source, with what happened to each. */
+  fragments: Array<FragmentNote & { check: FragmentCheck }>;
 }
 
 /**
@@ -35,7 +42,7 @@ export async function runRefreshManifest(ctx: PluginContext): Promise<void> {
   let report: RefreshReport;
   try {
     fresh = await loadManifest(ctx, url, { fresh: true });
-    const old = await readArchivedManifest(ctx, fm);
+    const old = await readArchive(ctx, textField(fm, "manifest_sha256"));
     const width = ctx.settings.thumbnailWidth;
     report = {
       file,
@@ -46,6 +53,7 @@ export async function runRefreshManifest(ctx: PluginContext): Promise<void> {
         fm,
         deriveSourceFields(fresh.manifest, width),
       ),
+      fragments: await checkFragments(ctx, url, fresh.manifest),
     };
   } catch (e) {
     new Notice(`Refresh failed. ${formatError(e)}`);
@@ -56,6 +64,22 @@ export async function runRefreshManifest(ctx: PluginContext): Promise<void> {
   new RefreshSummaryModal(ctx.app, report, (accepted) =>
     applyRefresh(ctx, report, fresh, accepted),
   ).open();
+}
+
+async function checkFragments(
+  ctx: PluginContext,
+  url: string,
+  now: IIIFManifest,
+): Promise<RefreshReport["fragments"]> {
+  const archives = new Map<string | undefined, IIIFManifest | null>();
+  const out: RefreshReport["fragments"] = [];
+  for (const note of listFragments(ctx)) {
+    if (note.fragment.manifest !== url) continue;
+    const hash = note.fragment.manifestSha256;
+    if (!archives.has(hash)) archives.set(hash, await readArchive(ctx, hash));
+    out.push({ ...note, check: checkFragment(note.fragment, now, archives.get(hash) ?? null) });
+  }
+  return out;
 }
 
 async function applyRefresh(
@@ -74,5 +98,6 @@ async function applyRefresh(
     fm.manifest_sha256 = archive.sha256;
     fm.manifest_copy = `[[${archive.path}]]`;
   });
+  for (const f of report.fragments) await writeStatus(ctx, f, f.check, { imageChecked: false });
   new Notice("Note brought up to date.");
 }

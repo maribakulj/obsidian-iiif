@@ -1,0 +1,32 @@
+/** What is known of the object, from the source note or its copy. */
+export interface SourceDescription {
+  title?: string;
+  provider?: string;
+  repository?: string;
+  shelfmark?: string;
+  rights?: string;
+}
+
+export interface CitationInput extends SourceDescription {
+  manifest: string;
+  canvasLabel?: string;
+  /** The passage is only a part of the page. */
+  detail?: boolean;
+  /** ISO date of consultation. */
+  retrieved?: string;
+}
+
+/**
+ * One-line reference, e.g. `BnF, MS lat. 1173, Livre d'heures, f. 12r
+ * (detail). https://…/manifest (accessed 2026-12-22). Rights: https://…`
+ */
+export function buildCitation(c: CitationInput): string {
+  const where = [c.provider ?? c.repository, c.shelfmark, c.title, c.canvasLabel]
+    .map((s) => s?.trim())
+    .filter((s): s is string => !!s);
+  const unique = where.filter((s, i) => where.indexOf(s) === i);
+  const head = unique.join(", ") + (c.detail ? " (detail)" : "");
+  const parts = [head, `${c.manifest}${c.retrieved ? ` (accessed ${c.retrieved})` : ""}`];
+  if (c.rights) parts.push(`Rights: ${c.rights}`);
+  return parts.filter(Boolean).join(". ");
+}

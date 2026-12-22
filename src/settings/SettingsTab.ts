@@ -48,7 +48,20 @@ export class IIIFSettingsTab extends PluginSettingTab {
       50,
     );
 
+    this.heading("Fragments");
+    this.toggle(
+      "regionsAsFragments",
+      "Keep regions as notes",
+      "Each region gets a note with its reference, which you can use in several places. When off, only the image is inserted. You can still choose each time.",
+    );
+    this.text("fragmentFolder", "Fragment folder", "Where these notes are saved.");
+
     this.heading("Local copies");
+    this.toggle(
+      "snapshotFragments",
+      "Copy the image of fragments",
+      "Fragments can then be read offline, even if the institution moves its images. Check that the terms of use allow it.",
+    );
     this.toggle(
       "snapshotThumbnails",
       "Copy the header thumbnail",
@@ -62,7 +75,7 @@ export class IIIFSettingsTab extends PluginSettingTab {
     );
 
     this.heading("External viewer");
-    this.row("Viewer", "Used by the “Open in viewer” commands.").addDropdown((d) => {
+    this.row("Viewer", "Used by the “Open in viewer” command. Mirador cannot open a precise region: Theseus is used instead for fragments.").addDropdown((d) => {
       for (const p of Object.values(PRESETS)) d.addOption(p.kind, p.label);
       d.addOption("custom", "Custom address")
         .setValue(this.settings.externalViewer)
@@ -73,7 +86,7 @@ export class IIIFSettingsTab extends PluginSettingTab {
         });
     });
     if (this.settings.externalViewer === "custom") {
-      const desc = "Must contain {url}, replaced by the address of the manifest.";
+      const desc = "Must contain {url} (address of the manifest) or {content-state}. For fragments, {canvas}, {index} and {xywh} are also replaced.";
       const row = this.row("Viewer address", desc);
       const check = (v: string): void => {
         const ok = templateIsValid(v);

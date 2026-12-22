@@ -123,6 +123,11 @@ export interface TestBench {
   requests: string[];
   opened: string[];
   setActive(file: unknown): void;
+  /** From now on, files are not indexed until `index()` is called. */
+  freezeIndex(): void;
+  index(): void;
+  /** Text of the active editor, with the cursor on `line`. */
+  setLine(line: string | null, ch?: number): void;
 }
 
 export function bench(settings: Partial<IIIFSettings> = {}): TestBench {
@@ -131,6 +136,8 @@ export function bench(settings: Partial<IIIFSettings> = {}): TestBench {
   const requests: string[] = [];
   const opened: string[] = [];
   let active: TFile | null = null;
+  let lag: Set<TFile> | null = null;
+  let cursor: { line: string; ch: number } | null = null;
 
   const http = new HttpClient({
     sleep: () => Promise.resolve(),
@@ -155,6 +162,11 @@ export function bench(settings: Partial<IIIFSettings> = {}): TestBench {
     vault,
     workspace: {
       getActiveFile: () => active,
+      get activeEditor() {
+        return cursor
+          ? { editor: { getCursor: () => ({ line: 0, ch: cursor!.ch }), getLine: () => cursor!.line } }
+          : null;
+      },
       getLeaf: () => ({
         openFile: async (f: TFile) => {
           opened.push(f.path);
@@ -165,13 +177,22 @@ export function bench(settings: Partial<IIIFSettings> = {}): TestBench {
     metadataCache: {
       getFileCache: (f: TFile) => {
         const text = vault.contents.get(f);
-        return typeof text === "string" ? { frontmatter: split(text).fm } : null;
+        if (typeof text !== "string" || (lag && !lag.has(f))) return null;
+        const { fm, body } = split(text);
+        const links = [...body.matchAll(/(!?)\[\[([^\]]+)\]\]/g)];
+        return {
+          frontmatter: fm,
+          embeds: links.filter((m) => m[1]).map((m) => ({ link: m[2]! })),
+          links: links.filter((m) => !m[1]).map((m) => ({ link: m[2]! })),
+        };
       },
+      fileToLinktext: (f: TFile) => f.path.replace(/\.md$/, ""),
       getFirstLinkpathDest: (link: string) =>
         vault.getFiles().find((f) => [f.path, f.basename, f.path.replace(/\.md$/, "")].includes(link)) ??
         null,
     },
     fileManager: {
+      generateMarkdownLink: (f: TFile) => `[[${f.path.replace(/\.md$/, "")}]]`,
       processFrontMatter: async (f: TFile, change: (fm: Record<string, unknown>) => void) => {
         const { fm = {}, body } = split(await vault.read(f));
         change(fm);
@@ -186,6 +207,9 @@ export function bench(settings: Partial<IIIFSettings> = {}): TestBench {
     requests,
     opened,
     setActive: (f) => void (active = f as TFile | null),
+    freezeIndex: () => void (lag = new Set(vault.getFiles())),
+    index: () => void (lag = null),
+    setLine: (line, ch = 0) => void (cursor = line === null ? null : { line, ch }),
   };
 }
 

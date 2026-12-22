@@ -11,8 +11,8 @@ import { bench, fakeEditor, type TestBench, v3Info, v3Manifest } from "../suppor
 const M = "https://x.org/m";
 const IMAGE = `${M}/image/1`;
 
-async function setup(): Promise<{ t: TestBench; file: TFile }> {
-  const t = bench();
+async function setup(settings = {}): Promise<{ t: TestBench; file: TFile }> {
+  const t = bench(settings);
   t.web[M] = v3Manifest(M, "Bible", { canvases: 2 });
   // The image is four times larger than the canvas.
   for (const n of [1, 2]) t.web[`${M}/image/${n}/info.json`] = v3Info(`${M}/image/${n}`);
@@ -59,9 +59,9 @@ describe("exporting the images of a note", () => {
   });
 });
 
-describe("importing annotations", () => {
+describe("importing annotations as plain images", () => {
   async function run(doc: unknown): Promise<string> {
-    const { t } = await setup();
+    const { t } = await setup({ regionsAsFragments: false });
     t.web["https://x.org/a.json"] = doc;
     const editor = fakeEditor();
     await runImportAnnotations(t.ctx, editor, "https://x.org/a.json");
@@ -88,7 +88,7 @@ describe("importing annotations", () => {
     });
     assert.match(out, /> Perdue \?\n> _Not shown: its canvas is not in the manifest/);
     assert.match(out, /!\[Trouvée\]\(.*image\/2\/full\/800,/);
-    assert.match(notices.join(), /Inserted 2 annotations, 1 of them as text only/);
+    assert.match(notices.join(), /Inserted 2 annotations \(1 as text only\)/);
   });
 
   it("explains an unreadable file", async () => {

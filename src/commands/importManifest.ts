@@ -1,4 +1,4 @@
-import { Notice, type TFile } from "obsidian";
+import { Notice, type TFile, type Vault } from "obsidian";
 import type { PluginContext } from "../context.ts";
 import { buildManifestNote } from "../core/note/builder.ts";
 import { buildFilename } from "../core/note/filename.ts";
@@ -6,7 +6,7 @@ import { pickHeaderThumbnailUrl } from "../core/note/thumbnail-selector.ts";
 import { formatError } from "../core/util/errors.ts";
 import { ensureFolder, reservePath } from "../vault/files.ts";
 import { saveImage } from "../vault/images.ts";
-import { archiveManifest, findSourceNote, type LoadedManifest } from "../vault/sources.ts";
+import { archiveManifest, findSourceNote, type LoadedManifest, rememberSourceNote } from "../vault/sources.ts";
 
 export interface ImportOptions {
   /** Used by the collection import to group notes with their index. */
@@ -20,11 +20,35 @@ export interface ImportResult {
   created: boolean;
 }
 
-/** Turn a manifest into a note, unless the vault already has one for it. */
+const underway = new WeakMap<Vault, Map<string, Promise<ImportResult>>>();
+
+/**
+ * Turn a manifest into a note, unless the vault already has one for it.
+ * A second request for the same manifest waits for the first.
+ */
 export async function importManifestToVault(
   ctx: PluginContext,
   source: LoadedManifest,
   opts: ImportOptions = {},
+): Promise<ImportResult> {
+  const { vault } = ctx.app;
+  const pending = underway.get(vault) ?? new Map<string, Promise<ImportResult>>();
+  underway.set(vault, pending);
+  const first = pending.get(source.manifest.id);
+  if (first) return { file: (await first).file, created: false };
+  const work = importOnce(ctx, source, opts);
+  pending.set(source.manifest.id, work);
+  try {
+    return await work;
+  } finally {
+    pending.delete(source.manifest.id);
+  }
+}
+
+async function importOnce(
+  ctx: PluginContext,
+  source: LoadedManifest,
+  opts: ImportOptions,
 ): Promise<ImportResult> {
   const { manifest, url, text } = source;
   const { settings } = ctx;
@@ -60,7 +84,9 @@ export async function importManifestToVault(
       archive,
       parentCollection: opts.parentCollection,
     });
-    return { file: await vault.create(slot.path, content), created: true };
+    const file = await vault.create(slot.path, content);
+    rememberSourceNote(ctx, [url, manifest.id], file);
+    return { file, created: true };
   } finally {
     slot.release();
   }

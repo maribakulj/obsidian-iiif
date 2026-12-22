@@ -28,12 +28,13 @@ src/
 ├── core/        no dependency on Obsidian (except http/obsidian.ts)
 │   ├── iiif/         reading manifests, image and canvas geometry
 │   ├── annotation/   W3C Web Annotations
+│   ├── fragment/     fragments: properties, note, citation, checking
 │   ├── note/         writing notes
 │   ├── text/         turning remote text into safe Markdown
 │   ├── transcripts/  ALTO, hOCR
 │   ├── http/         the only access to the network
 │   └── viewer/       external viewers
-├── vault/       files, archived manifests, source notes
+├── vault/       files, archived manifests, source and fragment notes
 ├── commands/    one function per command
 ├── ui/          windows
 └── settings/
