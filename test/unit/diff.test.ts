@@ -41,10 +41,15 @@ describe("diffCanvases", () => {
 });
 
 describe("pages without a label", () => {
-  const at = (n: number): IIIFManifest => manifest(canvas("c1", `Image ${n}`));
+  const at = (n: number): IIIFManifest => manifest(canvas("c1", `Image ${n}`, { unnamed: true }));
 
   it("are not reported as renamed when they only moved", () => {
     assert.deepEqual(diffCanvases(at(34), at(32)).relabeled, []);
+  });
+
+  it("are not confused with an institution that writes “Image 12” itself", () => {
+    const own = (n: number): IIIFManifest => manifest(canvas("c1", `Image ${n}`));
+    assert.equal(diffCanvases(own(12), own(14)).relabeled.length, 1);
   });
 
   it("are reported once the institution names them", () => {

@@ -15,15 +15,20 @@ export function parseAlto(xml: string): TextLayer[] {
     return page;
   };
   const endLine = (): void => {
+    // The cut may be a word of its own.
+    if (line && line.words.length > 1 && /^[\u00ad\u00ac]$/.test(line.words[line.words.length - 1]!.text)) {
+      line.words.pop();
+      hyphen ??= "-";
+    }
     if (line && line.words.length > 0) {
-      line.text = line.words.map((w) => w.text).join(" ");
       const last = line.words[line.words.length - 1]!;
-      // Some engines write the cut inside the word, as a soft hyphen or `¬`.
-      if (/.[\u00ad\u00ac]$/.test(last.text)) {
+      // Or be written inside the word, sometimes besides `<HYP>`.
+      const declared = hyphen !== undefined || last.cut === "start";
+      if (/.[\u00ad\u00ac]$/.test(last.text) || (declared && /.-$/.test(last.text))) {
         last.text = last.text.slice(0, -1);
         last.cut ??= "start";
-        line.text = line.words.map((w) => w.text).join(" ");
       }
+      line.text = line.words.map((w) => w.text).join(" ");
       if (hyphen !== undefined && !last.cut) last.cut = "start";
       if (last.cut === "start") line.text += hyphen || "-";
       line.rect ??= unionRect(line.words.map((w) => w.rect));

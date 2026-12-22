@@ -64,6 +64,25 @@ describe("text of real pages", () => {
   });
 });
 
+describe("tall annotations", () => {
+  it("are kept when they hold a column or a marginal note", async () => {
+    const id = "https://x.org/c";
+    const page = {
+      id: "https://x.org/a",
+      type: "AnnotationPage",
+      items: [["Paris, 3 janvier. Le ministre a reçu", "40,100,280,1200"], ["nota", "900,100,30,90"]].map(([value, at]) => ({
+        type: "Annotation", motivation: "supplementing", body: { type: "TextualBody", value }, target: `${id}#xywh=${at}`,
+      })),
+    };
+    const m = parseManifest({
+      "@context": "http://iiif.io/api/presentation/3/context.json", id: "https://x.org/m", type: "Manifest", label: { none: ["M"] },
+      items: [{ id, type: "Canvas", width: 1000, height: 1400, items: [], annotations: [page] }],
+    });
+    const layer = await loadPageText(serve({}), m, m.canvases[0]!, { w: 1000, h: 1400 });
+    assert.equal(layer!.lines.length, 2);
+  });
+});
+
 describe("scaling to the canvas", () => {
   const layer = (width: number | undefined, height: number | undefined, rect: Rect): TextLayer => ({
     width,

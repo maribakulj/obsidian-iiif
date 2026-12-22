@@ -77,7 +77,7 @@ export function parseManifest(raw: unknown, opts: ParseOptions = {}): IIIFManife
     requiredStatement: parseRequiredStatement(v3["requiredStatement"], read),
     // For version 2 the upgrade invents a provider out of the logo.
     provider: version === "3" ? parseProvider(v3["provider"], read) : undefined,
-    homepage: asArray(v3["homepage"]).map((h) => (isObject(h) ? idOf(h) : undefined)).find((h) => h && /^https?:/i.test(h)),
+    homepage: parseHomepage(v3["homepage"]),
     canvases: parseCanvases(v3["items"], read),
     rendering: parseResources(v3["rendering"], read),
     seeAlso: parseResources(v3["seeAlso"], read),
@@ -188,13 +188,25 @@ function titleOf(label: string | undefined, metadata: IIIFMetadataPair[]): strin
   const { shelfmark } = enrichFrontmatter(metadata);
   if (!label || !title || !shelfmark) return label;
   const rest = label.replace(/^BnF[.,]\s*/, "").toLowerCase();
-  return shelfmark.toLowerCase().includes(rest) ? title : label;
+  const mark = shelfmark.toLowerCase();
+  const same = mark === rest || (rest.length > 3 && mark.endsWith(` ${rest}`));
+  return same ? title : label;
 }
 
 function parseProvider(raw: unknown, read: TextReader): string | undefined {
   const first = asArray(raw)[0];
   // Some add their postal address as further values.
   return isObject(first) ? read.text(first["label"], "\n")?.split("\n")[0] : undefined;
+}
+
+/** Version 2 `related` ends up here too, and may be a PDF or a data file. */
+function parseHomepage(raw: unknown): string | undefined {
+  for (const h of asArray(raw)) {
+    if (!isObject(h) || !/^(text\/html.*)?$/i.test(str(h["format"]) ?? "")) continue;
+    const id = idOf(h);
+    if (id && /^https?:/i.test(id)) return id;
+  }
+  return undefined;
 }
 
 function parseThumbnail(raw: unknown): string | undefined {
@@ -240,7 +252,7 @@ function parseCanvases(raw: unknown, read: TextReader): IIIFCanvas[] {
     const first = images[0];
     const canvas: IIIFCanvas = {
       id,
-      label: canvasLabel(read.text(c["label"]), i),
+      ...canvasLabel(read.text(c["label"]), i),
       width,
       height,
       imageService: first?.service,
@@ -257,8 +269,9 @@ function parseCanvases(raw: unknown, read: TextReader): IIIFCanvas[] {
 }
 
 /** Unnumbered pages are often labelled "-", which says nothing in a citation. */
-function canvasLabel(label: string | undefined, i: number): string {
-  return label && /[\p{L}\p{N}]/u.test(label) ? label : `Image ${i + 1}`;
+function canvasLabel(label: string | undefined, i: number): Pick<IIIFCanvas, "label" | "unnamed"> {
+  const says = label && !/^[\s\p{Pd}._?…[\]()]*$/u.test(label);
+  return says ? { label } : { label: `Image ${i + 1}`, unnamed: true };
 }
 
 function parseAnnotationSources(raw: unknown, read: TextReader): IIIFAnnotationSource[] {

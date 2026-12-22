@@ -94,9 +94,10 @@ export function renderRegionStage(parent: HTMLElement, opts: RegionStageOptions)
 
   let start: { x: number; y: number } | null = null;
   let before: Rect | null = null;
+  // As fractions of the picture, which may be resized during the gesture.
   const at = (ev: PointerEvent): { x: number; y: number } => {
     const o = overlay.getBoundingClientRect();
-    return { x: ev.clientX - o.left, y: ev.clientY - o.top };
+    return { x: (ev.clientX - o.left) / o.width, y: (ev.clientY - o.top) / o.height };
   };
   overlay.addEventListener("pointerdown", (ev) => {
     if (ev.button !== 0) return;
@@ -109,7 +110,8 @@ export function renderRegionStage(parent: HTMLElement, opts: RegionStageOptions)
   overlay.addEventListener("pointermove", (ev) => {
     if (!start) return;
     const shown = { w: overlay.clientWidth, h: overlay.clientHeight };
-    const drag = clampRect(normalizeDrag(start, at(ev)), shown);
+    const px = (p: { x: number; y: number }) => ({ x: p.x * shown.w, y: p.y * shown.h });
+    const drag = clampRect(normalizeDrag(px(start), px(at(ev))), shown);
     if (rectIsTrivial(drag)) return;
     const local = displayToSource(drag, shown, { w: view.w, h: view.h });
     region = { ...local, x: local.x + view.x, y: local.y + view.y };

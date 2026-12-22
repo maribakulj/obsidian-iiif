@@ -55,8 +55,11 @@ describe("Gallica", () => {
 
   it("finds the manifest of a page of the reading room", () => {
     const wanted = `${API}/btv1b8449691v/manifest.json`;
-    for (const end of ["", "/", "/f12.item", ".image", "/f12.item.zoom", ".r=bible?rk=21459;2"]) {
+    for (const end of ["", "/", "/f12.item", ".image", "/f12.item.zoom", ".r=bible?rk=21459;2", ","]) {
       assert.equal(manifestAddress(` https://gallica.bnf.fr/ark:/12148/btv1b8449691v${end} `), wanted);
+    }
+    for (const form of ["gallica.bnf.fr/ark:/12148/", "https://gallica.bnf.fr/ark:12148/", "https://gallica.bnf.fr/ark%3A/12148/"]) {
+      assert.equal(manifestAddress(`${form}btv1b8449691v`), wanted);
     }
     for (const other of [
       "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8449691v/manifest.json",

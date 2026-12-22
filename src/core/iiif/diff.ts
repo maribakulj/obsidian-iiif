@@ -14,8 +14,6 @@ export interface CanvasDiff {
   reimaged: CanvasRef[];
 }
 
-const UNNAMED = /^Image \d+$/;
-
 export function diffCanvases(from: IIIFManifest, to: IIIFManifest): CanvasDiff {
   const before = new Map(from.canvases.map((c) => [c.id, c]));
   const after = new Map(to.canvases.map((c) => [c.id, c]));
@@ -26,9 +24,8 @@ export function diffCanvases(from: IIIFManifest, to: IIIFManifest): CanvasDiff {
       out.added.push({ id, label: c.label });
       continue;
     }
-    // "Image 12" is our own name for a page without one: it only moved.
-    const named = !(UNNAMED.test(prev.label) && UNNAMED.test(c.label));
-    if (named && prev.label !== c.label) out.relabeled.push({ id, from: prev.label, to: c.label });
+    // Our own name for a page without one: it only moved.
+    if (!(prev.unnamed && c.unnamed) && prev.label !== c.label) out.relabeled.push({ id, from: prev.label, to: c.label });
     if (imageKey(prev) !== imageKey(c)) out.reimaged.push({ id, label: c.label });
   }
   for (const [id, c] of before) if (!after.has(id)) out.removed.push({ id, label: c.label });

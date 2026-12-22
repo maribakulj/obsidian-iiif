@@ -118,8 +118,9 @@ function annotationLines(doc: unknown, canvas: IIIFCanvas, size: Dim): TextLayer
  * position than a wrong one.
  */
 function sideways(lines: TextLine[]): boolean {
-  const words = lines.filter((l) => /^[\p{Script=Latin}\d\s\p{P}]{4,}$/u.test(l.text));
-  return words.length > 0 && words.filter((l) => l.rect!.h > l.rect!.w).length > words.length * 0.8;
+  // Single words only: a column or a marginal note is rightly tall.
+  const words = lines.filter((l) => /^[\p{Script=Latin}\d\p{P}]{4,}$/u.test(l.text));
+  return words.length >= 5 && words.filter((l) => l.rect!.h > l.rect!.w).length > words.length * 0.8;
 }
 
 /**

@@ -5,7 +5,11 @@
  * Any other address is returned as it is.
  */
 export function manifestAddress(url: string): string {
-  const id = url.trim().match(/^https?:\/\/gallica\.bnf\.fr\/ark:\/(12148\/b[a-z0-9]+)(?:[./?#]|$)/i)?.[1];
+  const id = url
+    .trim()
+    .replace(/%3A/gi, ":")
+    .replace(/%2F/gi, "/")
+    .match(/^(?:https?:\/\/)?gallica\.bnf\.fr\/ark:\/?12148\/(b[a-z0-9]+)(?![a-z0-9_-])/i)?.[1];
   if (!id) return url.trim();
-  return `https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/${id}/manifest.json`;
+  return `https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/${id}/manifest.json`;
 }

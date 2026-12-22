@@ -259,6 +259,8 @@ export class RegionPickerModal extends IIIFModal {
     showActions();
 
     if (!hasPositionedText(source.manifest, canvas)) return;
+    // Now rather than when the text arrives: the image must not move under the pointer.
+    columns.addClass("has-text");
     const note = lines.createEl("p", { cls: "iiif-muted", attr: { role: "status" } });
     note.setText("Loading the text of this page…");
     try {
@@ -269,11 +271,14 @@ export class RegionPickerModal extends IIIFModal {
       note.setText(`The text of this page could not be loaded. ${formatError(e)}`);
       return;
     }
+    if (this.isStale(body)) return;
+    if (!layer) {
+      note.setText("No text with positions for this page.");
+      return;
+    }
     note.remove();
-    if (!layer || this.isStale(body)) return;
     // Coming back to a page: the text is already there.
     if (!step.text) fillText();
-    columns.addClass("has-text");
     renderPageText(lines, layer, (line) => {
       const place = lineRegion(line, geometry.canvas);
       const region = place && canvasToImage(place, geometry);

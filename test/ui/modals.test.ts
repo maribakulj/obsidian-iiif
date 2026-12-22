@@ -358,6 +358,28 @@ describe("text of a newspaper page", () => {
     await page.close();
   });
 
+  it("keeps the region right when the image is resized while drawing", async () => {
+    const { page } = await bench.open(files);
+    await start(page);
+    const overlay = page.locator(".iiif-stage-overlay");
+    const at = async (fx: number, fy: number): Promise<[number, number]> => {
+      const o = (await overlay.boundingBox())!;
+      return [o.x + o.width * fx, o.y + o.height * fy];
+    };
+    const before = (await overlay.boundingBox())!.width;
+    await page.mouse.move(...(await at(0.2, 0.2)));
+    await page.mouse.down();
+    await page.setViewportSize({ width: 900, height: 700 });
+    assert.ok((await overlay.boundingBox())!.width < before - 20, "the image did change size");
+    await page.mouse.move(...(await at(0.6, 0.5)), { steps: 4 });
+    await page.mouse.up();
+    const region = (await page.locator(".iiif-stage-readout input").inputValue()).split(",").map(Number);
+    [0.2 * 3602, 0.2 * 5000, 0.4 * 3602, 0.3 * 5000].forEach((wanted, i) => {
+      assert.ok(Math.abs(region[i]! - wanted) < 25, `${region.join()} at ${i}`);
+    });
+    await page.close();
+  });
+
   it("a page whose text cannot be loaded still works", async () => {
     const { [canvas["annotations"][0].id]: _, ...rest } = files;
     const { page } = await bench.open(rest);

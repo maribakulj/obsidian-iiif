@@ -66,6 +66,8 @@ export interface IIIFAnnotationSource {
 export interface IIIFCanvas {
   id: string;
   label: string;
+  /** The institution gave no label: this one is ours, from the rank. */
+  unnamed?: boolean;
   width: number;
   height: number;
   /** Preferred way to build Image API URLs. */

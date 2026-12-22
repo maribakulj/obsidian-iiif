@@ -10,7 +10,7 @@
    Obsidian looks for a release named exactly like the version:
 
    ```bash
-   git tag 1.0.1 && git push origin 1.0.1
+   git tag 2.1.0 && git push origin 2.1.0
    ```
 
 5. The *Release* workflow builds and creates a **draft** with `main.js`,

@@ -50,6 +50,12 @@ describe("citation", () => {
     );
   });
 
+  it("keeps the dots of abbreviations and ellipses", () => {
+    for (const title of ["Histoire de Paris...", "Works by J. R.", "Compagnie S.A.", "Lettres, etc."]) {
+      assert.ok(buildCitation({ title, canvasLabel: "4", manifest: "https://x.org/m" }).startsWith(`${title}, 4`));
+    }
+  });
+
   it("does not double the full stop that ends a title", () => {
     const text = buildCitation({ title: "Wunder / von Bolle.", canvasLabel: "4", manifest: "https://x.org/m" });
     assert.equal(text, "Wunder / von Bolle, 4. https://x.org/m");

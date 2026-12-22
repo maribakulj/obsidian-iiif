@@ -10,7 +10,7 @@ It is not a viewer. For deep zoom it opens the object in Mirador, Universal
 Viewer, Theseus or a viewer of your own.
 
 > **Status.** Young software. It is tested automatically against documents
-> from thirteen institutions, but few people have used it for real work yet.
+> from fourteen institutions, but few people have used it for real work yet.
 > Reports are welcome in the
 > [issues](https://github.com/maribakulj/obsidian-iiif/issues).
 
@@ -34,7 +34,8 @@ need no change.
 ## First steps
 
 1. Find a manifest. Most digital libraries have a IIIF logo or a “IIIF
-   manifest” link next to the object.
+   manifest” link next to the object. For Gallica, the address of the document
+   in your browser is enough.
 2. Open the command palette and run **IIIF++: Import manifest**.
 3. In any note, run **IIIF++: Insert region**, choose the object and a page, and
    draw a rectangle. For a small detail, **Zoom in** and adjust it.
@@ -121,7 +122,7 @@ imports the file gets the same fragments, and importing twice adds nothing. Abov
 
 Many libraries publish the recognized text of printed pages with the position of
 each line (ALTO, hOCR or annotations). When they do, **Insert region** shows it
-under the image:
+next to the image, or below it on a small screen:
 
 - **Click a line** and it is selected on the image. *Insert* then makes a
   fragment with its picture, its text and its reference. The search field finds
@@ -164,7 +165,8 @@ otherwise. The text of the note is never touched.
   allows it. The plugin tells you when it does not.
 - A few servers deliver whole pages but refuse regions, such as that of the Art
   Institute of Chicago. Nothing is inserted then, and the plugin says why.
-- Some libraries limit the number of requests. The plugin waits up to two minutes
+- Some libraries limit the number of requests: Gallica allows five manifests a
+  minute. The plugin waits up to two minutes
   when they ask, so a large collection can take a while. Beyond that it stops and
   tells you when to try again.
 

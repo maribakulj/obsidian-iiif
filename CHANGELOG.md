@@ -27,7 +27,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Text in angle brackets survives export and import.
 - Regions that cannot be placed are left out of an export instead of guessed.
 - Images cropped or placed with less common selectors.
-- Importing a collection again completes its index instead of adding another.
+- Importing a collection again completes its index instead of adding another, and
+  leaves what you wrote or added in it, columns included.
 - Pages without a real label are cited as “Image 12” rather than “-”.
 - The chosen line stays visible next to the image, and **Insert** is always in
   view.

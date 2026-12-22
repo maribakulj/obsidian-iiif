@@ -11,7 +11,7 @@ import { sanitize } from "../core/note/filename.ts";
 import { formatError } from "../core/util/errors.ts";
 import { mapLimit } from "../core/util/map-limit.ts";
 import { ensureFolder, reservePath } from "../vault/files.ts";
-import { frontmatterOf, loadManifest, textField } from "../vault/sources.ts";
+import { findSourceNote, frontmatterOf, loadManifest, textField } from "../vault/sources.ts";
 import { importManifestToVault } from "./importManifest.ts";
 
 const CONCURRENCY = 3;
@@ -53,7 +53,13 @@ export async function importCollection(
       importedAt: new Date(),
       reports,
     });
-    if (known && (await updateIndex(ctx, known, content, reports))) return { reports, indexFile: known };
+    if (known) {
+      await ctx.app.vault.process(known, (old) => updateIndexBody(old, content, reports));
+      await ctx.app.fileManager.processFrontMatter(known, (fm: Record<string, unknown>) => {
+        Object.assign(fm, indexCounts(reports));
+      });
+      return { reports, indexFile: known };
+    }
     return { reports, indexFile: await vault.create(index.path, content) };
   } finally {
     index.release();
@@ -65,27 +71,6 @@ function findIndex(ctx: PluginContext, url: string): TFile | null {
   return ctx.app.vault.getMarkdownFiles().find(isIndex) ?? null;
 }
 
-/** False when the user removed the table: a new index is then written. */
-async function updateIndex(
-  ctx: PluginContext,
-  file: TFile,
-  fresh: string,
-  reports: CollectionImportReport[],
-): Promise<boolean> {
-  let done = false;
-  await ctx.app.vault.process(file, (old) => {
-    const text = updateIndexBody(old, fresh);
-    done = text !== null;
-    return text ?? old;
-  });
-  if (done) {
-    await ctx.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-      Object.assign(fm, indexCounts(reports));
-    });
-  }
-  return done;
-}
-
 async function importEntry(
   ctx: PluginContext,
   entry: IIIFCollectionEntry,
@@ -94,6 +79,9 @@ async function importEntry(
   signal?: AbortSignal,
 ): Promise<CollectionImportReport> {
   if (entry.type !== "Manifest") return { entry, status: "skipped" };
+  // Already there: no need to ask the institution again.
+  const known = findSourceNote(ctx, entry.id);
+  if (known) return { entry, status: "existing", notePath: known.path.replace(/\.md$/, "") };
   if (signal?.aborted) return { entry, status: "cancelled" };
   try {
     const source = await loadManifest(ctx, entry.id, { signal });

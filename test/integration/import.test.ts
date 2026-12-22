@@ -128,6 +128,48 @@ describe("importing a collection", () => {
     assert.deepEqual([imported_ok, imported_failed], [2, 0]);
   });
 
+  it("leaves what was written in the index alone, table included", async () => {
+    const t = bench();
+    const ids = ["https://x.org/1", "https://x.org/2", "https://x.org/3"];
+    t.web[ids[0]!] = v3Manifest(ids[0]!, "One");
+    t.web[ids[1]!] = v3Manifest(ids[1]!, "Two");
+    const run = (items: string[], signal?: AbortSignal) =>
+      importCollection(t.ctx, collection("C", items), "https://x.org/c", { signal });
+    const { indexFile } = await run(ids);
+    const file = indexFile as unknown as TFile;
+    // A column of remarks, a corrected label, a list above that looks the same.
+    const mine = (await t.vault.read(file))
+      .replace("| # | Label | Note | Status |", "| #  | Label | Note | Status | Remarques |")
+      .replace("| ---: | --- | --- | --- |", "| ---: | --- | --- | --- | --- |")
+      .replace(/^(\| \d .*)$/gm, "$1 lu |")
+      .replace(/^\| 1 \| ([^|]+) \|/m, "| 1 | $1 (à relire) |")
+      .replace("## Manifests", "> 12 items · à vérifier\n\n## A lire\n\n| # | Label | Note | Status |\n| --- | --- | --- | --- |\n| 1 | x | y | urgent |\n\n## Manifests");
+    await t.vault.modify(file, mine);
+
+    t.web[ids[2]!] = v3Manifest(ids[2]!, "Three");
+    t.web["https://x.org/4"] = v3Manifest("https://x.org/4", "Four");
+    await run([...ids, "https://x.org/4"]);
+    const text = t.vault.text(file.path);
+    for (const kept of ["| Remarques |", "> 12 items · à vérifier", "| 1 | x | y | urgent |"]) {
+      assert.ok(text.includes(kept), kept);
+    }
+    assert.equal(text.match(/ lu \|$/gm)!.length, 3);
+    assert.ok(mine.includes("(à relire)") && text.includes("(à relire)"));
+    assert.match(text, /^\| 3 \| .* \| \[\[IIIF\/C\/Three\\\|Three\]\] \| imported \| lu \|\n\| 4 \| .*Four/m);
+
+    // Stopped at once, then with every server down: what is there stays there.
+    t.web = {};
+    const stopped = new AbortController();
+    stopped.abort();
+    const all = [...ids, "https://x.org/4"];
+    for (const signal of [stopped.signal, undefined]) {
+      const { reports } = await run(all, signal);
+      assert.deepEqual(reports.map((r) => r.status), all.map(() => "existing"));
+    }
+    assert.equal(t.vault.text(file.path).match(/^\| \d \| .*\[\[IIIF/gm)!.length, 4);
+    assert.equal(notes(t).filter((p) => /\/C( \d)?\.md$/.test(p)).length, 1);
+  });
+
   it("stops when asked and writes down what is missing", async () => {
     const t = bench();
     const ids = Array.from({ length: 20 }, (_, n) => `https://x.org/${n}`);
