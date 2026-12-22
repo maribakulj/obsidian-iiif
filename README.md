@@ -37,10 +37,36 @@ need no change.
    manifest” link next to the object. For Gallica, the address of the document
    in your browser is enough.
 2. Open the command palette and run **IIIF++: Import manifest**.
-3. In any note, run **IIIF++: Insert region**, choose the object and a page, and
-   draw a rectangle. For a small detail, **Zoom in** and adjust it.
+3. In any note, tap the **crop icon** in the left bar (on a phone, in the ☰
+   menu), or run **IIIF++: Insert image detail**. Choose the object and a page,
+   and draw a rectangle. For a small detail, **Zoom in** and adjust it.
 4. The region becomes a *fragment*: a small note with its image and its
    reference, embedded where you were writing. Embed it again wherever you need.
+
+## From your browser
+
+An address of the form `obsidian://iiif-plus?url=…` opens the window directly on
+a document, and on the page you are reading when it comes from Gallica. The
+result goes into the note that is open.
+
+**On an iPhone or iPad**, make a shortcut once, then use it from the share menu
+of Safari:
+
+1. In the *Shortcuts* app, create a shortcut and turn on *Show in Share Sheet* in
+   its details. Let it receive *URLs*.
+2. Add the action *URL Encode*, applied to *Shortcut Input*.
+3. Add the action *Open URLs* with `obsidian://iiif-plus?url=` followed by the
+   *URL Encoded Text*.
+
+**In any browser**, a bookmark with this address does the same:
+
+```
+javascript:location.href='obsidian://iiif-plus?url='+encodeURIComponent(location.href)
+```
+
+This works with the pages of Gallica and with the address of any IIIF manifest.
+For a server you have not used yet, the plugin shows the address and waits for
+you to confirm.
 
 ## Commands
 
@@ -48,7 +74,7 @@ need no change.
 | --- | --- |
 | Import manifest | Creates a note, or opens the one you already have |
 | Import collection | One note per manifest, and an index. Can be stopped, then run again to complete it |
-| Insert region | Choose a page, draw or type a region, insert it |
+| Insert image detail | Choose a page, draw or type a region, insert it. Also an icon, and in the menu of the editor |
 | Insert canvases | Insert whole pages |
 | Insert transcript | Insert a text the manifest declares: ALTO, hOCR or plain text |
 | Copy citation | Institution, shelfmark, title, page, address, date, rights, as far as the manifest gives them |
@@ -121,7 +147,7 @@ imports the file gets the same fragments, and importing twice adds nothing. Abov
 ### Text and image together
 
 Many libraries publish the recognized text of printed pages with the position of
-each line (ALTO, hOCR or annotations). When they do, **Insert region** shows it
+each line (ALTO, hOCR or annotations). When they do, **Insert image detail** shows it
 next to the image, or below it on a small screen:
 
 - **Click a line** and it is selected on the image. *Insert* then makes a
@@ -146,8 +172,8 @@ otherwise. The text of the note is never touched.
   servers their manifests point to. Nothing else: no account, no statistics.
 - The image of a fragment is copied to your vault. You can turn this off in the
   settings; check that the terms of use of the institution allow it. Other
-  images are loaded from the institution each time a note is displayed, unless
-  you ask for copies.
+  images, and the small pictures of your documents, are loaded from the
+  institution each time they are displayed, unless you ask for copies.
 - **Open in viewer** gives the address of the manifest and the region to the
   website you chose in the settings. Mirador's public page cannot open a
   region, so Theseus is used for fragments.

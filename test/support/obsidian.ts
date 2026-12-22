@@ -19,6 +19,7 @@ export class TAbstractFile {
 export class TFile extends TAbstractFile {
   basename = "";
   extension = "";
+  stat = { ctime: 0, mtime: 0, size: 0 };
 }
 export class TFolder extends TAbstractFile {
   children: TAbstractFile[] = [];
@@ -54,6 +55,15 @@ export class Plugin {
     this.commands.push(c);
   }
   addSettingTab(): void {}
+  readonly ribbon: Array<{ icon: string; title: string; run: () => void }> = [];
+  readonly protocols: Record<string, (params: Record<string, string>) => void> = {};
+  addRibbonIcon(icon: string, title: string, run: () => void): void {
+    this.ribbon.push({ icon, title, run });
+  }
+  registerEvent(): void {}
+  registerObsidianProtocolHandler(action: string, run: (params: Record<string, string>) => void): void {
+    this.protocols[action] = run;
+  }
   async loadData(): Promise<unknown> {
     return this.data;
   }
@@ -61,7 +71,17 @@ export class Plugin {
     this.data = d;
   }
 }
-export class MarkdownView {}
+export class MarkdownView {
+  constructor(
+    readonly file: TFile | null = null,
+    readonly editor: unknown = null,
+    private readonly mode: "source" | "preview" = "source",
+  ) {}
+  getMode(): string {
+    return this.mode;
+  }
+}
+export const Platform = { isMobile: false };
 export class PluginSettingTab {}
 
 type ElOptions = {

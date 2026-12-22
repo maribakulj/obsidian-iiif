@@ -2,7 +2,7 @@ import type { PluginContext } from "../../context.ts";
 import type { IIIFCanvas } from "../../core/iiif/types.ts";
 import { listSourceNotes, loadManifest, type LoadedManifest } from "../../vault/sources.ts";
 import { renderCanvasGrid } from "../shared/canvas-grid.ts";
-import { IIIFModal } from "../shared/modal.ts";
+import { ADDRESS_HELP, ADDRESS_NAME, IIIFModal } from "../shared/modal.ts";
 
 /** Pick several canvases and insert them as images. */
 export class CanvasBrowserModal extends IIIFModal {
@@ -23,9 +23,9 @@ export class CanvasBrowserModal extends IIIFModal {
     else {
       this.renderUrlForm({
         title: "Insert IIIF canvases",
-        name: "Manifest address",
-      known: listSourceNotes(this.ctx),
-        desc: "Address of a IIIF Presentation manifest, version 2 or 3.",
+        name: ADDRESS_NAME,
+        known: listSourceNotes(this.ctx),
+        desc: ADDRESS_HELP,
         value: this.url,
         submit: "Next",
         load: async (url) => {

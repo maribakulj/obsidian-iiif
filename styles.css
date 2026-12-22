@@ -265,12 +265,12 @@
   gap: 0.25em;
 }
 
-.iiif-known-item {
-  justify-content: flex-start;
-  height: auto;
-  padding: 0.4em 0.75em;
-  text-align: start;
-  white-space: normal;
+.iiif-known .iiif-grid {
+  max-height: none;
+}
+
+.iiif-tile-label.iiif-clamp {
+  -webkit-line-clamp: 3;
 }
 
 /* Rows with a button */

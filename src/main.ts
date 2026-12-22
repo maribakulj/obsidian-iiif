@@ -6,7 +6,7 @@ import { runExportAnnotations } from "./commands/exportAnnotations.ts";
 import { runImportAnnotations } from "./commands/importAnnotations.ts";
 import { handleImport } from "./commands/importManifest.ts";
 import { runInsertCanvas, runInsertRegion, runInsertTranscript } from "./commands/insert.ts";
-import { insertionPoint, type InsertionPoint } from "./commands/insertion.ts";
+import { currentInsertionPoint, insertionPoint, type InsertionPoint } from "./commands/insertion.ts";
 import { runCopyViewerLink, runOpenInViewer } from "./commands/openInViewer.ts";
 import { runRefreshManifest } from "./commands/refreshManifest.ts";
 import type { PluginContext } from "./context.ts";
@@ -17,6 +17,9 @@ import { DEFAULT_SETTINGS, type IIIFSettings } from "./settings/types.ts";
 import { ImportAnnotationsModal } from "./ui/annotation-modal/ImportAnnotationsModal.ts";
 import { ImportCollectionModal } from "./ui/import-collection-modal/ImportCollectionModal.ts";
 import { ImportManifestModal } from "./ui/import-modal/ImportManifestModal.ts";
+
+const INSERT_DETAIL = "Insert image detail";
+const DETAIL_ICON = "crop";
 
 export default class IIIFPlugin extends Plugin implements PluginContext {
   settings: IIIFSettings = { ...DEFAULT_SETTINGS };
@@ -42,7 +45,7 @@ export default class IIIFPlugin extends Plugin implements PluginContext {
     this.command("copy-viewer-link", "Copy viewer link", () => runCopyViewerLink(this));
     this.command("export-annotations", "Export web annotations", () => runExportAnnotations(this));
 
-    this.editorCommand("insert-region", "Insert region", (at) => runInsertRegion(this, at));
+    this.editorCommand("insert-region", INSERT_DETAIL, (at) => runInsertRegion(this, at));
     this.editorCommand("insert-canvas", "Insert canvases", (at) => runInsertCanvas(this, at));
     this.editorCommand("insert-transcript", "Insert transcript", (at) =>
       runInsertTranscript(this, at),
@@ -51,6 +54,26 @@ export default class IIIFPlugin extends Plugin implements PluginContext {
       new ImportAnnotationsModal(this.app, (source) =>
         runImportAnnotations(this, at, source),
       ).open(),
+    );
+
+    this.addRibbonIcon(DETAIL_ICON, INSERT_DETAIL, () =>
+      guard(() => runInsertRegion(this, currentInsertionPoint(this.app))),
+    );
+    this.registerEvent(
+      this.app.workspace.on("editor-menu", (menu, editor, view) => {
+        menu.addItem((item) =>
+          item
+            .setTitle(INSERT_DETAIL)
+            .setIcon(DETAIL_ICON)
+            .onClick(() => guard(() => runInsertRegion(this, insertionPoint(editor, view)))),
+        );
+      }),
+    );
+    // obsidian://iiif-plus?url=…, for the share menu of a phone or a bookmark.
+    this.registerObsidianProtocolHandler("iiif-plus", ({ url }) =>
+      this.app.workspace.onLayoutReady(() =>
+        guard(() => runInsertRegion(this, currentInsertionPoint(this.app), url ?? "")),
+      ),
     );
   }
 

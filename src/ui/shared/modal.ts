@@ -1,8 +1,12 @@
-import { type App, Modal, Notice, Setting } from "obsidian";
+import { type App, Modal, Notice, Platform, Setting } from "obsidian";
 import { fold } from "../../core/text/fold.ts";
 import { formatError } from "../../core/util/errors.ts";
+import { renderPicture } from "./picture.ts";
 
 const KNOWN_SHOWN = 8;
+
+export const ADDRESS_NAME = "Address of the document";
+export const ADDRESS_HELP = "Of a IIIF manifest, or of a document on Gallica.";
 
 export interface ActionButton {
   label: string;
@@ -73,7 +77,9 @@ export abstract class IIIFModal extends Modal {
     submit: string;
     load: (url: string) => Promise<void>;
     /** Offered below the field, filtered by what is typed in it. */
-    known?: Array<{ title: string; url: string }>;
+    known?: Array<{ title: string; url: string; thumbnail?: string }>;
+    /** Load the given address at once. */
+    immediately?: boolean;
   }): void {
     const body = this.reset(opts.title);
     let url = opts.value;
@@ -131,9 +137,12 @@ export abstract class IIIFModal extends Modal {
         words.every((w) => fold(`${k.title} ${k.url}`).includes(w)),
       );
       if (matches.length === 0) return;
-      list.createEl("p", { cls: "iiif-muted", text: "Or choose from your vault" });
+      list.createEl("p", { cls: "iiif-muted", text: "Or one of your documents. Type above to search them." });
+      const grid = list.createDiv({ cls: "iiif-grid" });
       for (const k of matches.slice(0, KNOWN_SHOWN)) {
-        const b = list.createEl("button", { cls: "iiif-known-item", text: k.title });
+        const b = grid.createEl("button", { cls: "iiif-tile iiif-known-item", attr: { "aria-label": k.title } });
+        renderPicture(b, k.thumbnail ? [k.thumbnail] : []);
+        b.createDiv({ cls: "iiif-tile-label iiif-clamp", text: k.title });
         b.addEventListener("click", () => {
           if (input.disabled) return;
           url = k.url;
@@ -146,7 +155,9 @@ export abstract class IIIFModal extends Modal {
     };
     showKnown();
     actions(false);
-    window.setTimeout(() => input.focus(), 0);
+    if (opts.immediately) void submit();
+    // On a phone the keyboard would cover the documents.
+    else if (!Platform.isMobile || !opts.known?.length) window.setTimeout(() => input.focus(), 0);
   }
 }
 

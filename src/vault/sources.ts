@@ -41,17 +41,41 @@ export interface SourceNote {
   file: TFile;
   url: string;
   title: string;
+  /** Address of a picture that can be shown. */
+  thumbnail?: string;
 }
 
-/** Every note created by a manifest import, wherever it was moved. */
+/** Every note created by a manifest import, wherever it was moved; last used first. */
 export function listSourceNotes(ctx: PluginContext): SourceNote[] {
   const out: SourceNote[] = [];
+  const used = new Map<string, number>();
+  const use = (url: string, file: TFile): void =>
+    void used.set(comparable(url), Math.max(used.get(comparable(url)) ?? 0, file.stat.ctime));
   for (const file of ctx.app.vault.getMarkdownFiles()) {
     const fm = frontmatterOf(ctx, file);
     const url = textField(fm, "iiif_manifest");
-    if (url) out.push({ file, url, title: textField(fm, "title") ?? file.basename });
+    if (url) {
+      out.push({ file, url, title: textField(fm, "title") ?? file.basename, thumbnail: thumbnailOf(ctx, file, fm) });
+    }
+    const quoted = url ?? textField(fm, "manifest");
+    if (quoted) use(quoted, file);
   }
-  return out.sort((a, b) => a.title.localeCompare(b.title));
+  const when = (n: SourceNote): number => used.get(comparable(n.url)) ?? 0;
+  return out.sort((a, b) => when(b) - when(a) || a.title.localeCompare(b.title));
+}
+
+function thumbnailOf(ctx: PluginContext, file: TFile, fm: Record<string, unknown>): string | undefined {
+  const copy = textField(fm, "iiif_thumbnail_local");
+  const local = copy && ctx.app.metadataCache.getFirstLinkpathDest(copy, file.path);
+  if (local) return ctx.app.vault.getResourcePath(local);
+  const remote = textField(fm, "iiif_thumbnail");
+  return remote && /^https?:/i.test(remote) ? remote : undefined;
+}
+
+/** An address that leads nowhere the user has not been, or to Gallica. */
+export function isTrustedAddress(ctx: PluginContext, url: string): boolean {
+  const address = manifestAddress(url);
+  return address !== url.trim() || findSourceNote(ctx, address) !== null;
 }
 
 /**
