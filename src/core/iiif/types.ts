@@ -50,9 +50,9 @@ export interface IIIFPaintedImage {
   /** Where the image sits on the canvas; absent = the whole canvas. */
   target?: Rect;
   /** Part of the image that is shown; absent = the whole image. */
-  crop?: Rect;
-  /** The manifest rotates the image: regions cannot be mapped reliably. */
-  rotated?: boolean;
+  crop?: Rect & { unit: "pixel" | "percent" };
+  /** Why regions cannot be mapped to this image, as a sentence. */
+  unmappable?: string;
 }
 
 /** Annotations attached to a canvas, embedded or to be fetched. */

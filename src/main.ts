@@ -1,4 +1,4 @@
-import { type Editor, Notice, Plugin } from "obsidian";
+import { Notice, Plugin } from "obsidian";
 import { runCheckFragment } from "./commands/checkFragment.ts";
 import { runCopyCitation } from "./commands/copyCitation.ts";
 import { runOpenCorpus } from "./commands/corpusView.ts";
@@ -6,6 +6,7 @@ import { runExportAnnotations } from "./commands/exportAnnotations.ts";
 import { runImportAnnotations } from "./commands/importAnnotations.ts";
 import { handleImport } from "./commands/importManifest.ts";
 import { runInsertCanvas, runInsertRegion, runInsertTranscript } from "./commands/insert.ts";
+import { insertionPoint, type InsertionPoint } from "./commands/insertion.ts";
 import { runCopyViewerLink, runOpenInViewer } from "./commands/openInViewer.ts";
 import { runRefreshManifest } from "./commands/refreshManifest.ts";
 import type { PluginContext } from "./context.ts";
@@ -41,14 +42,14 @@ export default class IIIFPlugin extends Plugin implements PluginContext {
     this.command("copy-viewer-link", "Copy viewer link", () => runCopyViewerLink(this));
     this.command("export-annotations", "Export web annotations", () => runExportAnnotations(this));
 
-    this.editorCommand("insert-region", "Insert region", (editor) => runInsertRegion(this, editor));
-    this.editorCommand("insert-canvas", "Insert canvases", (editor) => runInsertCanvas(this, editor));
-    this.editorCommand("insert-transcript", "Insert transcript", (editor) =>
-      runInsertTranscript(this, editor),
+    this.editorCommand("insert-region", "Insert region", (at) => runInsertRegion(this, at));
+    this.editorCommand("insert-canvas", "Insert canvases", (at) => runInsertCanvas(this, at));
+    this.editorCommand("insert-transcript", "Insert transcript", (at) =>
+      runInsertTranscript(this, at),
     );
-    this.editorCommand("import-annotations", "Import web annotations", (editor) =>
+    this.editorCommand("import-annotations", "Import web annotations", (at) =>
       new ImportAnnotationsModal(this.app, (source) =>
-        runImportAnnotations(this, editor, source),
+        runImportAnnotations(this, at, source),
       ).open(),
     );
   }
@@ -60,9 +61,13 @@ export default class IIIFPlugin extends Plugin implements PluginContext {
   private editorCommand(
     id: string,
     name: string,
-    run: (editor: Editor) => void | Promise<void>,
+    run: (at: InsertionPoint) => void | Promise<void>,
   ): void {
-    this.addCommand({ id, name, editorCallback: (editor) => guard(() => run(editor)) });
+    this.addCommand({
+      id,
+      name,
+      editorCallback: (editor, view) => guard(() => run(insertionPoint(editor, view))),
+    });
   }
 
   async loadSettings(): Promise<void> {

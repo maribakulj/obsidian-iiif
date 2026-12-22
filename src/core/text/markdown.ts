@@ -18,13 +18,20 @@ function escapeChunk(s: string): string {
     .replace(/(^|\s)#/g, "$1\\#");
 }
 
+/** Characters Obsidian would read inside an address: `[[`, `%%`, `$`. */
+function encodeInUrl(url: string): string {
+  return url
+    .replace(/%%/g, "%25%25")
+    .replace(/[[\]$]/g, (c) => encodeURIComponent(c));
+}
+
 /** One line of Markdown-safe text. URLs are left clickable. */
 export function mdInline(s: string): string {
   const flat = s.replace(/\s+/g, " ").trim();
   let out = "";
   let last = 0;
   for (const m of flat.matchAll(URL_IN_TEXT)) {
-    out += escapeChunk(flat.slice(last, m.index)) + m[0];
+    out += escapeChunk(flat.slice(last, m.index)) + encodeInUrl(m[0]);
     last = m.index + m[0].length;
   }
   return out + escapeChunk(flat.slice(last));

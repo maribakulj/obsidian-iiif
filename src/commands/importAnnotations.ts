@@ -1,4 +1,4 @@
-import { type Editor, Notice, TFile } from "obsidian";
+import { Notice, TFile } from "obsidian";
 import type { PluginContext } from "../context.ts";
 import { stableUuid } from "../core/annotation/build.ts";
 import {
@@ -6,6 +6,7 @@ import {
   type ParsedAnnotation,
   parseAnnotationDocument,
 } from "../core/annotation/parse.ts";
+import type { InsertionPoint } from "./insertion.ts";
 import { mdInline } from "../core/text/markdown.ts";
 import { formatError } from "../core/util/errors.ts";
 import { confirm } from "../ui/shared/confirm.ts";
@@ -14,9 +15,8 @@ import { type LoadedManifest, loadManifest } from "../vault/sources.ts";
 import { loadActiveManifest } from "./activeNote.ts";
 import { placeAnnotation, placedToEmbed } from "./annotationEmbeds.ts";
 
-const ASK_ABOVE = 50;
-/** Beyond this, images stay on the institution's server. */
-const COPY_IMAGES_UP_TO = 20;
+/** Beyond this, ask first and leave the images on their server. */
+const MANY = 20;
 
 /**
  * Insert the annotations of a document at the cursor, as fragments or as
@@ -25,7 +25,7 @@ const COPY_IMAGES_UP_TO = 20;
  */
 export async function runImportAnnotations(
   ctx: PluginContext,
-  editor: Editor,
+  at: InsertionPoint,
   source: string,
 ): Promise<void> {
   let progress = new Notice("Reading annotations…", 0);
@@ -37,11 +37,11 @@ export async function runImportAnnotations(
       return;
     }
     const asFragments = ctx.settings.regionsAsFragments;
-    if (asFragments && n > ASK_ABOVE) {
+    if (asFragments && n > MANY) {
       progress.hide();
       const go = await confirm(ctx.app, {
         title: `Import ${n} annotations?`,
-        text: `This creates ${n} notes in “${ctx.settings.fragmentFolder}”, without copying their images.`,
+        text: `This creates ${n} notes in “${ctx.settings.fragmentFolder}”. The images are not copied: they stay on the server of the institution.`,
         action: `Create ${n} notes`,
       });
       if (!go) return;
@@ -57,7 +57,7 @@ export async function runImportAnnotations(
       const existing = known.get(id);
       if (existing) {
         counts.known++;
-        lines.push(embedOf(ctx, existing));
+        lines.push(embedOf(ctx, existing, at.path));
         continue;
       }
       const loaded = await manifests(a.manifestId, a.canvasId);
@@ -74,11 +74,11 @@ export async function runImportAnnotations(
             source: loaded,
             id,
             transcription: a.transcription,
-            localCopy: n > COPY_IMAGES_UP_TO ? false : undefined,
+            localCopy: n > MANY ? false : undefined,
           });
           known.set(id, file);
           counts.created++;
-          lines.push(embedOf(ctx, file));
+          lines.push(embedOf(ctx, file, at.path));
           continue;
         } catch (e) {
           problem = (e as Error).message;
@@ -88,7 +88,7 @@ export async function runImportAnnotations(
       const text = mdInline(a.body || a.transcription || "(no text)");
       lines.push(`> ${text}\n> _Not shown: ${mdInline(problem)}._ ${mdInline(a.canvasId)}`);
     }
-    editor.replaceSelection(lines.join("\n\n") + "\n");
+    await at.insert(lines.join("\n\n") + "\n");
     const details = [
       counts.known > 0 ? `${counts.known} already in your vault` : "",
       counts.quoted > 0 ? `${counts.quoted} as text only` : "",
@@ -106,12 +106,13 @@ export async function runImportAnnotations(
 }
 
 /**
- * Keep the identifier of the annotation. One that has none, or shares it
- * with another target, gets one drawn from its content.
+ * Keep the identifier of the annotation when it is a full address, valid
+ * everywhere. One that is missing, local to its file ("anno-1") or shared
+ * by several targets is replaced by one drawn from the content.
  */
 async function identify(a: ParsedAnnotation, all: ParsedAnnotation[]): Promise<string> {
   const shared = all.filter((o) => o.id === a.id).length > 1;
-  if (a.id && !shared) return a.id;
+  if (a.id && /^[a-z][a-z0-9+.-]*:\S/i.test(a.id) && !shared) return a.id;
   return stableUuid(JSON.stringify([a.id, a.canvasId, a.region, a.body, a.transcription]));
 }
 

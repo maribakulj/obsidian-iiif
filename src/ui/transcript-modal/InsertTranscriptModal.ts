@@ -14,7 +14,7 @@ export class InsertTranscriptModal extends IIIFModal {
   constructor(
     private readonly ctx: PluginContext,
     private source: LoadedManifest | null,
-    private readonly onInsert: (markdown: string) => void,
+    private readonly onInsert: (markdown: string) => Promise<void>,
   ) {
     super(ctx.app, "iiif-transcript");
   }
@@ -85,11 +85,12 @@ export class InsertTranscriptModal extends IIIFModal {
     const text = await fetchTranscriptText(this.ctx.http, t, {
       maxChars: this.ctx.settings.transcriptMaxChars,
     });
+    if (this.signal.aborted) return;
     const heading = `## Transcript: ${mdInline(scopeLabel(t, manifestLabel))}`;
     // One Markdown line per line of the page.
     const lines = text.split("\n").map((l) => (l.trim() ? mdInline(l) : ""));
-    this.onInsert(`${heading}\n\n${lines.join("\n")}\n`);
     this.close();
+    await this.onInsert(`${heading}\n\n${lines.join("\n")}\n`);
   }
 }
 

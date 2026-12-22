@@ -13,6 +13,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   and you have a fragment with its text.
 - Drawing a region fills in its text, with words cut at the end of a line made
   whole. The text can be corrected, or typed for manuscripts.
+- The attribution line of the institution is kept as a property, and cited when
+  the manifest does not name a provider.
+
+### Fixed
+- A result that arrives after you opened another note is copied to the clipboard
+  instead of being written there.
+- Fragments of a page with several images keep the right image when exported,
+  imported or drawn again.
+- Text in angle brackets survives export and import.
+- Regions that cannot be placed are left out of an export instead of guessed.
+- Images cropped or placed with less common selectors.
+- When a server asks for a long pause, no further request is sent to it.
 
 ## [2.0.0] — fragments
 

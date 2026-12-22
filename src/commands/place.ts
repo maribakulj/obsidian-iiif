@@ -1,4 +1,4 @@
-import { getLinkpath, Notice, type TFile } from "obsidian";
+import { getLinkpath, MarkdownView, Notice, type TFile } from "obsidian";
 import type { PluginContext } from "../context.ts";
 import { type FragmentNote, fragmentOf } from "../vault/fragments.ts";
 import { frontmatterOf, textField } from "../vault/sources.ts";
@@ -8,28 +8,41 @@ export type Place =
   | { kind: "source"; file: TFile; url: string };
 
 /**
- * What a command is about: the active note, or else the fragment or
- * source linked on the line where the cursor is.
+ * What a command is about: the fragment or source linked under the
+ * cursor, else a fragment linked on that line, else the active note.
  */
 export function placeInView(ctx: PluginContext): Place | null {
-  const { workspace, metadataCache } = ctx.app;
+  const { workspace } = ctx.app;
   const active = workspace.getActiveFile();
   if (!active) return null;
+  const { under, others } = linksAtCursor(ctx, active);
+  if (under) return under;
   const here = placeOf(ctx, active);
-  if (here) return here;
+  if (here?.kind === "fragment") return here;
+  return others.find((p) => p.kind === "fragment") ?? here ?? others[0] ?? null;
+}
+
+const LINK = /\[\[([^\]|]+)[^\]]*\]\]|\]\(<?([^)>]+\.md)[^)]*\)/g;
+
+function linksAtCursor(ctx: PluginContext, active: TFile): { under?: Place; others: Place[] } {
+  const { workspace, metadataCache } = ctx.app;
   const editor = workspace.activeEditor?.editor;
-  if (!editor) return null;
+  // In reading view the cursor is wherever it was left, out of sight.
+  const reading = workspace.getActiveViewOfType(MarkdownView)?.getMode() === "preview";
+  if (!editor || reading) return { others: [] };
   const { line, ch } = editor.getCursor();
-  const links = [...editor.getLine(line).matchAll(/\[\[([^\]|]+)[^\]]*\]\]|\]\(<?([^)>]+\.md)[^)]*\)/g)];
-  // The link under the cursor first, then the others from the left.
-  const under = links.find((m) => m.index <= ch && ch <= m.index + m[0].length);
-  for (const m of under ? [under, ...links] : links) {
-    const target = getLinkpath(m[1] ?? safeDecode(m[2] ?? ""));
+  const others: Place[] = [];
+  let under: Place | undefined;
+  for (const m of editor.getLine(line).matchAll(LINK)) {
+    // In a table the bar before the size is escaped: `[[note\\|200]]`.
+    const target = getLinkpath(m[1]?.replace(/\\$/, "") ?? safeDecode(m[2] ?? ""));
     const file = metadataCache.getFirstLinkpathDest(target, active.path);
     const place = file && placeOf(ctx, file);
-    if (place) return place;
+    if (!place) continue;
+    others.push(place);
+    if (m.index <= ch && ch <= m.index + m[0].length) under ??= place;
   }
-  return null;
+  return { under, others };
 }
 
 export function requirePlace(ctx: PluginContext): Place | null {

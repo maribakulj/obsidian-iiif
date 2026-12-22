@@ -23,7 +23,13 @@ export interface FragmentSelector {
 
 export interface AnnotationTarget {
   type: "SpecificResource";
-  source: { id: string; type: "Canvas"; partOf: Array<{ id: string; type: "Manifest" }> };
+  source: {
+    id: string;
+    type: "Canvas";
+    partOf: Array<{ id: string; type: "Manifest" }>;
+    /** The image the region was drawn on. */
+    service?: Array<{ id: string; type: "ImageService" }>;
+  };
   selector?: FragmentSelector;
 }
 

@@ -11,7 +11,7 @@ import type { AnnotationPage } from "../../src/core/annotation/types.ts";
 import { parseImageInfo } from "../../src/core/iiif/image-info.ts";
 import { RefreshSummaryModal } from "../../src/ui/refresh-modal/RefreshSummaryModal.ts";
 import type { IIIFSettings } from "../../src/settings/types.ts";
-import { createFragment, embedOf, findSamePlace, listFragments } from "../../src/vault/fragments.ts";
+import { createFragment, embedOf, findSamePlace, listFragments, type SamePlace } from "../../src/vault/fragments.ts";
 import { loadManifest } from "../../src/vault/sources.ts";
 import { notices, type TFile } from "../support/obsidian.ts";
 import { bench, fakeEditor, type TestBench, v3Info, v3Manifest } from "../support/vault.ts";
@@ -129,11 +129,11 @@ describe("a fragment", () => {
     assert.equal(t.vault.frontmatter("IIIF/Fragments/A.md")["shelfmark"], "MS 42");
   });
 
-  it("serves in three notes, and is found again rather than duplicated", async () => {
+  it("serves in three notes", async () => {
     const t = setup();
     const f = await make(t);
     for (const n of [1, 2, 3]) {
-      const note = await t.vault.create(`Note ${n}.md`, `Lecture ${n}\n${embedOf(t.ctx, f as never)}\n`);
+      const note = await t.vault.create(`Note ${n}.md`, `Lecture ${n}\n${embedOf(t.ctx, f as never, "")}\n`);
       t.setActive(note);
       await runExportAnnotations(t.ctx);
     }
@@ -141,8 +141,26 @@ describe("a fragment", () => {
       (n) => (JSON.parse(t.vault.text(`Note ${n}.annotations.json`)) as AnnotationPage).items[0]!.id,
     );
     assert.deepEqual(ids, Array(3).fill(t.vault.frontmatter(f.path)["fragment_id"]));
-    assert.equal(findSamePlace(t.ctx, `${M}/canvas/1`, NATIVE) as unknown, f);
-    assert.equal(findSamePlace(t.ctx, `${M}/canvas/2`, NATIVE), null);
+  });
+
+  it("is reused for the same place in the same image, unless something new was typed", async () => {
+    const t = setup();
+    const f = await make(t);
+    const find = (over: Partial<SamePlace> = {}) => {
+      const { same, reuse } = findSamePlace(t.ctx, {
+        canvas: { id: `${M}/canvas/1` },
+        service: `${M}/image/1`,
+        region: NATIVE,
+        typed: {},
+        ...over,
+      });
+      return [same, reuse].map((x) => (x as unknown) === f);
+    };
+    assert.deepEqual(find(), [true, true]);
+    assert.deepEqual(find({ typed: { caption: "Main levée" } }), [true, true]);
+    assert.deepEqual(find({ typed: { transcription: "nouveau" } }), [true, false]);
+    assert.deepEqual(find({ service: `${M}/xray/1` }), [false, false]);
+    assert.deepEqual(find({ canvas: { id: `${M}/canvas/2` } }), [false, false]);
   });
 
   it("survives being renamed", async () => {
@@ -163,7 +181,7 @@ describe("annotations", () => {
     web(t, "https://x.org/n", "Psautier");
     const a = await make(t);
     const b = await make(t, { url: "https://x.org/n", caption: "Initiale", canvas: 1 });
-    const note = await t.vault.create("Étude.md", `${embedOf(t.ctx, a as never)}\n${embedOf(t.ctx, b as never)}`);
+    const note = await t.vault.create("Étude.md", `${embedOf(t.ctx, a as never, "")}\n${embedOf(t.ctx, b as never, "")}`);
     t.setActive(note);
     await runExportAnnotations(t.ctx);
     const text = t.vault.text("Étude.annotations.json");
@@ -271,7 +289,7 @@ describe("opening and citing", () => {
     const t = setup({ externalViewer: "theseus" });
     const f = await make(t);
     t.setActive(await t.vault.create("Étude.md", ""));
-    t.setLine(`Voir ${embedOf(t.ctx, f as never)}`, 0);
+    t.setLine(`Voir ${embedOf(t.ctx, f as never, "")}`, 0);
     await runCopyViewerLink(t.ctx);
     const state = new URL(copied[0]!).searchParams.get("iiif-content")!;
     const json = JSON.parse(decodeURIComponent(Buffer.from(state, "base64url").toString())) as unknown;

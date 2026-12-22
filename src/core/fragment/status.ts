@@ -35,6 +35,9 @@ export function checkFragment(
   if (before && (before.width !== canvas.width || before.height !== canvas.height)) {
     return { status: "changed", reason: "The dimensions of the page have changed" };
   }
+  if (!f.imageService && before && before.imageUrl !== canvas.imageUrl) {
+    return { status: "changed", reason: "The page now shows another image" };
+  }
   if (info && f.imageSize && (info.width !== f.imageSize.w || info.height !== f.imageSize.h)) {
     return { status: "changed", reason: "The image was replaced by one of another size" };
   }

@@ -12,6 +12,8 @@ export interface AnnotationInput {
   id: string;
   manifestUrl: string;
   canvasId: string;
+  /** Which image of the canvas, when it has several. */
+  imageService?: string;
   /** Canvas coordinates; null for the whole canvas. */
   region: Rect | null;
   comment?: string;
@@ -49,6 +51,7 @@ function buildAnnotation(a: AnnotationInput): WebAnnotation {
         id: a.canvasId,
         type: "Canvas",
         partOf: [{ id: a.manifestUrl, type: "Manifest" }],
+        ...(a.imageService ? { service: [{ id: a.imageService, type: "ImageService" }] } : {}),
       },
       ...(a.region
         ? {

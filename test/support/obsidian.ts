@@ -44,7 +44,7 @@ export interface Command {
   id: string;
   name: string;
   callback?: () => void;
-  editorCallback?: (editor: unknown) => void;
+  editorCallback?: (editor: unknown, view: unknown) => void;
 }
 export class Plugin {
   readonly commands: Command[] = [];
@@ -61,6 +61,7 @@ export class Plugin {
     this.data = d;
   }
 }
+export class MarkdownView {}
 export class PluginSettingTab {}
 
 type ElOptions = {

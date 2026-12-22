@@ -5,6 +5,7 @@ import type { SourceDescription } from "../core/fragment/citation.ts";
 import { buildFragmentNote } from "../core/fragment/note.ts";
 import { FRAGMENT_TYPE, readFragment } from "../core/fragment/properties.ts";
 import type { Fragment } from "../core/fragment/types.ts";
+import { comparableService } from "../core/annotation/extract.ts";
 import type { ImageInfo } from "../core/iiif/image-info.ts";
 import type { IIIFCanvas, Rect } from "../core/iiif/types.ts";
 import { isoDate } from "../core/note/builder.ts";
@@ -50,6 +51,7 @@ export function describeSource(fm: Record<string, unknown>): SourceDescription {
     repository: textField(fm, "repository"),
     shelfmark: textField(fm, "shelfmark"),
     rights: textField(fm, "rights"),
+    attribution: textField(fm, "attribution"),
   };
 }
 
@@ -72,6 +74,7 @@ export function describeFragmentSource(ctx: PluginContext, note: FragmentNote): 
     repository: current.repository ?? copy.repository,
     shelfmark: current.shelfmark ?? copy.shelfmark,
     rights: current.rights ?? copy.rights,
+    attribution: current.attribution ?? copy.attribution,
   };
 }
 
@@ -150,24 +153,44 @@ export async function createFragment(ctx: PluginContext, input: NewFragment): Pr
   }
 }
 
-/** A fragment already made of exactly the same place. */
+export interface SamePlace {
+  canvas: { id: string };
+  service: string;
+  /** Native pixels. */
+  region: Rect;
+  /** What the user wrote, as opposed to what was filled in. */
+  typed: { caption?: string; transcription?: string };
+}
+
+/**
+ * Fragments already made of exactly the same place in the same image.
+ * One is reused unless the user wrote something it does not say:
+ * several readings of one detail may coexist, and no text is dropped.
+ */
 export function findSamePlace(
   ctx: PluginContext,
-  canvasId: string,
-  imageRegion: Rect,
-): TFile | null {
-  const key = [imageRegion.x, imageRegion.y, imageRegion.w, imageRegion.h].join();
-  const same = listFragments(ctx).find(
+  p: SamePlace,
+): { same: TFile | null; reuse: TFile | null } {
+  const { caption, transcription } = p.typed;
+  const found = listFragments(ctx).filter(
     ({ fragment: f }) =>
-      f.canvas === canvasId &&
-      f.imageRegion &&
-      [f.imageRegion.x, f.imageRegion.y, f.imageRegion.w, f.imageRegion.h].join() === key,
+      f.canvas === p.canvas.id &&
+      f.imageRegion !== undefined &&
+      keyOf(f.imageRegion) === keyOf(p.region) &&
+      comparableService(f.imageService ?? "") === comparableService(p.service),
   );
-  return same?.file ?? null;
+  const reuse = found.find(
+    ({ fragment: f }) =>
+      (!caption || caption === f.caption) && (!transcription || transcription === f.transcription),
+  );
+  return { same: found[0]?.file ?? null, reuse: reuse?.file ?? null };
+}
+
+function keyOf(r: Rect): string {
+  return [r.x, r.y, r.w, r.h].join();
 }
 
 /** `![[note]]`, written the way the user configured links. */
-export function embedOf(ctx: PluginContext, file: TFile): string {
-  const from = ctx.app.workspace.getActiveFile()?.path ?? "";
+export function embedOf(ctx: PluginContext, file: TFile, from: string): string {
   return `!${ctx.app.fileManager.generateMarkdownLink(file, from)}`;
 }

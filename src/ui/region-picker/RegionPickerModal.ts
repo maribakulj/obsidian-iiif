@@ -37,6 +37,8 @@ export interface RegionSelection {
   caption: string;
   /** Text of the region: from the institution, corrected or typed by the user. */
   transcription?: string;
+  /** The part of these the user wrote, as opposed to what was filled in. */
+  typed: { caption?: string; transcription?: string };
   /** Make a note of it, rather than a plain image. */
   asFragment: boolean;
 }
@@ -145,8 +147,8 @@ export class RegionPickerModal extends IIIFModal {
       return;
     }
     if (this.isStale(body)) return;
-    if (painted.rotated) {
-      status.setText("The manifest shows this image rotated: a region cannot be placed reliably.");
+    if (painted.unmappable) {
+      status.setText(`${painted.unmappable}: a region cannot be placed reliably.`);
       return;
     }
     if (!info.canCrop) {
@@ -188,6 +190,10 @@ export class RegionPickerModal extends IIIFModal {
                 region: step.region,
                 caption: step.caption.trim() || defaultCaption(),
                 transcription: step.text.trim() || undefined,
+                typed: {
+                  caption: step.caption.trim() || undefined,
+                  transcription: step.textEdited ? step.text.trim() : undefined,
+                },
                 asFragment: this.asFragment,
               });
               this.close();

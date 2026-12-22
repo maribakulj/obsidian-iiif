@@ -1,5 +1,6 @@
-import { type Editor, Notice } from "obsidian";
+import { Notice } from "obsidian";
 import type { PluginContext } from "../context.ts";
+import type { InsertionPoint } from "./insertion.ts";
 import { mdQuote } from "../core/text/markdown.ts";
 import { imageToCanvas } from "../core/iiif/canvas-geometry.ts";
 import { buildCanvasSnippet } from "../core/note/canvas-snippet.ts";
@@ -11,15 +12,16 @@ import { createFragment, embedOf, findSamePlace } from "../vault/fragments.ts";
 import { loadImageInfo } from "../vault/image-info.ts";
 import { loadActiveManifest } from "./activeNote.ts";
 
-export async function runInsertRegion(ctx: PluginContext, editor: Editor): Promise<void> {
+export async function runInsertRegion(ctx: PluginContext, at: InsertionPoint): Promise<void> {
   const source = await loadActiveManifest(ctx);
   new RegionPickerModal(ctx, source, async (s) => {
     const width = ctx.settings.regionInsertWidth;
     if (s.asFragment) {
-      const known = findSamePlace(ctx, s.canvas.id, s.region);
-      if (known) new Notice(`You already have a note for this region: ${known.basename}. It was inserted.`);
+      const { same, reuse } = findSamePlace(ctx, s);
+      if (reuse) new Notice(`You already have a note for this region: ${reuse.basename}. It was inserted.`);
+      else if (same) new Notice(`“${same.basename}” shows the same region. Your text went into a new note.`);
       const file =
-        known ??
+        reuse ??
         (await createFragment(ctx, {
           source: s.source,
           canvas: s.canvas,
@@ -30,7 +32,7 @@ export async function runInsertRegion(ctx: PluginContext, editor: Editor): Promi
           caption: s.caption,
           transcription: s.transcription,
         }));
-      editor.replaceSelection(embedOf(ctx, file));
+      await at.insert(embedOf(ctx, file, at.path));
       return;
     }
     // Ask for the image once: a refusal must show now, not in the note.
@@ -42,11 +44,11 @@ export async function runInsertRegion(ctx: PluginContext, editor: Editor): Promi
       info: s.info,
       caption: s.caption,
     });
-    editor.replaceSelection(s.transcription ? `${image}\n\n${mdQuote(s.transcription)}\n` : image);
+    await at.insert(s.transcription ? `${image}\n\n${mdQuote(s.transcription)}\n` : image);
   }).open();
 }
 
-export async function runInsertCanvas(ctx: PluginContext, editor: Editor): Promise<void> {
+export async function runInsertCanvas(ctx: PluginContext, at: InsertionPoint): Promise<void> {
   const source = await loadActiveManifest(ctx);
   new CanvasBrowserModal(ctx, source, async (canvases) => {
     const width = ctx.settings.regionInsertWidth;
@@ -58,11 +60,11 @@ export async function runInsertCanvas(ctx: PluginContext, editor: Editor): Promi
         return buildCanvasSnippet(canvas, { width, info });
       }),
     );
-    editor.replaceSelection(snippets.join("\n\n") + "\n");
+    await at.insert(snippets.join("\n\n") + "\n");
   }).open();
 }
 
-export async function runInsertTranscript(ctx: PluginContext, editor: Editor): Promise<void> {
+export async function runInsertTranscript(ctx: PluginContext, at: InsertionPoint): Promise<void> {
   const source = await loadActiveManifest(ctx);
-  new InsertTranscriptModal(ctx, source, (text) => editor.replaceSelection(text)).open();
+  new InsertTranscriptModal(ctx, source, (text) => at.insert(text)).open();
 }

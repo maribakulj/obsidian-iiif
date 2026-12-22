@@ -1,3 +1,4 @@
+import { geometryOf, visibleImageArea } from "../iiif/canvas-geometry.ts";
 import { buildImageUrl } from "../iiif/image-api.ts";
 import type { ImageInfo } from "../iiif/image-info.ts";
 import type { IIIFCanvas } from "../iiif/types.ts";
@@ -24,12 +25,13 @@ export function buildCanvasSnippet(canvas: IIIFCanvas, opts: CanvasSnippetOption
 export function canvasImageUrl(canvas: IIIFCanvas, opts: CanvasSnippetOptions): string | undefined {
   const service = canvas.imageService?.id;
   if (!service) return canvas.imageUrl ?? canvas.thumbnail;
-  const crop = canvas.images?.[0]?.crop;
-  if (crop) return regionUrl(service, crop, opts.width, opts.info);
+  const painted = canvas.images?.find((i) => i.service?.id === service);
   if (opts.info) {
-    const whole = { x: 0, y: 0, w: opts.info.width, h: opts.info.height };
-    return regionUrl(service, whole, opts.width, opts.info);
+    const size = { w: opts.info.width, h: opts.info.height };
+    const shown = visibleImageArea(geometryOf(canvas, painted, size));
+    return regionUrl(service, shown, opts.width, opts.info);
   }
+  if (painted?.crop?.unit === "pixel") return regionUrl(service, painted.crop, opts.width);
   const w = canvas.width > 0 ? Math.min(opts.width, canvas.width) : opts.width;
   return buildImageUrl({ service, size: { kind: "width", w } });
 }

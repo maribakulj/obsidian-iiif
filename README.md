@@ -50,7 +50,7 @@ need no change.
 | Insert region | Choose a page, draw or type a region, insert it |
 | Insert canvases | Insert whole pages |
 | Insert transcript | Insert a text the manifest declares: ALTO, hOCR or plain text |
-| Copy citation | Institution, shelfmark, title, page, address, date, rights |
+| Copy citation | Institution, shelfmark, title, page, address, date, rights, as far as the manifest gives them |
 | Check fragment against its source | Is the page still there, with the same image? |
 | Open corpus view | All your sources and fragments, as cards and tables (Obsidian 1.9.10 or later) |
 | Refresh this note from the institution | Shows what changed since your copy, and which fragments are affected |
@@ -109,10 +109,12 @@ source: '[[Livre d''heures]]'
 
 Below them come the image and a citation, in plain Markdown: the note stays
 readable offline, in another editor, or without this plugin. You can rename it,
-move it and write in it. Drawing the same region again gives you the same note.
+move it and write in it. Drawing the same region again gives you the same note,
+unless you typed a different caption or text: then you get a second one.
 
 Exported annotations keep the identifier of the fragment, so a colleague who
-imports the file gets the same fragments, and importing twice adds nothing.
+imports the file gets the same fragments, and importing twice adds nothing. Above
+20 annotations, the plugin asks first and leaves the images on their server.
 
 ### Text and image together
 
@@ -159,8 +161,11 @@ otherwise. The text of the note is never touched.
 - Objects that require a login (IIIF Authentication) are not supported.
 - Regions can be cut only when the institution offers an image service that
   allows it. The plugin tells you when it does not.
-- Some libraries limit the number of requests. The plugin waits as long as they
-  ask, so a large collection can take a while.
+- A few servers deliver whole pages but refuse regions, such as that of the Art
+  Institute of Chicago. Nothing is inserted then, and the plugin says why.
+- Some libraries limit the number of requests. The plugin waits up to two minutes
+  when they ask, so a large collection can take a while. Beyond that it stops and
+  tells you when to try again.
 
 ## Contributing
 

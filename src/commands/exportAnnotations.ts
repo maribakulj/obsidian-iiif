@@ -41,7 +41,9 @@ export async function runExportAnnotations(ctx: PluginContext): Promise<void> {
       new Notice(
         plain.foreign > 0
           ? `Nothing exported: the ${plain.foreign} image(s) of this note belong to no manifest in your vault.`
-          : "This note contains no fragment and no IIIF image to export.",
+          : plain.unverified > 0
+            ? `Nothing exported: the ${plain.unverified} region(s) of this note could not be placed on their page.`
+            : "This note contains no fragment and no IIIF image to export.",
       );
       return;
     }
@@ -55,7 +57,7 @@ export async function runExportAnnotations(ctx: PluginContext): Promise<void> {
     );
     const parts = [`Exported ${all.length} annotation${all.length === 1 ? "" : "s"} to ${written.path}.`];
     if (plain.foreign) parts.push(`${plain.foreign} image(s) belonging to no manifest in your vault were left out.`);
-    if (plain.unverified) parts.push(`${plain.unverified} region(s) could not be checked against the image size.`);
+    if (plain.unverified) parts.push(`${plain.unverified} region(s) were left out: their image could not be measured, or they lie outside it.`);
     new Notice(parts.join(" "));
   } catch (e) {
     new Notice(`Export failed. ${formatError(e)}`);
@@ -88,6 +90,7 @@ function toAnnotation({ fragment: f }: FragmentNote): AnnotationInput {
     id: f.id,
     manifestUrl: f.manifest,
     canvasId: f.canvas,
+    imageService: f.imageService,
     region: f.region,
     comment: f.caption || undefined,
     transcription: f.transcription,

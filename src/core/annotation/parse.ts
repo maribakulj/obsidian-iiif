@@ -23,6 +23,8 @@ export interface ParsedAnnotation {
   transcription?: string;
   canvasId: string;
   manifestId?: string;
+  /** Image the annotation was made on, when it says so. */
+  imageService?: string;
   /** Null when the annotation is about the whole canvas. */
   region: TargetRegion | null;
   /** The region is the bounding box of a more complex shape. */
@@ -105,6 +107,7 @@ function readOne(
       canvasId: t.canvasId,
       manifestId: t.manifestId ?? inheritedManifest,
       region: t.region,
+      ...(t.imageService ? { imageService: t.imageService } : {}),
       ...(t.approximate ? { approximate: true } : {}),
       motivation,
       created: str(anno["created"]),
@@ -120,7 +123,9 @@ function readBodies(raw: unknown): { body: string; transcription?: string } {
     const o = isObject(b) ? b : undefined;
     const value = typeof b === "string" ? b : str(o?.["value"] ?? o?.["chars"] ?? o?.["cnt:chars"]);
     if (!value) continue;
-    const text = htmlToText(value);
+    // Declared plain text is taken literally: scholars write <erat>.
+    const plain = str(o?.["format"])?.toLowerCase().startsWith("text/plain");
+    const text = plain ? value : htmlToText(value);
     const purpose = str(o?.["purpose"]);
     if (purpose === "tagging") tag ||= text;
     else if (purpose === "supplementing") transcription ??= text;

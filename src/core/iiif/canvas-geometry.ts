@@ -24,8 +24,16 @@ export function geometryOf(
     canvas: known ? { w: canvas.width, h: canvas.height } : image,
     image,
     target: painted?.target,
-    crop: painted?.crop,
+    crop: painted?.crop && cropInPixels(painted.crop, image),
   };
+}
+
+function cropInPixels(c: NonNullable<IIIFPaintedImage["crop"]>, image: Dim): Rect {
+  const sx = c.unit === "percent" ? image.w / 100 : 1;
+  const sy = c.unit === "percent" ? image.h / 100 : 1;
+  const [x, w] = axis(c.x * sx, c.w * sx, 0, image.w);
+  const [y, h] = axis(c.y * sy, c.h * sy, 0, image.h);
+  return { x, y, w, h };
 }
 
 /** The part of the image that is visible on the canvas. */

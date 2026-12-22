@@ -5,7 +5,7 @@
  */
 
 import { upgrade } from "@iiif/parser/upgrader";
-import { idOf, isObject, readTargets, str } from "../annotation/target.ts";
+import { idOf, isObject, readTargets, readXywh, resolveRegion, str } from "../annotation/target.ts";
 import { htmlToText } from "../text/html.ts";
 import { allLabels, pickLabel, type LanguagePickOptions } from "./language.ts";
 import type {
@@ -178,7 +178,8 @@ function parseRequiredStatement(raw: unknown, read: TextReader): IIIFMetadataPai
 
 function parseProvider(raw: unknown, read: TextReader): string | undefined {
   const first = asArray(raw)[0];
-  return isObject(first) ? read.text(first["label"]) : undefined;
+  // Some add their postal address as further values.
+  return isObject(first) ? read.text(first["label"], "\n")?.split("\n")[0] : undefined;
 }
 
 function parseThumbnail(raw: unknown): string | undefined {
@@ -263,13 +264,16 @@ function parseImages(
     if (!isObject(page)) continue;
     for (const anno of asArray(page["items"])) {
       if (!isObject(anno) || !asArray(anno["motivation"]).includes("painting")) continue;
-      const region = readTargets(anno["target"])[0]?.region;
-      const target =
-        region && region.unit === "pixel" && !coversCanvas(region, canvas)
-          ? { x: region.x, y: region.y, w: region.w, h: region.h }
-          : undefined;
+      const place = readTargets(anno["target"])[0];
+      const region = place?.region && resolveRegion(place.region, canvas);
+      const target = region && !coversCanvas(region, canvas) ? region : undefined;
+      const lost = place?.unreadableSelector || place?.approximate || (place?.region && !region);
       for (const image of bodyImages(anno["body"], read)) {
-        out.push(target ? { ...image, target } : image);
+        out.push({
+          ...image,
+          ...(target ? { target } : {}),
+          ...(lost ? { unmappable: "The manifest places this image in a way the plugin cannot read" } : {}),
+        });
       }
     }
   }
@@ -288,17 +292,8 @@ function bodyImages(body: unknown, read: TextReader): IIIFPaintedImage[] {
   const type = str(body["type"]);
   if (type === "Choice") return asArray(body["items"]).flatMap((b) => bodyImages(b, read));
   if (body["source"] != null) {
-    const selector = asArray(body["selector"]).find(isObject);
-    return bodyImages(body["source"], read).map((image) => {
-      if (!selector) return image;
-      const rotation = str(selector["rotation"]);
-      const crop = parseImageApiRegion(str(selector["region"]));
-      return {
-        ...image,
-        ...(crop ? { crop } : {}),
-        ...(rotation && rotation !== "0" ? { rotated: true } : {}),
-      };
-    });
+    const shown = asArray(body["selector"]).map((s) => readCrop(s, body["source"]));
+    return bodyImages(body["source"], read).map((image) => Object.assign({}, image, ...shown) as IIIFPaintedImage);
   }
   if (type && type !== "Image") return [];
   const service = extractImageService(body["service"]);
@@ -310,9 +305,31 @@ function bodyImages(body: unknown, read: TextReader): IIIFPaintedImage[] {
   return [image];
 }
 
-function parseImageApiRegion(s: string | undefined): Rect | undefined {
-  const m = s?.match(/^(\d+),(\d+),(\d+),(\d+)$/);
-  return m ? { x: +m[1]!, y: +m[2]!, w: +m[3]!, h: +m[4]! } : undefined;
+/** Which part of an image is shown: Image API or media fragment syntax. */
+function readCrop(selector: unknown, source: unknown): Pick<IIIFPaintedImage, "crop" | "unmappable"> {
+  const unmappable = "The manifest crops this image in a way the plugin cannot read";
+  if (!isObject(selector)) return { unmappable };
+  const rotation = str(selector["rotation"]) ?? selector["rotation"];
+  if (rotation != null && rotation !== "0" && rotation !== 0) {
+    return { unmappable: "The manifest shows this image rotated" };
+  }
+  const value = str(selector["value"]);
+  if (value) {
+    const r = readXywh(value);
+    if (!r) return { unmappable };
+    // Pixels of the file named by `source`, which may be a reduced copy.
+    const w = isObject(source) ? asInt(source["width"]) : undefined;
+    const h = isObject(source) ? asInt(source["height"]) : undefined;
+    if (r.unit === "percent" || !w || !h) return { crop: r };
+    const pct = { x: (r.x / w) * 100, y: (r.y / h) * 100, w: (r.w / w) * 100, h: (r.h / h) * 100 };
+    return { crop: { unit: "percent", ...pct } };
+  }
+  const region = str(selector["region"]);
+  if (!region || region === "full") return {};
+  const m = region.match(/^(pct:)?([\d.]+),([\d.]+),([\d.]+),([\d.]+)$/);
+  if (!m) return { unmappable };
+  const [x, y, w, h] = m.slice(2).map(Number) as [number, number, number, number];
+  return w > 0 && h > 0 ? { crop: { unit: m[1] ? "percent" : "pixel", x, y, w, h } } : { unmappable };
 }
 
 /** Pick the image service among others (search, authentication…). */

@@ -238,6 +238,21 @@ describe("fragments in the picker", () => {
     await page.close();
   });
 
+  it("comes back to the whole page when the server refuses to enlarge", async () => {
+    const t = await bench.open(web(1));
+    const { page } = t;
+    await page.route("**/900,900,600,600/**", (r) => r.fulfill({ status: 403, body: "" }));
+    await openRegionPicker(t, source(v3Manifest(M, "Bible")));
+    await page.click(".iiif-tile");
+    await page.locator(".iiif-stage-readout input").fill("1000,1000,400,400");
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    await page.getByText("refuses to enlarge").waitFor();
+    await page.waitForFunction(() => !document.querySelector(".iiif-stage")!.classList.contains("is-loading"));
+    await page.getByText("refuses to enlarge").waitFor();
+    assert.ok(await cta(page).isEnabled());
+    await page.close();
+  });
+
   it("offers the sources of the vault, filtered by title", async () => {
     const { page } = await bench.open(web(1));
     await page.evaluate((url) => {

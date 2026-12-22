@@ -1,4 +1,5 @@
-import type { App, Editor } from "obsidian";
+import type { App } from "obsidian";
+import type { InsertionPoint } from "../../src/commands/insertion.ts";
 import { parse, stringify } from "yaml";
 import type { PluginContext } from "../../src/context.ts";
 import { HttpClient, type RawResponse } from "../../src/core/http/client.ts";
@@ -167,6 +168,7 @@ export function bench(settings: Partial<IIIFSettings> = {}): TestBench {
           ? { editor: { getCursor: () => ({ line: 0, ch: cursor!.ch }), getLine: () => cursor!.line } }
           : null;
       },
+      getActiveViewOfType: () => null,
       getLeaf: () => ({
         openFile: async (f: TFile) => {
           opened.push(f.path);
@@ -213,14 +215,14 @@ export function bench(settings: Partial<IIIFSettings> = {}): TestBench {
   };
 }
 
-export function fakeEditor(): Editor & { text: string } {
-  const e = {
+export function fakeEditor(): InsertionPoint & { text: string } {
+  return {
     text: "",
-    replaceSelection(s: string) {
-      e.text += s;
+    path: "",
+    async insert(s) {
+      this.text += s;
     },
   };
-  return e as unknown as Editor & { text: string };
 }
 
 /** Smallest useful version 3 manifest. */

@@ -10,6 +10,8 @@ export interface AnnotationTargetInfo {
   canvasId: string;
   manifestId?: string;
   region: TargetRegion | null;
+  /** Image service of the image the annotation was made on. */
+  imageService?: string;
   /** The selector was a shape: `region` is only its bounding box. */
   approximate?: boolean;
   /** A selector was present but could not be understood. */
@@ -38,6 +40,8 @@ function readTarget(raw: unknown): AnnotationTargetInfo | null {
   const manifestId =
     readPartOf(raw) ?? (isObject(sourceRaw) ? readPartOf(sourceRaw) : undefined);
   const base = fromUri(source, manifestId);
+  const image = isObject(sourceRaw) ? firstId(sourceRaw["service"]) : undefined;
+  if (image) base.imageService = image;
 
   const selectors = flattenSelectors(raw["selector"]);
   if (selectors.length === 0) return base;
@@ -210,8 +214,10 @@ function numbers(s: string): number[] {
 }
 
 export function readPartOf(raw: unknown): string | undefined {
-  if (!isObject(raw)) return undefined;
-  const p = raw["partOf"] ?? raw["within"];
+  return isObject(raw) ? firstId(raw["partOf"] ?? raw["within"]) : undefined;
+}
+
+function firstId(p: unknown): string | undefined {
   const first: unknown = Array.isArray(p) ? p[0] : p;
   return str(first) ?? (isObject(first) ? idOf(first) : undefined);
 }

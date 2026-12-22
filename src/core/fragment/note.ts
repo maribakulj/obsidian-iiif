@@ -27,6 +27,7 @@ export function buildFragmentNote(f: Fragment, opts: FragmentNoteOptions): strin
     provider: source.provider ?? source.repository,
     shelfmark: source.shelfmark,
     rights: source.rights,
+    attribution: source.attribution,
     image: opts.imageProperty,
     tags: ["iiif-fragment"],
   });

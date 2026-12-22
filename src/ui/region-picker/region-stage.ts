@@ -30,13 +30,17 @@ export function renderRegionStage(parent: HTMLElement, opts: RegionStageOptions)
   const box = overlay.createDiv({ cls: "iiif-stage-selection" });
   const problem = parent.createEl("p", { cls: "iiif-error", attr: { role: "alert" } });
   img.addEventListener("error", () => {
-    problem.setText("The image could not be displayed. The server may be refusing this request.");
+    // Some servers deliver the page but refuse to enlarge a part of it.
+    const zoomed = view !== bounds;
+    problem.setText(
+      zoomed
+        ? "The server refuses to enlarge this part. It may refuse the region as well."
+        : "The image could not be displayed. The server may be refusing this request.",
+    );
+    if (zoomed) show(bounds);
+    else stage.removeClass("is-loading");
   });
-
-  img.addEventListener("load", () => {
-    problem.setText("");
-    stage.removeClass("is-loading");
-  });
+  img.addEventListener("load", () => stage.removeClass("is-loading"));
 
   const row = parent.createDiv({ cls: "iiif-stage-readout" });
   const field = row.createEl("input", { type: "text", placeholder: "x, y, width, height" });
@@ -133,6 +137,7 @@ export function renderRegionStage(parent: HTMLElement, opts: RegionStageOptions)
     draw();
   };
   zoom.addEventListener("click", () => {
+    problem.setText("");
     if (region) show(around(region, bounds));
   });
   whole.addEventListener("click", () => show(bounds));

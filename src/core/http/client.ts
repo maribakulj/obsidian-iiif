@@ -132,13 +132,8 @@ export class HttpClient {
 
       if (res && (res.status === 429 || res.status === 503)) {
         const wait = retryAfter(header(res, "retry-after"), this.now()) ?? 2 ** attempt * 1000;
-        if (attempt >= MAX_ATTEMPTS || wait > MAX_WAIT_MS) {
-          throw new HttpError(
-            `${host} is limiting requests (HTTP ${res.status}). Try again in ${duration(wait)}`,
-            res.status,
-          );
-        }
         this.pause(host, wait);
+        if (attempt >= MAX_ATTEMPTS || wait > MAX_WAIT_MS) throw limited(host, wait, res.status);
         continue;
       }
       const transient = res ? [500, 502, 504].includes(res.status) : true;
@@ -157,7 +152,7 @@ export class HttpClient {
     const s = this.host(host);
     if (until > s.pausedUntil) {
       s.pausedUntil = until;
-      if (ms >= VISIBLE_WAIT_MS) this.deps.onWait?.(host, ms);
+      if (ms >= VISIBLE_WAIT_MS && ms <= MAX_WAIT_MS) this.deps.onWait?.(host, ms);
     }
   }
 
@@ -167,6 +162,9 @@ export class HttpClient {
     if (s.active >= PER_HOST) await new Promise<void>((r) => s.waiting.push(r));
     else s.active++;
     try {
+      const left = s.pausedUntil - this.now();
+      // Do not ask again before the time the server gave.
+      if (left > MAX_WAIT_MS) throw limited(host, left);
       while (s.pausedUntil > this.now()) await this.wait(s.pausedUntil - this.now(), signal);
       if (signal?.aborted) throw new AbortedError();
     } catch (e) {
@@ -191,6 +189,13 @@ export class HttpClient {
     if (!s) this.hosts.set(name, (s = { active: 0, waiting: [], pausedUntil: 0 }));
     return s;
   }
+}
+
+function limited(host: string, ms: number, status = 429): HttpError {
+  return new HttpError(
+    `${host} is limiting requests (HTTP ${status}). Try again in ${duration(ms)}`,
+    status,
+  );
 }
 
 /** Settle like `work`, or fail as soon as the signal aborts. */
