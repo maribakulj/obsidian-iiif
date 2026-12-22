@@ -1,4 +1,4 @@
-import { mdBlock, mdImage, mdInline } from "../text/markdown.ts";
+import { mdImage, mdInline, mdQuote } from "../text/markdown.ts";
 import { serializeFrontmatter } from "../note/frontmatter.ts";
 import { buildCitation, type SourceDescription } from "./citation.ts";
 import { writeFragment } from "./properties.ts";
@@ -39,7 +39,7 @@ export function buildFragmentNote(f: Fragment, opts: FragmentNoteOptions): strin
   });
   const body = [mdImage(f.caption, opts.imageTarget)];
   if (f.transcription) {
-    body.push(mdBlock(f.transcription).split("\n").map((l) => `> ${l}`.trimEnd()).join("\n"));
+    body.push(mdQuote(f.transcription));
   }
   body.push(mdInline(citation));
   return `---\n${frontmatter.trimEnd()}\n---\n\n${body.join("\n\n")}\n`;

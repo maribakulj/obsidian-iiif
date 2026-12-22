@@ -5,6 +5,15 @@ documented here.
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] — text and image together
+
+### Added
+- When the institution publishes the text of a page with its position (ALTO,
+  hOCR or annotations), **Insert region** lists its lines. Click one, insert,
+  and you have a fragment with its text.
+- Drawing a region fills in its text, with words cut at the end of a line made
+  whole. The text can be corrected, or typed for manuscripts.
+
 ## [2.0.0] — fragments
 
 A detail quoted in a note can now be found again, checked and reused.

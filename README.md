@@ -114,6 +114,20 @@ move it and write in it. Drawing the same region again gives you the same note.
 Exported annotations keep the identifier of the fragment, so a colleague who
 imports the file gets the same fragments, and importing twice adds nothing.
 
+### Text and image together
+
+Many libraries publish the recognized text of printed pages with the position of
+each line (ALTO, hOCR or annotations). When they do, **Insert region** shows it
+under the image:
+
+- **Click a line** and it is selected on the image. *Insert* then makes a
+  fragment with its picture, its text and its reference. The search field finds
+  a line whatever its accents, capitals or long s.
+- **Draw a region** and its text is filled in.
+
+Recognition makes mistakes: correct the text before inserting. For manuscripts,
+type your own transcription in the same field.
+
 ### Your corrections are safe
 
 Institutions change their data. **Refresh** compares three things: the manifest
@@ -140,6 +154,8 @@ otherwise. The text of the note is never touched.
 ## Limits
 
 - Images only: audio, video and 3D are ignored.
+- Text can be linked to the image only page by page: a single file for a whole
+  volume can be inserted as a transcript, but not searched by line.
 - Objects that require a login (IIIF Authentication) are not supported.
 - Regions can be cut only when the institution offers an image service that
   allows it. The plugin tells you when it does not.

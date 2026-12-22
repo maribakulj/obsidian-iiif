@@ -5,6 +5,9 @@ import { type Browser, chromium, type Page } from "playwright";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
+/** Never reached; `localhost` because hashing needs a secure context. */
+const ORIGIN = "http://localhost/";
+
 const SHEET = `
   :root { --interactive-accent: #7852ee; --interactive-accent-hsl: 254, 82%, 63%;
     --background-secondary: #f3f3f3; --background-modifier-border: #ccc; --radius-m: 8px; }
@@ -51,7 +54,7 @@ export class UIBench {
     const css = readFileSync(`${root}styles.css`, "utf8");
     await page.route("**/*", (route) => {
       const url = route.request().url();
-      if (url === "http://test/") {
+      if (url === ORIGIN) {
         return route.fulfill({ contentType: "text/html", body: `<style>${SHEET}${css}</style><body></body>` });
       }
       requests.push(url);
@@ -62,7 +65,7 @@ export class UIBench {
       }
       return route.fulfill({ headers, status: 404, body: "" });
     });
-    await page.goto("http://test/");
+    await page.goto(ORIGIN);
     await page.addScriptTag({ content: this.script });
     return { page, requests };
   }

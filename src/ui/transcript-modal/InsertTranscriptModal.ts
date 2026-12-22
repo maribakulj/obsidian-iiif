@@ -25,7 +25,7 @@ export class InsertTranscriptModal extends IIIFModal {
       this.renderUrlForm({
         title: "Insert IIIF transcript",
         name: "Manifest address",
-      known: listSourceNotes(this.ctx),
+        known: listSourceNotes(this.ctx),
         desc: "Address of a IIIF Presentation manifest, version 2 or 3.",
         value: this.url,
         submit: "Next",

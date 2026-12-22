@@ -1,14 +1,28 @@
 import { Setting } from "obsidian";
 import type { PluginContext } from "../../context.ts";
-import { type CanvasGeometry, geometryOf, visibleImageArea } from "../../core/iiif/canvas-geometry.ts";
+import {
+  type CanvasGeometry,
+  canvasToImage,
+  geometryOf,
+  imageToCanvas,
+  visibleImageArea,
+} from "../../core/iiif/canvas-geometry.ts";
 import type { ImageInfo } from "../../core/iiif/image-info.ts";
 import type { IIIFCanvas, IIIFPaintedImage, Rect } from "../../core/iiif/types.ts";
 import { regionUrl } from "../../core/note/region-snippet.ts";
+import type { TextLayer } from "../../core/transcripts/layer.ts";
+import {
+  hasPositionedText,
+  lineRegion,
+  loadPageText,
+  textInRegion,
+} from "../../core/transcripts/page-text.ts";
 import { formatError } from "../../core/util/errors.ts";
 import { loadImageInfo } from "../../vault/image-info.ts";
 import { listSourceNotes, loadManifest, type LoadedManifest } from "../../vault/sources.ts";
 import { renderCanvasGrid } from "../shared/canvas-grid.ts";
 import { IIIFModal } from "../shared/modal.ts";
+import { renderPageText } from "./page-text.ts";
 import { renderRegionStage, type RegionStage } from "./region-stage.ts";
 
 export interface RegionSelection {
@@ -21,6 +35,8 @@ export interface RegionSelection {
   /** Native image pixels, checked against `info.json`. */
   region: Rect;
   caption: string;
+  /** Text of the region: from the institution, corrected or typed by the user. */
+  transcription?: string;
   /** Make a note of it, rather than a plain image. */
   asFragment: boolean;
 }
@@ -30,6 +46,9 @@ interface CanvasStep {
   imageIndex: number;
   region: Rect | null;
   caption: string;
+  text: string;
+  /** The text was changed by hand: do not replace it. */
+  textEdited: boolean;
 }
 
 /** Manifest → canvas → region. The choices survive going back. */
@@ -80,7 +99,7 @@ export class RegionPickerModal extends IIIFModal {
       onPick: (canvas) => {
         // Coming back to the same canvas keeps the region already drawn.
         if (this.step?.canvas !== canvas) {
-          this.step = { canvas, imageIndex: 0, region: null, caption: "" };
+          this.step = { canvas, imageIndex: 0, region: null, caption: "", text: "", textEdited: false };
         }
         void this.renderRegion(source, this.step);
       },
@@ -137,7 +156,11 @@ export class RegionPickerModal extends IIIFModal {
     status.remove();
 
     const geometry = geometryOf(canvas, painted, { w: info.width, h: info.height });
-    const defaultCaption = `${source.manifest.label}, ${canvas.label}`;
+    const defaultCaption = (): string =>
+      step.text.trim()
+        ? `${excerpt(step.text)} (${canvas.label})`
+        : `${source.manifest.label}, ${canvas.label}`;
+    let layer: TextLayer | null = null;
     let stage: RegionStage | null = null;
     const showActions = (busy = false): void =>
       this.setActions([
@@ -163,7 +186,8 @@ export class RegionPickerModal extends IIIFModal {
                 info,
                 geometry,
                 region: step.region,
-                caption: step.caption.trim() || defaultCaption,
+                caption: step.caption.trim() || defaultCaption(),
+                transcription: step.text.trim() || undefined,
                 asFragment: this.asFragment,
               });
               this.close();
@@ -181,19 +205,41 @@ export class RegionPickerModal extends IIIFModal {
       imageUrl: (view) => regionUrl(service, view, this.ctx.settings.regionPickerDisplayWidth, info),
       onChange: (region) => {
         step.region = region;
+        fillText();
         showActions();
       },
     });
+    const lines = body.createDiv();
     const caption = body.createEl("input", {
       type: "text",
       cls: "iiif-caption",
-      placeholder: defaultCaption,
+      placeholder: defaultCaption(),
       value: step.caption,
     });
     caption.setAttr("aria-label", "Caption");
     caption.addEventListener("input", () => {
       step.caption = caption.value;
     });
+    const text = body.createEl("textarea", {
+      cls: "iiif-text",
+      placeholder: "Text of this region (optional)",
+      attr: { rows: "2", "aria-label": "Text of this region" },
+    });
+    const setText = (value: string): void => {
+      step.text = value;
+      if (text.value !== value) text.value = value;
+      caption.placeholder = defaultCaption();
+    };
+    setText(step.text);
+    text.addEventListener("input", () => {
+      step.textEdited = text.value.trim() !== "";
+      setText(text.value);
+    });
+    const fillText = (): void => {
+      if (!layer || step.textEdited) return;
+      const place = step.region && imageToCanvas(step.region, geometry);
+      setText(place ? textInRegion(layer, place) : "");
+    };
     new Setting(body)
       .setName("Keep as a note")
       .setDesc("With its reference, to use in several places. Otherwise only the image is inserted.")
@@ -203,6 +249,30 @@ export class RegionPickerModal extends IIIFModal {
         }),
       );
     showActions();
+
+    if (!hasPositionedText(source.manifest, canvas)) return;
+    const note = lines.createEl("p", { cls: "iiif-muted", attr: { role: "status" } });
+    note.setText("Loading the text of this page…");
+    try {
+      layer = await loadPageText(this.ctx.http, source.manifest, canvas, geometry.canvas, {
+        signal: this.signal,
+      });
+    } catch (e) {
+      note.setText(`The text of this page could not be loaded. ${formatError(e)}`);
+      return;
+    }
+    note.remove();
+    if (!layer || this.isStale(body)) return;
+    // Coming back to a page: the text is already there.
+    if (!step.text) fillText();
+    renderPageText(lines, layer, (line) => {
+      const place = lineRegion(line, geometry.canvas);
+      const region = place && canvasToImage(place, geometry);
+      if (!region) return;
+      step.textEdited = false;
+      stage?.select(region);
+      setText(line.text);
+    });
   }
 
   private renderImageChoice(
@@ -228,4 +298,11 @@ export class RegionPickerModal extends IIIFModal {
   private isStale(body: HTMLElement): boolean {
     return this.signal.aborted || !body.isConnected;
   }
+}
+
+/** Beginning of a text, short enough for the name of a note. */
+function excerpt(text: string): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  if (flat.length <= 60) return flat;
+  return `${flat.slice(0, 60).replace(/\s+\S*$/, "")}…`;
 }

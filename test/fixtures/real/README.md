@@ -26,4 +26,6 @@ once broke the plugin or has a shape no hand-written example had.
 | `cookbook-html.json` | https://iiif.io/api/cookbook/recipe/0007-string-formats/manifest.json | complete |
 | `cookbook-newspaper-lines.json` | https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json | 12 of 304 items |
 | `cookbook-newspaper.json` | https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json | complete |
+| `wellcome.alto.xml` | https://api.wellcomecollection.org/text/alto/b18035723/b18035723_0006.JP2 | 6 of 42 lines |
+| `munich-mdz.hocr` | https://api.digitale-sammlungen.de/ocr/bsb00000171/3 | 2 of 5 blocks |
 | `e-codices-collection.json` | https://www.e-codices.unifr.ch/metadata/iiif/collection.json | complete |

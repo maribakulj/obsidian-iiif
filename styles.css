@@ -192,6 +192,48 @@
   width: 100%;
 }
 
+/* Text of the page */
+
+.iiif-page-text {
+  margin-block: 0.75em;
+}
+
+.iiif-page-text input {
+  width: 100%;
+}
+
+.iiif-page-lines {
+  max-height: 11em;
+  overflow-y: auto;
+  margin-block-start: 0.4em;
+}
+
+.iiif-page-line {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0.25em 0.6em;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  text-align: start;
+  white-space: normal;
+}
+
+.iiif-page-line:hover {
+  background: var(--background-modifier-hover);
+}
+
+.iiif-page-line.is-selected {
+  background: hsla(var(--interactive-accent-hsl), 0.2);
+}
+
+.iiif-text {
+  width: 100%;
+  margin-block-start: 0.5em;
+  resize: vertical;
+}
+
 /* Sources already in the vault */
 
 .iiif-known {

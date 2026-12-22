@@ -1,5 +1,6 @@
 import { type Editor, Notice } from "obsidian";
 import type { PluginContext } from "../context.ts";
+import { mdQuote } from "../core/text/markdown.ts";
 import { imageToCanvas } from "../core/iiif/canvas-geometry.ts";
 import { buildCanvasSnippet } from "../core/note/canvas-snippet.ts";
 import { buildRegionSnippet, regionUrl } from "../core/note/region-snippet.ts";
@@ -27,15 +28,21 @@ export async function runInsertRegion(ctx: PluginContext, editor: Editor): Promi
           info: s.info,
           imageRegion: s.region,
           caption: s.caption,
+          transcription: s.transcription,
         }));
       editor.replaceSelection(embedOf(ctx, file));
       return;
     }
     // Ask for the image once: a refusal must show now, not in the note.
     await ctx.http.image(regionUrl(s.service, s.region, width, s.info));
-    editor.replaceSelection(
-      buildRegionSnippet({ service: s.service, region: s.region, width, info: s.info, caption: s.caption }),
-    );
+    const image = buildRegionSnippet({
+      service: s.service,
+      region: s.region,
+      width,
+      info: s.info,
+      caption: s.caption,
+    });
+    editor.replaceSelection(s.transcription ? `${image}\n\n${mdQuote(s.transcription)}\n` : image);
   }).open();
 }
 

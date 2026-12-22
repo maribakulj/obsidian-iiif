@@ -3,6 +3,7 @@ import { after, before, describe, it } from "node:test";
 import type { Page } from "playwright";
 import type { LoadedManifest } from "../../src/vault/sources.ts";
 import { parseManifest } from "../../src/core/iiif/parser.ts";
+import { real } from "../support/fixtures.ts";
 import { v3Info, v3Manifest } from "../support/vault.ts";
 import { type TestPage, UIBench } from "./browser.ts";
 import type { UI } from "./entry.ts";
@@ -255,6 +256,99 @@ describe("fragments in the picker", () => {
     await page.fill("input", "bib");
     await page.locator(".iiif-known-item").click();
     await page.locator(".iiif-tile").waitFor();
+    await page.close();
+  });
+});
+
+describe("text of a newspaper page", () => {
+  const paper = real("cookbook-newspaper");
+  const lines = real("cookbook-newspaper-lines") as { id: string; items: Array<Record<string, any>> };
+  const url = String(paper["id"]);
+  const canvas = (paper["items"] as Array<Record<string, any>>)[0]!;
+  const service = String(canvas["items"][0].items[0].body.service[0].id);
+  const files = {
+    [url]: paper,
+    [canvas["annotations"][0].id]: lines,
+    [`${service}/info.json`]: v3Info(service, 3602, 5000),
+  };
+  const line = lines.items[5]!;
+  const text = String(line["body"].value);
+
+  /** The real command, on a vault in memory, up to the choice of the page. */
+  async function start(page: Page): Promise<void> {
+    await page.evaluate((url) => {
+      const b = ui.bench();
+      Object.assign(b.ctx, { http: ui.ctx.http });
+      const editor = ui.fakeEditor();
+      Object.assign(window, { b, editor });
+      void ui.runInsertRegion(b.ctx, editor);
+      return url;
+    }, url);
+    await page.fill("input", url);
+    await cta(page).click();
+    await page.locator(".iiif-tile").first().click();
+    await page.locator(".iiif-page-line").first().waitFor();
+  }
+
+  it("a line becomes a cited fragment with its text in two clicks", async () => {
+    const { page } = await bench.open(files);
+    await start(page);
+    await page.locator(".iiif-page-line").nth(5).click();
+    await cta(page).click();
+    await page.waitForFunction(() => (window as any).editor.text !== "");
+    const { embed, note } = await page.evaluate(() => {
+      const { b, editor } = window as any;
+      const path = b.vault.paths().find((p: string) => p.startsWith("IIIF/Fragments/"));
+      return { embed: editor.text as string, note: b.vault.text(path) as string };
+    });
+    assert.match(embed, /^!\[\[IIIF\/Fragments\/.+\]\]$/);
+    const selector = String(line["target"].selector.value);
+    assert.ok(note.includes(`selector: '${selector}'`) || note.includes(`selector: ${selector}`), note);
+    assert.ok(note.includes(`transcription: `) && note.includes(text.split(" ")[0]!), note);
+    assert.match(note, /\n> .+\n\n.*\(detail\)/);
+    await page.close();
+  });
+
+  it("drawing around a line fills in its text, which can be corrected", async () => {
+    const { page } = await bench.open(files);
+    await start(page);
+    const [x, y, w, h] = String(line["target"].selector.value).slice(5).split(",").map(Number) as [number, number, number, number];
+    const field = page.locator(".iiif-stage-readout input");
+    await field.fill(`${x}, ${y}, ${w}, ${h}`);
+    const area = page.locator("textarea");
+    assert.equal(await area.inputValue(), text);
+    await area.fill("corrected");
+    await field.fill(`${x}, ${y}, ${w - 1}, ${h}`);
+    assert.equal(await area.inputValue(), "corrected", "a correction is not overwritten");
+    await page.close();
+  });
+
+  it("filters without regard to case or the long s", async () => {
+    const { page } = await bench.open(files);
+    await start(page);
+    const all = await page.locator(".iiif-page-line").count();
+    assert.equal(all, lines.items.length);
+    await page.fill(".iiif-page-text input", text.toUpperCase());
+    assert.equal(await page.locator(".iiif-page-line").first().textContent(), text);
+    assert.ok((await page.locator(".iiif-page-line").count()) < all);
+    // Zoomed on one place, choosing a line elsewhere shows the page again.
+    await page.locator(".iiif-stage-readout input").fill("3000, 4000, 100, 100");
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    await page.locator(".iiif-page-line").first().click();
+    await page.getByRole("button", { name: "Whole page" }).waitFor({ state: "hidden" });
+    await page.fill(".iiif-page-text input", "zzzz");
+    await page.getByText("No line contains these words").waitFor();
+    await page.close();
+  });
+
+  it("a page whose text cannot be loaded still works", async () => {
+    const { [canvas["annotations"][0].id]: _, ...rest } = files;
+    const { page } = await bench.open(rest);
+    await openRegionPicker({ page, requests: [] }, { manifest: { ...parseManifest(paper), raw: null }, url, text: "" });
+    await page.locator(".iiif-tile").first().click();
+    await page.getByText("The text of this page could not be loaded").waitFor();
+    await page.locator(".iiif-stage-readout input").fill("10, 10, 50, 50");
+    assert.ok(await cta(page).isEnabled());
     await page.close();
   });
 });

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alto xmlns="http://www.loc.gov/standards/alto/ns-v2#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v2# http://www.loc.gov/standards/alto/alto-v2.0.xsd">
+  <Description>
+    <MeasurementUnit>pixel</MeasurementUnit>
+    <sourceImageInformation>
+      <fileName>b18035723_0006.xml</fileName>
+    </sourceImageInformation>
+    <OCRProcessing ID="OCR_1">
+      <preProcessingStep>
+        <processingDateTime>2013-03-13T03:37:30</processingDateTime>
+        <processingAgency>intranda GmbH, www.intranda.com</processingAgency>
+        <processingSoftware>
+          <softwareCreator>intranda GmbH, Germany</softwareCreator>
+          <softwareName>intranda OCR Module for TaskManager</softwareName>
+          <softwareVersion>1.0r42</softwareVersion>
+        </processingSoftware>
+      </preProcessingStep>
+      <ocrProcessingStep>
+        <processingSoftware>
+          <softwareCreator>ABBYY (BIT Software), Russia</softwareCreator>
+          <softwareName>FineReader Engine</softwareName>
+          <softwareVersion>10</softwareVersion>
+        </processingSoftware>
+      </ocrProcessingStep>
+    </OCRProcessing>
+  </Description>
+  <Layout>
+    <Page ID="Page_6" HEIGHT="3372" WIDTH="2411" PHYSICAL_IMG_NR="6">
+      <PrintSpace ID="PrintSpace_145" HPOS="105" VPOS="165" HEIGHT="3120" WIDTH="2256">
+        <TextBlock ID="TextBlock_31" HPOS="105" VPOS="165" HEIGHT="2987" WIDTH="2256">
+          <TextLine ID="TextLine_71" HPOS="111" VPOS="171" HEIGHT="70" WIDTH="2142">
+            <String ID="Word_475" CONTENT="Schon" HPOS="111" VPOS="177" HEIGHT="50" WIDTH="172" />
+            <String ID="Word_476" CONTENT="die" HPOS="324" VPOS="178" HEIGHT="50" WIDTH="85" />
+            <String ID="Word_477" CONTENT="Gelehrten" HPOS="449" VPOS="178" HEIGHT="50" WIDTH="300" />
+            <String ID="Word_478" CONTENT="vergangener" HPOS="789" VPOS="197" HEIGHT="44" WIDTH="376" />
+            <String ID="Word_479" CONTENT="Zeiten" HPOS="1203" VPOS="178" HEIGHT="49" WIDTH="190" />
+            <String ID="Word_480" CONTENT="haben" HPOS="1432" VPOS="176" HEIGHT="50" WIDTH="178" />
+            <String ID="Word_481" CONTENT="sich" HPOS="1650" VPOS="175" HEIGHT="51" WIDTH="106" />
+            <String ID="Word_482" CONTENT="oft" HPOS="1797" VPOS="174" HEIGHT="49" WIDTH="82" />
+            <String ID="Word_483" CONTENT="und" HPOS="1920" VPOS="173" HEIGHT="50" WIDTH="113" />
+            <String ID="Word_484" CONTENT="häufig" HPOS="2071" VPOS="171" HEIGHT="63" WIDTH="182" />
+          </TextLine>
+          <TextLine ID="TextLine_72" HPOS="113" VPOS="246" HEIGHT="68" WIDTH="2141">
+            <String ID="Word_485" CONTENT="den" HPOS="113" VPOS="250" HEIGHT="51" WIDTH="106" />
+            <String ID="Word_486" CONTENT="Kopf" HPOS="257" VPOS="249" HEIGHT="65" WIDTH="156" />
+            <String ID="Word_487" CONTENT="darüber" HPOS="455" VPOS="251" HEIGHT="49" WIDTH="240" />
+            <String ID="Word_488" CONTENT="zerbrochen," HPOS="734" VPOS="250" HEIGHT="60" WIDTH="348" />
+            <String ID="Word_489" CONTENT="wo" HPOS="1123" VPOS="269" HEIGHT="30" WIDTH="80" />
+            <String ID="Word_490" CONTENT="wohl" HPOS="1247" VPOS="249" HEIGHT="49" WIDTH="144" />
+            <String ID="Word_491" CONTENT="das" HPOS="1434" VPOS="249" HEIGHT="49" WIDTH="93" />
+            <String ID="Word_492" CONTENT="Erbgut" HPOS="1568" VPOS="248" HEIGHT="63" WIDTH="211" />
+            <String ID="Word_493" CONTENT="stecken" HPOS="1821" VPOS="246" HEIGHT="50" WIDTH="218" />
+            <String ID="Word_494" CONTENT="möge," HPOS="2077" VPOS="249" HEIGHT="59" WIDTH="177" />
+          </TextLine>
+          <TextLine ID="TextLine_73" HPOS="113" VPOS="315" HEIGHT="64" WIDTH="2142">
+            <String ID="Word_495" CONTENT="das" HPOS="113" VPOS="322" HEIGHT="51" WIDTH="93" />
+            <String ID="Word_496" CONTENT="diese" HPOS="253" VPOS="323" HEIGHT="49" WIDTH="146" />
+            <String ID="Word_497" CONTENT="Ähnlichkeit" HPOS="446" VPOS="316" HEIGHT="56" WIDTH="350" />
+            <String ID="Word_498" CONTENT="von" HPOS="840" VPOS="343" HEIGHT="29" WIDTH="107" />
+            <String ID="Word_499" CONTENT="Großeltern" HPOS="993" VPOS="322" HEIGHT="50" WIDTH="335" />
+            <String ID="Word_500" CONTENT="zu" HPOS="1372" VPOS="342" HEIGHT="28" WIDTH="66" />
+            <String ID="Word_501" CONTENT="Eltern," HPOS="1483" VPOS="321" HEIGHT="58" WIDTH="209" />
+            <String ID="Word_502" CONTENT="zu" HPOS="1737" VPOS="339" HEIGHT="29" WIDTH="66" />
+            <String ID="Word_503" CONTENT="Kindern" HPOS="1846" VPOS="317" HEIGHT="51" WIDTH="253" />
+            <String ID="Word_504" CONTENT="und" HPOS="2142" VPOS="315" HEIGHT="50" WIDTH="113" />
+          </TextLine>
+          <TextLine ID="TextLine_74" HPOS="112" VPOS="389" HEIGHT="70" WIDTH="2143">
+            <String ID="Word_505" CONTENT="Kindeskindern" HPOS="112" VPOS="395" HEIGHT="50" WIDTH="454" />
+            <String ID="Word_506" CONTENT="bewirkt," HPOS="590" VPOS="395" HEIGHT="64" WIDTH="253" />
+            <String ID="Word_507" CONTENT="und" HPOS="868" VPOS="395" HEIGHT="49" WIDTH="113" />
+            <String ID="Word_508" CONTENT="sie" HPOS="1009" VPOS="397" HEIGHT="47" WIDTH="75" />
+            <String ID="Word_509" CONTENT="dachten" HPOS="1112" VPOS="394" HEIGHT="49" WIDTH="230" />
+            <String ID="Word_510" CONTENT="auch" HPOS="1370" VPOS="394" HEIGHT="49" WIDTH="130" />
+            <String ID="Word_511" CONTENT="schon" HPOS="1527" VPOS="393" HEIGHT="49" WIDTH="162" />
+            <String ID="Word_512" CONTENT="darüber" HPOS="1716" VPOS="390" HEIGHT="52" WIDTH="240" />
+            <String ID="Word_513" CONTENT="nach," HPOS="1980" VPOS="390" HEIGHT="59" WIDTH="152" />
+            <String ID="Word_514" CONTENT="auf" HPOS="2161" VPOS="389" HEIGHT="49" WIDTH="94" />
+          </TextLine>
+          <TextLine ID="TextLine_75" HPOS="112" VPOS="461" HEIGHT="68" WIDTH="2143">
+            <String ID="Word_515" CONTENT="welche" HPOS="112" VPOS="466" HEIGHT="51" WIDTH="196" />
+            <String ID="Word_516" CONTENT="Weise" HPOS="353" VPOS="467" HEIGHT="50" WIDTH="178" />
+            <String ID="Word_517" CONTENT="diese" HPOS="577" VPOS="467" HEIGHT="50" WIDTH="147" />
+            <String ID="Word_518" CONTENT="Ähnlichkeit" HPOS="768" VPOS="461" HEIGHT="55" WIDTH="351" />
+            <String ID="Word_519" CONTENT="hervorgebracht" HPOS="1162" VPOS="464" HEIGHT="65" WIDTH="466" />
+            <String ID="Word_520" CONTENT="werde;" HPOS="1670" VPOS="463" HEIGHT="59" WIDTH="207" />
+            <String ID="Word_521" CONTENT="oft" HPOS="1922" VPOS="463" HEIGHT="49" WIDTH="84" />
+            <String ID="Word_522" CONTENT="scheint" HPOS="2050" VPOS="461" HEIGHT="50" WIDTH="205" />
+          </TextLine>
+        </TextBlock>
+        <TextBlock ID="TextBlock_34" HPOS="105" VPOS="165" HEIGHT="3120" WIDTH="2256">
+          <TextLine ID="TextLine_112" HPOS="1178" VPOS="3232" HEIGHT="47" WIDTH="29">
+            <String ID="Word_871" CONTENT="3" HPOS="1178" VPOS="3232" HEIGHT="47" WIDTH="29" />
+          </TextLine>
+        </TextBlock>
+      </PrintSpace>
+    </Page>
+  </Layout>
+</alto>
+

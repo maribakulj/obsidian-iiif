@@ -1,4 +1,5 @@
 /** Bundled for the browser by the tests: everything they need to open a window. */
+import { runInsertRegion } from "../../src/commands/insert.ts";
 import { HttpClient } from "../../src/core/http/client.ts";
 import { DEFAULT_SETTINGS } from "../../src/settings/types.ts";
 import { ImportAnnotationsModal } from "../../src/ui/annotation-modal/ImportAnnotationsModal.ts";
@@ -8,6 +9,7 @@ import { ImportManifestModal } from "../../src/ui/import-modal/ImportManifestMod
 import { RefreshSummaryModal } from "../../src/ui/refresh-modal/RefreshSummaryModal.ts";
 import { RegionPickerModal } from "../../src/ui/region-picker/RegionPickerModal.ts";
 import { InsertTranscriptModal } from "../../src/ui/transcript-modal/InsertTranscriptModal.ts";
+import { bench, fakeEditor } from "../support/vault.ts";
 import { notices } from "../support/obsidian.ts";
 
 const http = new HttpClient({
@@ -33,6 +35,9 @@ const ui = {
   RefreshSummaryModal,
   RegionPickerModal,
   InsertTranscriptModal,
+  runInsertRegion,
+  bench,
+  fakeEditor,
 };
 
 export type UI = typeof ui;

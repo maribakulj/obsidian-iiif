@@ -138,7 +138,17 @@ export function renderRegionStage(parent: HTMLElement, opts: RegionStageOptions)
   whole.addEventListener("click", () => show(bounds));
 
   show(bounds);
-  return { select };
+  return {
+    select: (r) => {
+      // Never leave the new selection outside the zoomed picture.
+      if (r && view !== bounds && !contains(view, r)) show(bounds);
+      select(r);
+    },
+  };
+}
+
+function contains(a: Rect, b: Rect): boolean {
+  return b.x >= a.x && b.y >= a.y && b.x + b.w <= a.x + a.w && b.y + b.h <= a.y + a.h;
 }
 
 /** The region with a margin, so that it can still be enlarged. */

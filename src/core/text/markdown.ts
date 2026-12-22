@@ -94,3 +94,12 @@ export function mdLink(label: string, url: string): string {
 export function mdImage(alt: string, target: string): string {
   return `![${mdAlt(alt)}](${target})`;
 }
+
+/** Remote text as a quotation, line by line. */
+export function mdQuote(text: string): string {
+  return mdBlock(text)
+    .split("\n")
+    // Two spaces at the end of a line are a line break: keep them.
+    .map((l) => (l.trim() ? `> ${l}` : ">"))
+    .join("\n");
+}

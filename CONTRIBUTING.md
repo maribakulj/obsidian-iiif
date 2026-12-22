@@ -31,7 +31,7 @@ src/
 │   ├── fragment/     fragments: properties, note, citation, checking
 │   ├── note/         writing notes
 │   ├── text/         turning remote text into safe Markdown
-│   ├── transcripts/  ALTO, hOCR
+│   ├── transcripts/  ALTO, hOCR, text of a page with positions
 │   ├── http/         the only access to the network
 │   └── viewer/       external viewers
 ├── vault/       files, archived manifests, source and fragment notes
