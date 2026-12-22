@@ -1,0 +1,247 @@
+{
+ "@context": "http://iiif.io/api/presentation/3/context.json",
+ "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing.json",
+ "type": "AnnotationPage",
+ "items": [
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/0",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "VICTOR",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=640,800,100,508"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/1",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "HUGO",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=652,1392,96,400"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/2",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "NOTRE-DAME",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=1112,424,176,1724"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/3",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "*A",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=1311,951,28,44"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/4",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "f",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=1408,874,21,10"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/5",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": ",])E",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=1428,924,108,192"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/6",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "PARIS",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=1436,1216,108,400"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/7",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "é",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=1558,965,22,12"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/8",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "1482",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=1704,1170,92,180"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/9",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "PARIS",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=3064,1060,88,318"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/10",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "IMPRIMÉ",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=3248,556,57,290"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/11",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "PAR",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=3369,658,28,73"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/12",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "L'IMPRIMERIE",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=3446,278,61,413"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/13",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "NATIONALE",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=3469,726,53,387"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/14",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "ÉDITÉ",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=3269,1640,60,205"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/15",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "PAR",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=3398,1699,27,74"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/16",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "LA",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=3486,1292,44,86"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/17",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "LIBRAIRIE",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=3488,1412,50,306"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/18",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "OLLENDORFF",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=3494,1754,54,422"
+  },
+  {
+   "id": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/annotationpage/supplementing/19",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "language": "fr",
+    "value": "MDCCCCIV",
+    "format": "text/plain"
+   },
+   "target": "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/bpt6k1264641j/f12/canvas#xywh=3630,986,64,454"
+  }
+ ]
+}

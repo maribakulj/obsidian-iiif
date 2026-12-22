@@ -18,8 +18,11 @@ function fakeManifest(over: Partial<IIIFManifest> = {}): IIIFManifest {
 }
 
 describe("sanitize", () => {
-  it("strips forbidden filesystem characters", () => {
-    assert.equal(sanitize('a/b\\c:d*e?f"g<h>i|j'), "abcdefghij");
+  it("turns separators into hyphens and drops other forbidden characters", () => {
+    assert.equal(sanitize('a/b\\c:d*e?f"g<h>i|j'), "a-b-c-defghi-j");
+  });
+  it("keeps shelfmarks that differ only by a slash distinct", () => {
+    assert.notEqual(sanitize("MS 1/23"), sanitize("MS 12/3"));
   });
   it("strips Obsidian-special characters (#^[])", () => {
     assert.equal(sanitize("foo#bar^baz[qux]"), "foobarbazqux");
@@ -27,8 +30,14 @@ describe("sanitize", () => {
   it("collapses whitespace and trims", () => {
     assert.equal(sanitize("  hello   world  "), "hello world");
   });
-  it("caps at 200 chars", () => {
+  it("caps at 200 bytes without splitting a character", () => {
     assert.equal(sanitize("a".repeat(500)).length, 200);
+    const cjk = sanitize("金剛般若波羅蜜經".repeat(40));
+    assert.ok(Buffer.byteLength(cjk) <= 200);
+    assert.ok(!cjk.includes("\ufffd"));
+  });
+  it("never produces a hidden file or a trailing dot", () => {
+    assert.equal(sanitize("..secret."), "secret");
   });
 });
 
@@ -40,10 +49,10 @@ describe("buildFilename", () => {
     );
   });
 
-  it("substitutes {{id}} (last URL segment)", () => {
+  it("substitutes {{id}} (last meaningful URL segment)", () => {
     assert.equal(
       buildFilename("{{id}}", fakeManifest()),
-      "manifest",
+      "abc123",
     );
   });
 
@@ -64,7 +73,7 @@ describe("buildFilename", () => {
   it("sanitizes substituted label", () => {
     assert.equal(
       buildFilename("{{label}}", fakeManifest({ label: "Foo / Bar : Baz" })),
-      "Foo Bar Baz",
+      "Foo - Bar - Baz",
     );
   });
 });

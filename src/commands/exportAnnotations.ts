@@ -1,82 +1,124 @@
-import { type App, Notice, normalizePath, TFile } from "obsidian";
-import { buildAnnotationPage, serializeAnnotationPage } from "../core/annotation/build.ts";
-import { extractIIIFEmbeds, stripFrontmatter } from "../core/annotation/extract.ts";
-import { fetchJson, ManifestFetchError } from "../core/http/fetcher.ts";
-import { IIIFParseError, parseManifest } from "../core/iiif/parser.ts";
-import { uniquify } from "../core/note/filename.ts";
-import type { IIIFSettings } from "../settings/types.ts";
-
-export interface ExportAnnotationsContext {
-  app: App;
-  settings: IIIFSettings;
-}
+import { type CachedMetadata, getLinkpath, Notice, type TFile } from "obsidian";
+import type { PluginContext } from "../context.ts";
+import {
+  type AnnotationInput,
+  buildAnnotationPage,
+  serializeAnnotationPage,
+  stableUuid,
+} from "../core/annotation/build.ts";
+import { findCanvasByService } from "../core/annotation/extract.ts";
+import type { IIIFManifest } from "../core/iiif/types.ts";
+import { formatError } from "../core/util/errors.ts";
+import { createUnique } from "../vault/files.ts";
+import { type FragmentNote, fragmentOf, listFragments } from "../vault/fragments.ts";
+import { frontmatterOf, listSourceNotes, loadManifest, readArchive, textField } from "../vault/sources.ts";
+import { embedsToAnnotations, type ServiceLookup } from "./annotationEmbeds.ts";
 
 /**
- * Walk the active note for IIIF region/canvas embeds, fetch the
- * manifest declared in `iiif_manifest`, build a W3C AnnotationPage,
- * and write it next to the note as `<noteStem>.annotations.json`.
- * Existing files are uniquified (`-1`, `-2`, …).
+ * Write `<note>.annotations.json`: the fragments the note is about, or
+ * links to, and its plain IIIF images. They may come from any number of
+ * manifests.
  */
-export async function runExportAnnotations(ctx: ExportAnnotationsContext): Promise<void> {
-  const { app, settings } = ctx;
-  const file = app.workspace.getActiveFile();
-  if (!file || file.extension !== "md") {
-    new Notice("Open a IIIF note first.");
+export async function runExportAnnotations(ctx: PluginContext): Promise<void> {
+  const file = ctx.app.workspace.getActiveFile();
+  if (file?.extension !== "md") {
+    new Notice("Open a note first.");
     return;
   }
-  const fm = app.metadataCache.getFileCache(file)?.frontmatter ?? {};
-  const manifestUrl = fm["iiif_manifest"];
-  if (typeof manifestUrl !== "string" || manifestUrl.trim().length === 0) {
-    new Notice("This note has no `iiif_manifest` frontmatter field.");
-    return;
-  }
-
-  const content = await app.vault.read(file);
-  const embeds = extractIIIFEmbeds(stripFrontmatter(content));
-  if (embeds.length === 0) {
-    new Notice("No IIIF region/canvas embeds found in this note.");
-    return;
-  }
-
-  const notice = new Notice("Fetching manifest…", 0);
-  let manifest;
+  const progress = new Notice("Preparing annotations…", 0);
   try {
-    const raw = await fetchJson(manifestUrl);
-    manifest = parseManifest(raw, { preferredLanguages: settings.preferredLanguages });
-  } catch (e) {
-    notice.hide();
-    new Notice(formatError(e));
-    return;
-  }
-  notice.hide();
-
-  const result = buildAnnotationPage(embeds, manifest, { manifestUrl });
-  if (result.page.items.length === 0) {
-    new Notice(
-      `No embeds matched the manifest's canvases. ${result.unmatched} unmatched.`,
+    const fragments = fragmentsOfNote(ctx, file).map(toAnnotation);
+    const plain = fragmentOf(ctx, file)
+      ? { annotations: [], foreign: 0, unverified: 0 }
+      : await embedsToAnnotations(
+          ctx,
+          await ctx.app.vault.read(file),
+          serviceLookup(ctx, file),
+          textField(frontmatterOf(ctx, file), "iiif_thumbnail"),
+        );
+    const all = [...fragments, ...plain.annotations];
+    if (all.length === 0) {
+      new Notice(
+        plain.foreign > 0
+          ? `Nothing exported: the ${plain.foreign} image(s) of this note belong to no manifest in your vault.`
+          : plain.unverified > 0
+            ? `Nothing exported: the ${plain.unverified} region(s) of this note could not be placed on their page.`
+            : "This note contains no fragment and no IIIF image to export.",
+      );
+      return;
+    }
+    const page = buildAnnotationPage(await stableUuid(`page#${file.path}`), all);
+    const written = await createUnique(
+      ctx.app.vault,
+      file.parent?.path === "/" ? "" : (file.parent?.path ?? ""),
+      `${file.basename}.annotations`,
+      ".json",
+      serializeAnnotationPage(page),
     );
-    return;
+    const parts = [`Exported ${all.length} annotation${all.length === 1 ? "" : "s"} to ${written.path}.`];
+    if (plain.foreign) parts.push(`${plain.foreign} image(s) belonging to no manifest in your vault were left out.`);
+    if (plain.unverified) parts.push(`${plain.unverified} region(s) were left out: their image could not be measured, or they lie outside it.`);
+    new Notice(parts.join(" "));
+  } catch (e) {
+    new Notice(`Export failed. ${formatError(e)}`);
+  } finally {
+    progress.hide();
   }
-
-  const folder = file.parent?.path ?? "";
-  const baseName = `${file.basename}.annotations.json`;
-  const targetPath = normalizePath(
-    uniquify(
-      folder ? `${folder}/${baseName}` : baseName,
-      (p) => app.vault.getAbstractFileByPath(p) != null,
-    ),
-  );
-  const json = serializeAnnotationPage(result.page);
-  const written = await app.vault.create(targetPath, json);
-  const summary = `Exported ${result.page.items.length} annotation${result.page.items.length === 1 ? "" : "s"}` +
-    (result.unmatched > 0 ? ` (${result.unmatched} embed${result.unmatched === 1 ? "" : "s"} unmatched)` : "") +
-    ` → ${(written as TFile).path}`;
-  new Notice(summary);
 }
 
-function formatError(e: unknown): string {
-  if (e instanceof ManifestFetchError) return `Fetch failed: ${e.message}`;
-  if (e instanceof IIIFParseError) return `Parse failed: ${e.message}`;
-  if (e instanceof Error) return e.message;
-  return "Unknown error";
+/** The note itself, all fragments of a source, or those it links to. */
+function fragmentsOfNote(ctx: PluginContext, file: TFile): FragmentNote[] {
+  const own = fragmentOf(ctx, file);
+  if (own) return [{ file, fragment: own }];
+  const url = textField(frontmatterOf(ctx, file), "iiif_manifest");
+  const found = new Map<string, FragmentNote>();
+  if (url) {
+    for (const n of listFragments(ctx)) if (n.fragment.manifest === url) found.set(n.file.path, n);
+  }
+  const { metadataCache } = ctx.app;
+  const cache: CachedMetadata | null = metadataCache.getFileCache(file);
+  for (const { link } of [...(cache?.embeds ?? []), ...(cache?.links ?? [])]) {
+    const target = metadataCache.getFirstLinkpathDest(getLinkpath(link), file.path);
+    const fragment = target && fragmentOf(ctx, target);
+    if (fragment) found.set(target.path, { file: target, fragment });
+  }
+  return [...found.values()];
+}
+
+function toAnnotation({ fragment: f }: FragmentNote): AnnotationInput {
+  return {
+    id: f.id,
+    manifestUrl: f.manifest,
+    canvasId: f.canvas,
+    imageService: f.imageService,
+    region: f.region,
+    comment: f.caption || undefined,
+    transcription: f.transcription,
+    created: f.retrieved || undefined,
+  };
+}
+
+/** The manifest of the note first, then the copies kept in the vault. */
+function serviceLookup(ctx: PluginContext, file: TFile): ServiceLookup {
+  type Known = { manifest: IIIFManifest; url: string };
+  const own = textField(frontmatterOf(ctx, file), "iiif_manifest");
+  const others = listSourceNotes(ctx).filter((s) => s.url !== own);
+  const loaded: Known[] = [];
+  let ownPending = own;
+  return async (service) => {
+    if (ownPending) {
+      const url = ownPending;
+      ownPending = undefined;
+      loaded.push({ manifest: (await loadManifest(ctx, url)).manifest, url });
+    }
+    for (;;) {
+      const known = loaded.find((k) => findCanvasByService(k.manifest, service));
+      if (known) return known;
+      const next = others.shift();
+      if (!next) return null;
+      const hash = textField(frontmatterOf(ctx, next.file), "manifest_sha256");
+      const manifest = await readArchive(ctx, hash);
+      if (manifest) loaded.push({ manifest, url: next.url });
+    }
+  };
 }

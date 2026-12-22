@@ -1,10 +1,9 @@
 /**
- * Walk a Markdown note body for IIIF Image API embeds inserted by the
- * plugin and collect them in document order. Each entry pairs the
- * embed's caption (annotation body) with the parsed Image API URL
- * (annotation target).
+ * Find the IIIF Image API embeds of a Markdown note, in document order.
  */
 
+import type { IIIFCanvas, IIIFManifest } from "../iiif/types.ts";
+import { readAlt } from "../text/markdown.ts";
 import {
   parseImageApiUrl,
   parseRegion,
@@ -12,42 +11,61 @@ import {
   type ParsedRegion,
 } from "./image-api-parser.ts";
 
-/** Markdown image-embed regex: `![caption](URL)`. Captures alt + url. */
-const EMBED_RE = /!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g;
+/**
+ * `![alt](url)`. Brackets in the alt text may be escaped, or merely
+ * balanced as in notes written by version 1.0.
+ */
+const EMBED_RE =
+  /!\[((?:\\.|\[(?:\\.|[^[\]\\])*\]|[^[\]\\])*)\]\(<?(https?:\/\/[^)\s>]+)>?(?:\s+"[^"]*")?\)/g;
 
 export interface ExtractedEmbed {
-  /** Markdown caption (alt text) — may be empty. */
+  /** Caption as the user reads it: unescaped, without display size. */
   caption: string;
-  /** Original URL straight from the note. */
   url: string;
-  /** Decoded Image API parts. */
   parts: ImageApiParts;
-  /** Decoded region (full/square/absolute/percent). */
   region: ParsedRegion;
 }
 
-export function extractIIIFEmbeds(noteBody: string): ExtractedEmbed[] {
+export function extractIIIFEmbeds(noteBody: string, ignoreUrl?: string): ExtractedEmbed[] {
   const out: ExtractedEmbed[] = [];
   for (const m of noteBody.matchAll(EMBED_RE)) {
-    const caption = m[1] ?? "";
-    const url = m[2] ?? "";
+    const url = m[2]!;
+    if (url === ignoreUrl) continue;
     const parts = parseImageApiUrl(url);
-    if (!parts) continue;
-    const region = parseRegion(parts.region);
-    if (!region) continue;
-    out.push({ caption, url, parts, region });
+    const region = parts && parseRegion(parts.region);
+    if (!parts || !region) continue;
+    out.push({ caption: readAlt(m[1] ?? ""), url, parts, region });
   }
   return out;
 }
 
-/**
- * Strip the YAML frontmatter from a note so the extractor only walks
- * the body. The frontmatter's `iiif_thumbnail` URL would otherwise
- * be (incorrectly) reported as an annotation target.
- */
+/** Match an embed to its canvas through the image service. */
+export function findCanvasByService(
+  manifest: IIIFManifest,
+  service: string,
+): { canvas: IIIFCanvas; imageIndex: number } | null {
+  const wanted = comparableService(service);
+  for (const canvas of manifest.canvases) {
+    const images = canvas.images ?? [{ service: canvas.imageService }];
+    const imageIndex = images.findIndex(
+      (i) => i.service && comparableService(i.service.id) === wanted,
+    );
+    if (imageIndex >= 0) return { canvas, imageIndex };
+  }
+  return null;
+}
+
+/** Ignore http/https, trailing slashes and percent-encoding. */
+export function comparableService(id: string): string {
+  const bare = id.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+  try {
+    return decodeURIComponent(bare);
+  } catch {
+    return bare;
+  }
+}
+
 export function stripFrontmatter(content: string): string {
-  if (!content.startsWith("---\n")) return content;
-  const end = content.indexOf("\n---", 4);
-  if (end < 0) return content;
-  return content.slice(end + 4).replace(/^\n+/, "");
+  const m = content.match(/^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/);
+  return m ? content.slice(m[0].length).replace(/^\s*\n/, "") : content;
 }

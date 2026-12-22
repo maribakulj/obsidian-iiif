@@ -1,3 +1,6 @@
+import type { Dim } from "../iiif/region-math.ts";
+import type { Rect } from "../iiif/types.ts";
+
 /**
  * Inverse of `core/iiif/image-api.ts` — given a fully-formed IIIF
  * Image API URL, recover its components. Used to translate Markdown
@@ -80,13 +83,29 @@ export function parseRegion(segment: string): ParsedRegion | null {
   return { kind: "absolute", x: parts[0]!, y: parts[1]!, w: parts[2]!, h: parts[3]! };
 }
 
-/**
- * Render a parsed absolute region as a Media Fragments `xywh=` value
- * suitable for a Web Annotation FragmentSelector. Returns null for
- * `full`, `square`, or `percent` regions — those don't map cleanly
- * onto Media Fragments without the original canvas dimensions.
- */
-export function regionToXywh(region: ParsedRegion): string | null {
-  if (region.kind !== "absolute") return null;
-  return `xywh=${region.x},${region.y},${region.w},${region.h}`;
+/** Region in image pixels; null means the whole image. */
+export function regionToPixels(region: ParsedRegion, image: Dim): Rect | null {
+  const { x = 0, y = 0, w = 0, h = 0 } = region;
+  switch (region.kind) {
+    case "full":
+      return null;
+    case "square": {
+      const side = Math.min(image.w, image.h);
+      return {
+        x: Math.floor((image.w - side) / 2),
+        y: Math.floor((image.h - side) / 2),
+        w: side,
+        h: side,
+      };
+    }
+    case "absolute":
+      return { x, y, w, h };
+    case "percent":
+      return {
+        x: Math.round((x * image.w) / 100),
+        y: Math.round((y * image.h) / 100),
+        w: Math.max(1, Math.round((w * image.w) / 100)),
+        h: Math.max(1, Math.round((h * image.h) / 100)),
+      };
+  }
 }

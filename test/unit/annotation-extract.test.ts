@@ -29,6 +29,19 @@ describe("extractIIIFEmbeds", () => {
     assert.deepEqual(out.map((e) => e.caption), ["first", "second", "third"]);
   });
 
+  it("reads escaped, merely balanced, and resized captions", () => {
+    const url = "https://x.org/iiif/a/0,0,10,10/max/0/default.jpg";
+    const out = extractIIIFEmbeds(
+      [`![Beatus \\[1\\]](${url})`, `![Beatus [2]](${url})`, `![Beatus 3|300](${url})`].join("\n"),
+    );
+    assert.deepEqual(out.map((e) => e.caption), ["Beatus [1]", "Beatus [2]", "Beatus 3"]);
+  });
+
+  it("leaves out the header thumbnail", () => {
+    const url = "https://x.org/iiif/a/full/400,/0/default.jpg";
+    assert.equal(extractIIIFEmbeds(`![](${url})`, url).length, 0);
+  });
+
   it("returns empty list for a note with no embeds", () => {
     assert.equal(extractIIIFEmbeds("# Just a heading\n\nProse.").length, 0);
   });

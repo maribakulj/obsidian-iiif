@@ -1,103 +1,86 @@
-import { enrichFrontmatter } from "../note/metadata-enrichment.ts";
-import type { IIIFManifest } from "./types.ts";
+import type { SourceFields } from "../note/source-fields.ts";
+import type { IIIFCanvas, IIIFManifest } from "./types.ts";
 
-export interface ScalarChange {
-  field: string;
-  from: string | undefined;
-  to: string | undefined;
+export interface CanvasRef {
+  id: string;
+  label: string;
 }
 
-export interface ManifestDiff {
-  /** True when no meaningful change was detected. */
-  unchanged: boolean;
-  /** Scalar fields (label, version, provider, rights, count) that differ. */
-  scalarChanges: ScalarChange[];
-  /** Canvas IDs present in `to` but not in `from`. */
-  addedCanvases: Array<{ id: string; label: string }>;
-  /** Canvas IDs present in `from` but not in `to`. */
-  removedCanvases: Array<{ id: string; label: string }>;
-  /** Canvases kept but with a changed label. */
-  relabeledCanvases: Array<{ id: string; from: string; to: string }>;
-  /** Canonical (Dataview) frontmatter fields that changed. */
-  metadataChanges: ScalarChange[];
+export interface CanvasDiff {
+  added: CanvasRef[];
+  removed: CanvasRef[];
+  relabeled: Array<{ id: string; from: string; to: string }>;
+  /** Same canvas, other image or other size: old regions may be off. */
+  reimaged: CanvasRef[];
+}
+
+export function diffCanvases(from: IIIFManifest, to: IIIFManifest): CanvasDiff {
+  const before = new Map(from.canvases.map((c) => [c.id, c]));
+  const after = new Map(to.canvases.map((c) => [c.id, c]));
+  const out: CanvasDiff = { added: [], removed: [], relabeled: [], reimaged: [] };
+  for (const [id, c] of after) {
+    const prev = before.get(id);
+    if (!prev) {
+      out.added.push({ id, label: c.label });
+      continue;
+    }
+    // Our own name for a page without one: it only moved.
+    if (!(prev.unnamed && c.unnamed) && prev.label !== c.label) out.relabeled.push({ id, from: prev.label, to: c.label });
+    if (imageKey(prev) !== imageKey(c)) out.reimaged.push({ id, label: c.label });
+  }
+  for (const [id, c] of before) if (!after.has(id)) out.removed.push({ id, label: c.label });
+  return out;
+}
+
+function imageKey(c: IIIFCanvas): string {
+  const images = (c.images ?? []).map((i) => i.service?.id ?? i.imageUrl ?? "");
+  return JSON.stringify([c.width, c.height, c.imageService?.id ?? c.imageUrl, ...images]);
+}
+
+export interface FieldChange {
+  field: string;
+  /** Value in the note today. */
+  mine: string | undefined;
+  /** Value in the manifest today. */
+  theirs: string | undefined;
+  /**
+   * `update`: the note still holds the old manifest value, or nothing.
+   * `conflict`: the note holds a value the manifest never gave.
+   */
+  kind: "update" | "conflict";
 }
 
 /**
- * Compare two parsed manifests and summarize what's meaningfully
- * different. Designed for the refresh command — it surfaces what a
- * user would need to audit, not every internal change.
+ * Three-way comparison: what the manifest said when the note was last
+ * synchronized (`base`), what the note says, what the manifest says now.
+ * Only changes made by the institution are proposed. Without a base, a
+ * difference may be a correction by the researcher, hence a conflict.
  */
-export function diffManifests(from: IIIFManifest, to: IIIFManifest): ManifestDiff {
-  const scalarChanges = collectScalarChanges(from, to);
-  const { added, removed, relabeled } = diffCanvases(from, to);
-  const metadataChanges = diffEnrichedMetadata(from, to);
-
-  const unchanged =
-    scalarChanges.length === 0 &&
-    added.length === 0 &&
-    removed.length === 0 &&
-    relabeled.length === 0 &&
-    metadataChanges.length === 0;
-
-  return {
-    unchanged,
-    scalarChanges,
-    addedCanvases: added,
-    removedCanvases: removed,
-    relabeledCanvases: relabeled,
-    metadataChanges,
-  };
+export function diffFields(
+  base: SourceFields | null,
+  mine: Record<string, unknown>,
+  theirs: SourceFields,
+): FieldChange[] {
+  const out: FieldChange[] = [];
+  for (const field of new Set([...Object.keys(theirs), ...Object.keys(base ?? {})])) {
+    const now = text(theirs[field]);
+    const old = text(base?.[field]);
+    const own = text(mine[field]);
+    if (own === now || (base && now === old)) continue;
+    // A field the manifest no longer provides is not a reason to lose it.
+    if (now === undefined) continue;
+    const untouched = own === undefined ? old === undefined : base !== null && own === old;
+    out.push({ field, mine: own, theirs: now, kind: untouched ? "update" : "conflict" });
+  }
+  return out;
 }
 
-function collectScalarChanges(from: IIIFManifest, to: IIIFManifest): ScalarChange[] {
-  const changes: ScalarChange[] = [];
-  const check = (field: string, a: string | undefined, b: string | undefined): void => {
-    const na = a ?? undefined;
-    const nb = b ?? undefined;
-    if (na !== nb) changes.push({ field, from: na, to: nb });
-  };
-  check("label", from.label, to.label);
-  check("version", from.version, to.version);
-  check("provider", from.provider, to.provider);
-  check("rights", from.rights, to.rights);
-  check(
-    "canvas_count",
-    String(from.canvases.length),
-    String(to.canvases.length),
-  );
-  return changes;
-}
-
-function diffCanvases(from: IIIFManifest, to: IIIFManifest): {
-  added: Array<{ id: string; label: string }>;
-  removed: Array<{ id: string; label: string }>;
-  relabeled: Array<{ id: string; from: string; to: string }>;
-} {
-  const fromMap = new Map(from.canvases.map((c) => [c.id, c]));
-  const toMap = new Map(to.canvases.map((c) => [c.id, c]));
-  const added: Array<{ id: string; label: string }> = [];
-  const removed: Array<{ id: string; label: string }> = [];
-  const relabeled: Array<{ id: string; from: string; to: string }> = [];
-  for (const [id, c] of toMap) {
-    const prev = fromMap.get(id);
-    if (!prev) added.push({ id, label: c.label });
-    else if (prev.label !== c.label) relabeled.push({ id, from: prev.label, to: c.label });
-  }
-  for (const [id, c] of fromMap) {
-    if (!toMap.has(id)) removed.push({ id, label: c.label });
-  }
-  return { added, removed, relabeled };
-}
-
-function diffEnrichedMetadata(from: IIIFManifest, to: IIIFManifest): ScalarChange[] {
-  const fromFm = enrichFrontmatter(from.metadata);
-  const toFm = enrichFrontmatter(to.metadata);
-  const keys = new Set([...Object.keys(fromFm), ...Object.keys(toFm)]);
-  const changes: ScalarChange[] = [];
-  for (const key of keys) {
-    if (fromFm[key] !== toFm[key]) {
-      changes.push({ field: key, from: fromFm[key], to: toFm[key] });
-    }
-  }
-  return changes;
+function text(v: unknown): string | undefined {
+  if (v == null) return undefined;
+  const s = Array.isArray(v)
+    ? v.map(String).join("; ")
+    : typeof v === "string"
+      ? v
+      : JSON.stringify(v);
+  return s.trim() === "" ? undefined : s;
 }

@@ -1,37 +1,37 @@
-import type { LanguagePickOptions } from "../core/iiif/language.ts";
+import type { ViewerKind } from "../core/viewer/types.ts";
 
 export interface IIIFSettings {
-  /** Folder under the vault root where imported notes are created. */
+  /** Folder where source notes are created. */
   folder: string;
-  /** Filename template; supports {{label}}, {{id}}, {{version}}. */
+  /** Supports {{label}}, {{id}}, {{version}}. */
   filenameTemplate: string;
-  /** Ordered BCP-47 tags used to resolve language maps. */
+  /** BCP-47 tags, in order of preference. */
   preferredLanguages: string[];
-  /** Open the freshly created note after import. */
   openAfterImport: boolean;
-  /** Width (px) used for the embedded thumbnail in note bodies. */
+  /** Width in pixels of the thumbnail at the top of a note. */
   thumbnailWidth: number;
-  /** Render a canvas table in the note body. */
   insertCanvasTable: boolean;
-  /** Cap on rows in the canvas table to keep notes readable. */
   maxCanvasesInTable: number;
-  /** Width (px) the region picker requests when rendering a canvas. */
+  /** Width in pixels of the picture shown in the region picker. */
   regionPickerDisplayWidth: number;
-  /** Width (px) baked into the inserted Image API URL for a region. */
+  /** Width in pixels of the images inserted in notes. */
   regionInsertWidth: number;
-  /** Truncate inserted transcripts beyond this many characters. 0 = unlimited. */
+  /** 0 = no limit. */
   transcriptMaxChars: number;
-  /**
-   * When enabled, the manifest importer downloads the header thumbnail
-   * and stores it as a vault attachment so the note keeps a visual
-   * identity even if the remote host later changes its URL layout.
-   */
+  /** Keep a local copy of the header thumbnail. */
   snapshotThumbnails: boolean;
-  /** Folder (relative to vault root) where snapshots are written. */
+  /** Folder of the fragment notes. */
+  fragmentFolder: string;
+  /** Regions become notes by default, rather than plain images. */
+  regionsAsFragments: boolean;
+  /** Keep a local copy of the image of each fragment. */
+  snapshotFragments: boolean;
+  /** Folder of the images copied into the vault. */
   snapshotAttachmentFolder: string;
-  /** External viewer used by the "Open in viewer" commands. */
-  externalViewer: "mirador" | "universal" | "custom";
-  /** URL template used when `externalViewer === 'custom'`. */
+  /** Folder of the archived manifests. */
+  manifestFolder: string;
+  externalViewer: ViewerKind;
+  /** Used when `externalViewer` is `custom`. */
   customViewerUrlTemplate: string;
 }
 
@@ -47,11 +47,11 @@ export const DEFAULT_SETTINGS: IIIFSettings = {
   regionInsertWidth: 800,
   transcriptMaxChars: 20000,
   snapshotThumbnails: false,
+  fragmentFolder: "IIIF/Fragments",
+  regionsAsFragments: true,
+  snapshotFragments: true,
   snapshotAttachmentFolder: "IIIF/_attachments",
+  manifestFolder: "IIIF/_manifests",
   externalViewer: "mirador",
   customViewerUrlTemplate: "",
 };
-
-export function toLangOpts(s: IIIFSettings): LanguagePickOptions {
-  return { preferred: s.preferredLanguages };
-}

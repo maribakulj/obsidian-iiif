@@ -1,25 +1,20 @@
-import { type App, normalizePath, Notice, TFile } from "obsidian";
-import { fetchJson, ManifestFetchError } from "../core/http/fetcher.ts";
-import { IIIFParseError, parseCollection, parseManifest } from "../core/iiif/parser.ts";
-import type {
-  IIIFCollection,
-  IIIFCollectionEntry,
-  IIIFManifest,
-} from "../core/iiif/types.ts";
-import { buildCollectionIndexNote, type CollectionImportReport } from "../core/note/collection-builder.ts";
-import { buildFilename, sanitize } from "../core/note/filename.ts";
+import type { TFile } from "obsidian";
+import type { PluginContext } from "../context.ts";
+import type { IIIFCollection, IIIFCollectionEntry } from "../core/iiif/types.ts";
+import {
+  buildCollectionIndexNote,
+  type CollectionImportReport,
+  indexCounts,
+  updateIndexBody,
+} from "../core/note/collection-builder.ts";
+import { sanitize } from "../core/note/filename.ts";
+import { formatError } from "../core/util/errors.ts";
 import { mapLimit } from "../core/util/map-limit.ts";
-import type { IIIFSettings } from "../settings/types.ts";
-import { ensureFolder, importManifestToVault } from "./importManifest.ts";
+import { ensureFolder, reservePath } from "../vault/files.ts";
+import { findSourceNote, frontmatterOf, loadManifest, textField } from "../vault/sources.ts";
+import { importManifestToVault } from "./importManifest.ts";
 
-export const COLLECTION_CONCURRENCY = 3;
-
-export interface CollectionImportContext {
-  app: App;
-  settings: IIIFSettings;
-}
-
-export type ProgressHandler = (done: number, total: number) => void;
+const CONCURRENCY = 3;
 
 export interface CollectionImportResult {
   reports: CollectionImportReport[];
@@ -27,130 +22,77 @@ export interface CollectionImportResult {
 }
 
 /**
- * Import every `Manifest` item of a IIIF Collection into its own note
- * under a dedicated subfolder, and create an index note at the folder
- * root linking to each of them. Sub-collections are listed in the
- * index but not recursively imported — the user can re-run the
- * command on each.
+ * Import every manifest of a collection into its own folder, then write
+ * an index note. Sub-collections are listed, not followed. When `signal`
+ * aborts, what was imported stays and the index says what is missing.
  */
 export async function importCollection(
-  ctx: CollectionImportContext,
+  ctx: PluginContext,
   collection: IIIFCollection,
   collectionUrl: string,
-  onProgress?: ProgressHandler,
+  opts: { onProgress?: (done: number, total: number) => void; signal?: AbortSignal } = {},
 ): Promise<CollectionImportResult> {
-  const rootFolder = await ensureFolder(ctx.app.vault, ctx.settings.folder);
-  const folderStem = sanitize(collection.label) || "iiif-collection";
-  const collectionFolder = await ensureFolder(
-    ctx.app.vault,
-    rootFolder ? `${rootFolder}/${folderStem}` : folderStem,
-  );
-  const indexStem = uniqueStem(
-    ctx.app,
-    collectionFolder,
-    folderStem,
-  );
-  const indexPath = normalizePath(`${collectionFolder}/${indexStem}.md`);
-
-  // First pass: import each Manifest item concurrently. We build the
-  // initial index with placeholder reports so the file exists before
-  // child notes are created (`collection_index` wiki-links resolve).
-  const reports: CollectionImportReport[] = await mapLimit(
-    collection.items,
-    COLLECTION_CONCURRENCY,
-    async (entry) => processEntry(ctx, entry, collectionUrl, indexStem, collectionFolder),
-    onProgress,
-  );
-
-  const content = buildCollectionIndexNote(collection, {
-    collectionUrl,
-    importedAt: new Date(),
-    reports,
-  });
-  const indexFile = await writeOrOverwrite(ctx.app, indexPath, content);
-  return { reports, indexFile };
-}
-
-/** Run the full flow starting from a raw user-entered URL. */
-export async function fetchAndImportCollection(
-  ctx: CollectionImportContext,
-  url: string,
-  onProgress?: ProgressHandler,
-): Promise<CollectionImportResult & { collection: IIIFCollection }> {
-  const raw = await fetchJson(url);
-  const collection = parseCollection(raw, {
-    preferredLanguages: ctx.settings.preferredLanguages,
-  });
-  const result = await importCollection(ctx, collection, url, onProgress);
-  return { ...result, collection };
-}
-
-async function processEntry(
-  ctx: CollectionImportContext,
-  entry: IIIFCollectionEntry,
-  collectionUrl: string,
-  indexStem: string,
-  collectionFolder: string,
-): Promise<CollectionImportReport> {
-  if (entry.type !== "Manifest") {
-    return { entry, status: "skipped" };
-  }
+  const { vault } = ctx.app;
+  const stem = sanitize(collection.label) || "IIIF collection";
+  const root = await ensureFolder(vault, ctx.settings.folder);
+  const folder = await ensureFolder(vault, root ? `${root}/${stem}` : stem);
+  // Run again after a stop: the same index is completed.
+  const known = findIndex(ctx, collectionUrl);
+  // Reserved first: a manifest may well have the title of the collection.
+  const index = reservePath(vault, folder, stem, ".md");
   try {
-    const manifest = await fetchAndParse(entry.id, ctx.settings.preferredLanguages);
-    const file = await importManifestToVault(ctx, manifest, entry.id, {
-      folderOverride: collectionFolder,
-      parentCollection: { url: collectionUrl, indexNoteStem: indexStem },
+    const indexNoteStem = (known ?? index).path.replace(/\.md$/, "");
+    const reports = await mapLimit(
+      collection.items,
+      CONCURRENCY,
+      (entry) => importEntry(ctx, entry, folder, { url: collectionUrl, indexNoteStem }, opts.signal),
+      opts.onProgress,
+    );
+    const content = buildCollectionIndexNote(collection, {
+      collectionUrl,
+      importedAt: new Date(),
+      reports,
     });
-    return { entry, status: "imported", noteStem: file.basename };
-  } catch (e) {
+    if (known) {
+      await ctx.app.vault.process(known, (old) => updateIndexBody(old, content, reports));
+      await ctx.app.fileManager.processFrontMatter(known, (fm: Record<string, unknown>) => {
+        Object.assign(fm, indexCounts(reports));
+      });
+      return { reports, indexFile: known };
+    }
+    return { reports, indexFile: await vault.create(index.path, content) };
+  } finally {
+    index.release();
+  }
+}
+
+function findIndex(ctx: PluginContext, url: string): TFile | null {
+  const isIndex = (f: TFile): boolean => textField(frontmatterOf(ctx, f), "iiif_collection") === url;
+  return ctx.app.vault.getMarkdownFiles().find(isIndex) ?? null;
+}
+
+async function importEntry(
+  ctx: PluginContext,
+  entry: IIIFCollectionEntry,
+  folder: string,
+  parentCollection: { url: string; indexNoteStem: string },
+  signal?: AbortSignal,
+): Promise<CollectionImportReport> {
+  if (entry.type !== "Manifest") return { entry, status: "skipped" };
+  // Already there: no need to ask the institution again.
+  const known = findSourceNote(ctx, entry.id);
+  if (known) return { entry, status: "existing", notePath: known.path.replace(/\.md$/, "") };
+  if (signal?.aborted) return { entry, status: "cancelled" };
+  try {
+    const source = await loadManifest(ctx, entry.id, { signal });
+    const { file, created } = await importManifestToVault(ctx, source, { folder, parentCollection });
     return {
       entry,
-      status: "failed",
-      errorMessage: formatError(e),
+      status: created ? "imported" : "existing",
+      notePath: file.path.replace(/\.md$/, ""),
     };
+  } catch (e) {
+    if (signal?.aborted) return { entry, status: "cancelled" };
+    return { entry, status: "failed", errorMessage: formatError(e) };
   }
-}
-
-async function fetchAndParse(
-  url: string,
-  preferredLanguages: string[],
-): Promise<IIIFManifest> {
-  const raw = await fetchJson(url);
-  return parseManifest(raw, { preferredLanguages });
-}
-
-function uniqueStem(app: App, folder: string, base: string): string {
-  const stem = base;
-  const path = normalizePath(folder ? `${folder}/${stem}.md` : `${stem}.md`);
-  if (!app.vault.getAbstractFileByPath(path)) return stem;
-  for (let i = 1; i < 1000; i++) {
-    const candidate = `${stem} ${i}`;
-    const p = normalizePath(folder ? `${folder}/${candidate}.md` : `${candidate}.md`);
-    if (!app.vault.getAbstractFileByPath(p)) return candidate;
-  }
-  throw new Error(`Could not find a unique name for collection index in ${folder}`);
-}
-
-async function writeOrOverwrite(app: App, path: string, content: string): Promise<TFile> {
-  const existing = app.vault.getAbstractFileByPath(path);
-  if (existing instanceof TFile) {
-    await app.vault.modify(existing, content);
-    return existing;
-  }
-  return await app.vault.create(path, content);
-}
-
-function formatError(e: unknown): string {
-  if (e instanceof ManifestFetchError) return `fetch: ${e.message}`;
-  if (e instanceof IIIFParseError) return `parse: ${e.message}`;
-  if (e instanceof Error) return e.message;
-  return "unknown error";
-}
-
-export function notifyFailures(reports: CollectionImportReport[]): void {
-  const failed = reports.filter((r) => r.status === "failed");
-  if (failed.length === 0) return;
-  new Notice(
-    `Imported with ${failed.length} failure${failed.length === 1 ? "" : "s"} — see the index note.`,
-  );
 }

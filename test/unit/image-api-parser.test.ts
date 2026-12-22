@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   parseImageApiUrl,
   parseRegion,
-  regionToXywh,
+  regionToPixels,
 } from "../../src/core/annotation/image-api-parser.ts";
 
 describe("parseImageApiUrl", () => {
@@ -96,20 +96,17 @@ describe("parseRegion", () => {
   });
 });
 
-describe("regionToXywh", () => {
-  it("emits xywh= for absolute regions", () => {
-    assert.equal(
-      regionToXywh({ kind: "absolute", x: 1, y: 2, w: 3, h: 4 }),
-      "xywh=1,2,3,4",
-    );
-  });
-
-  it("returns null for full / square / percent (Media Fragments needs source dims)", () => {
-    assert.equal(regionToXywh({ kind: "full" }), null);
-    assert.equal(regionToXywh({ kind: "square" }), null);
-    assert.equal(
-      regionToXywh({ kind: "percent", x: 0, y: 0, w: 50, h: 50 }),
-      null,
-    );
+describe("regionToPixels", () => {
+  const image = { w: 1000, h: 400 };
+  it("resolves every kind of region against the native size", () => {
+    assert.equal(regionToPixels(parseRegion("full")!, image), null);
+    assert.deepEqual(regionToPixels(parseRegion("1,2,3,4")!, image), { x: 1, y: 2, w: 3, h: 4 });
+    assert.deepEqual(regionToPixels(parseRegion("square")!, image), { x: 300, y: 0, w: 400, h: 400 });
+    assert.deepEqual(regionToPixels(parseRegion("pct:10,25,50,50")!, image), {
+      x: 100,
+      y: 100,
+      w: 500,
+      h: 200,
+    });
   });
 });

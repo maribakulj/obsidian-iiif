@@ -1,8 +1,101 @@
 # Changelog
 
-All notable changes to **IIIF Research Companion** are documented here.
+All notable changes to **IIIF++** (IIIF Research Companion until 1.0.0) are
+documented here.
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
+
+## [2.1.0] — text and image together
+
+### Added
+- **Gallica**: paste the address of a document as you see it in your browser.
+  Its new addresses on `openapi.bnf.fr` are supported, text included.
+- Citations give the public page of the object when the manifest names one.
+- When the institution publishes the text of a page with its position (ALTO,
+  hOCR or annotations), **Insert region** lists its lines. Click one, insert,
+  and you have a fragment with its text.
+- Drawing a region fills in its text, with words cut at the end of a line made
+  whole. The text can be corrected, or typed for manuscripts.
+- The attribution line of the institution is kept as a property, and cited when
+  the manifest does not name a provider.
+
+### Fixed
+- A result that arrives after you opened another note is copied to the clipboard
+  instead of being written there.
+- Fragments of a page with several images keep the right image when exported,
+  imported or drawn again.
+- Text in angle brackets survives export and import.
+- Regions that cannot be placed are left out of an export instead of guessed.
+- Images cropped or placed with less common selectors.
+- Importing a collection again completes its index instead of adding another, and
+  leaves what you wrote or added in it, columns included.
+- Pages without a real label are cited as “Image 12” rather than “-”.
+- The chosen line stays visible next to the image, and **Insert** is always in
+  view.
+- The title of a document is used when its label is only a shelfmark.
+- Positions of words that a server published with x and y exchanged are ignored.
+- When a server asks for a long pause, no further request is sent to it.
+
+## [2.0.0] — fragments
+
+A detail quoted in a note can now be found again, checked and reused.
+
+### Added
+- **Insert region** creates a fragment: a note with the exact reference of the
+  region, a copy of its image and a citation, embedded where you write. To
+  insert only the image as before, use the switch in the window or the settings.
+- **Copy citation**, using the corrections made in the source note.
+- **Open in viewer** goes to the region of a fragment.
+- **Check fragment against its source**; **Refresh** lists the fragments
+  affected by a change.
+- **Open corpus view**: sources and fragments as cards and tables, with Bases.
+- **Zoom in** while drawing a region, for small details.
+- Windows that ask for an address also offer the objects of your vault.
+
+### Changed
+- Exported annotations include fragments, may come from several manifests, and
+  keep their identifier. Importing them creates fragments, once.
+
+## [1.0.1] — corrections and new name
+
+The plugin is now called **IIIF++**, identifier `iiif-plus`: Obsidian does
+not accept plugins with “obsidian” in their identifier. See the README to carry
+your settings over. Requires Obsidian 1.4.4.
+
+### Fixed
+- Regions were wrong whenever the canvas and the image had different sizes. The
+  real size is now read from the image server.
+- Regions smaller than the chosen width were refused by version 3 servers.
+- Importing a collection could fail, or overwrite a thumbnail, when several
+  manifests had the same title. The index could be confused with a manifest.
+- Some titles made the properties of a note unreadable.
+- **Refresh** overwrote your corrections, reported changes where there were
+  none, and missed removed pages.
+- Importing the same manifest twice created two notes.
+- Many annotations were dropped without a word: version 2 lists, targets
+  written as objects, several selectors, decimals, percentages.
+- Exported annotations changed identifier each time, and included the thumbnail
+  of the note.
+- HTML, code blocks and template tags sent by a server are now plain text.
+- Words cut at the end of a line, single quotes and nested entities in ALTO and
+  hOCR.
+- Buttons that stayed disabled after typing an address, duplicated buttons,
+  regions lost when going back.
+
+### Added
+- An exact copy of each manifest, with its SHA-256.
+- Respect for the request limits of institutions, retries, and a button to stop
+  a collection import.
+- Regions can be typed. Canvases with several images offer a choice.
+- Texts declared in `rendering` (Internet Archive, Wellcome).
+- Theseus as an external viewer.
+
+### Changed
+- Version 2 manifests are read through `@iiif/parser`, maintained by the IIIF
+  community.
+- `place` is only the place of origin. A plain “Location” becomes `location`.
+- `package.json` and the README said MIT while the `LICENSE` file has been
+  Apache 2.0 since the first commit. They now agree with the file.
 
 ## [1.0.0] — Sprint 10 — polish & community release
 

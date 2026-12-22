@@ -1,0 +1,970 @@
+{
+ "@context": [
+  "http://iiif.io/api/search/1/context.json",
+  "http://iiif.io/api/presentation/3/context.json"
+ ],
+ "id": "https://iiif.wellcomecollection.org/presentation/b18035723",
+ "type": "Manifest",
+ "label": {
+  "en": [
+   "Wunder der Vererbung / von Fritz Bolle."
+  ]
+ },
+ "thumbnail": [
+  {
+   "id": "https://iiif.wellcomecollection.org/thumbs/b18035723_0004.JP2/full/72,100/0/default.jpg",
+   "type": "Image",
+   "width": 72,
+   "height": 100,
+   "service": [
+    {
+     "@id": "https://iiif.wellcomecollection.org/thumbs/b18035723_0004.JP2",
+     "@type": "ImageService2",
+     "profile": "http://iiif.io/api/image/2/level0.json",
+     "width": 1338,
+     "height": 1871,
+     "sizes": [
+      {
+       "width": 72,
+       "height": 100
+      },
+      {
+       "width": 143,
+       "height": 200
+      },
+      {
+       "width": 282,
+       "height": 394
+      },
+      {
+       "width": 286,
+       "height": 400
+      },
+      {
+       "width": 420,
+       "height": 587
+      },
+      {
+       "width": 732,
+       "height": 1024
+      },
+      {
+       "width": 880,
+       "height": 1231
+      },
+      {
+       "width": 1338,
+       "height": 1871
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "homepage": [
+  {
+   "id": "https://wellcomecollection.org/works/krqp99r9",
+   "type": "Text",
+   "label": {
+    "en": [
+     "Wunder der Vererbung / von Fritz Bolle."
+    ]
+   },
+   "format": "text/html",
+   "language": [
+    "en"
+   ]
+  }
+ ],
+ "metadata": [
+  {
+   "label": {
+    "en": [
+     "Publication/creation"
+    ]
+   },
+   "value": {
+    "none": [
+     "Murnau ; München : Sebastian Lux, [1951]"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Physical description"
+    ]
+   },
+   "value": {
+    "en": [
+     "31 pages : illustrations ; 15 cm."
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Contributors"
+    ]
+   },
+   "value": {
+    "none": [
+     "Fritz Bolle"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Type/technique"
+    ]
+   },
+   "value": {
+    "en": [
+     "Pamphlets"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Subjects"
+    ]
+   },
+   "value": {
+    "en": [
+     "Genetics"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Attribution and usage"
+    ]
+   },
+   "value": {
+    "en": [
+     "Wellcome Collection",
+     "<span>You have permission to make copies of this work under a <a target=\"_top\" href=\"http://creativecommons.org/licenses/by-nc/4.0/\">Creative Commons, Attribution, Non-commercial license</a>.<br/><br/>Non-commercial use includes private study, academic research, teaching, and other activities that are not primarily intended for, or directed towards, commercial advantage or private monetary compensation. See the <a target=\"_top\" href=\"http://creativecommons.org/licenses/by-nc/4.0/legalcode\">Legal Code</a> for further information.<br/><br/>Image source should be attributed as specified in the full catalogue record. If no source is given the image should be attributed to Wellcome Collection.</span>"
+    ]
+   }
+  }
+ ],
+ "rights": "http://creativecommons.org/licenses/by-nc/4.0/",
+ "provider": [
+  {
+   "id": "https://wellcomecollection.org",
+   "type": "Agent",
+   "label": {
+    "en": [
+     "Wellcome Collection",
+     "183 Euston Road",
+     "London NW1 2BE UK",
+     "T +44 (0)20 7611 8722",
+     "E library@wellcomecollection.org",
+     "https://wellcomecollection.org"
+    ]
+   },
+   "homepage": [
+    {
+     "id": "https://wellcomecollection.org",
+     "type": "Text",
+     "label": {
+      "en": [
+       "Wellcome Collection"
+      ]
+     },
+     "format": "text/html"
+    }
+   ],
+   "logo": [
+    {
+     "id": "https://iiif.wellcomecollection.org/logos/wellcome-collection-black.png",
+     "type": "Image",
+     "format": "image/png"
+    }
+   ]
+  }
+ ],
+ "rendering": [
+  {
+   "id": "https://iiif.wellcomecollection.org/pdf/b18035723",
+   "type": "Text",
+   "label": {
+    "en": [
+     "View as PDF"
+    ]
+   },
+   "format": "application/pdf"
+  },
+  {
+   "id": "https://api.wellcomecollection.org/text/v1/b18035723",
+   "type": "Text",
+   "label": {
+    "en": [
+     "View raw text"
+    ]
+   },
+   "format": "text/plain"
+  }
+ ],
+ "seeAlso": [
+  {
+   "id": "https://api.wellcomecollection.org/catalogue/v2/works/krqp99r9",
+   "type": "Dataset",
+   "profile": "https://api.wellcomecollection.org/catalogue/v2/context.json",
+   "label": {
+    "en": [
+     "Wellcome Collection Catalogue API"
+    ]
+   },
+   "format": "application/json"
+  }
+ ],
+ "service": [
+  {
+   "@id": "https://iiif.wellcomecollection.org/search/v1/b18035723",
+   "@type": "SearchService1",
+   "profile": "http://iiif.io/api/search/1/search",
+   "label": "Search within this manifest",
+   "service": {
+    "@id": "https://iiif.wellcomecollection.org/search/autocomplete/v1/b18035723",
+    "@type": "AutoCompleteService1",
+    "profile": "http://iiif.io/api/search/1/autocomplete",
+    "label": "Autocomplete words in this manifest"
+   }
+  }
+ ],
+ "behavior": [
+  "paged"
+ ],
+ "services": [
+  {
+   "id": "https://iiif.wellcomecollection.org/presentation/b18035723#tracking",
+   "type": "Text",
+   "profile": "http://universalviewer.io/tracking-extensions-profile",
+   "label": {
+    "en": [
+     "Format: Monograph, Institution: n/a, Identifier: b18035723, Digicode: diggenetics, Collection code: n/a"
+    ]
+   }
+  },
+  {
+   "id": "https://iiif.wellcomecollection.org/presentation/b18035723#timestamp",
+   "type": "Text",
+   "profile": "https://github.com/wellcomecollection/iiif-builder/build-timestamp",
+   "label": {
+    "none": [
+     "2026-11-25T17:54:44.8073165Z"
+    ]
+   }
+  },
+  {
+   "id": "https://iiif.wellcomecollection.org/presentation/b18035723#accesscontrolhints",
+   "type": "Text",
+   "profile": "http://wellcomelibrary.org/ld/iiif-ext/access-control-hints",
+   "label": {
+    "en": [
+     "open"
+    ]
+   },
+   "metadata": [
+    {
+     "label": {
+      "en": [
+       "Open"
+      ]
+     },
+     "value": {
+      "none": [
+       "36"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0001.JP2",
+   "type": "Canvas",
+   "label": {
+    "none": [
+     "-"
+    ]
+   },
+   "width": 2569,
+   "height": 3543,
+   "thumbnail": [
+    {
+     "id": "https://iiif.wellcomecollection.org/thumbs/b18035723_0001.JP2/full/73,100/0/default.jpg",
+     "type": "Image",
+     "width": 73,
+     "height": 100,
+     "service": [
+      {
+       "@id": "https://iiif.wellcomecollection.org/thumbs/b18035723_0001.JP2",
+       "@type": "ImageService2",
+       "profile": "http://iiif.io/api/image/2/level0.json",
+       "width": 1338,
+       "height": 1845,
+       "sizes": [
+        {
+         "width": 73,
+         "height": 100
+        },
+        {
+         "width": 145,
+         "height": 200
+        },
+        {
+         "width": 282,
+         "height": 388
+        },
+        {
+         "width": 290,
+         "height": 400
+        },
+        {
+         "width": 420,
+         "height": 579
+        },
+        {
+         "width": 742,
+         "height": 1024
+        },
+        {
+         "width": 880,
+         "height": 1213
+        },
+        {
+         "width": 1338,
+         "height": 1845
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "rendering": [
+    {
+     "id": "https://iiif.wellcomecollection.org/svg/b18035723/b18035723_0001.JP2",
+     "type": "Image",
+     "label": {
+      "en": [
+       "SVG XML for page text"
+      ]
+     },
+     "format": "image/svg+xml"
+    }
+   ],
+   "seeAlso": [
+    {
+     "id": "https://api.wellcomecollection.org/text/alto/b18035723/b18035723_0001.JP2",
+     "type": "Dataset",
+     "profile": "http://www.loc.gov/standards/alto/v3/alto.xsd",
+     "label": {
+      "none": [
+       "METS-ALTO XML"
+      ]
+     },
+     "format": "text/xml"
+    }
+   ],
+   "items": [
+    {
+     "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0001.JP2/painting",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0001.JP2/painting/anno",
+       "type": "Annotation",
+       "motivation": "painting",
+       "body": {
+        "id": "https://iiif.wellcomecollection.org/image/b18035723_0001.JP2/full/1338,1845/0/default.jpg",
+        "type": "Image",
+        "width": 1338,
+        "height": 1845,
+        "format": "image/jpeg",
+        "service": [
+         {
+          "@id": "https://iiif.wellcomecollection.org/image/b18035723_0001.JP2",
+          "@type": "ImageService2",
+          "profile": "http://iiif.io/api/image/2/level1.json",
+          "width": 2569,
+          "height": 3543
+         }
+        ]
+       },
+       "target": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0001.JP2"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "https://iiif.wellcomecollection.org/annotations/v3/b18035723/b18035723_0001.JP2/line",
+     "type": "AnnotationPage",
+     "label": {
+      "en": [
+       "Text of page  -"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0003.JP2",
+   "type": "Canvas",
+   "label": {
+    "none": [
+     "-"
+    ]
+   },
+   "width": 2411,
+   "height": 3372,
+   "thumbnail": [
+    {
+     "id": "https://iiif.wellcomecollection.org/thumbs/b18035723_0003.JP2/full/72,100/0/default.jpg",
+     "type": "Image",
+     "width": 72,
+     "height": 100,
+     "service": [
+      {
+       "@id": "https://iiif.wellcomecollection.org/thumbs/b18035723_0003.JP2",
+       "@type": "ImageService2",
+       "profile": "http://iiif.io/api/image/2/level0.json",
+       "width": 1338,
+       "height": 1871,
+       "sizes": [
+        {
+         "width": 72,
+         "height": 100
+        },
+        {
+         "width": 143,
+         "height": 200
+        },
+        {
+         "width": 282,
+         "height": 394
+        },
+        {
+         "width": 286,
+         "height": 400
+        },
+        {
+         "width": 420,
+         "height": 587
+        },
+        {
+         "width": 732,
+         "height": 1024
+        },
+        {
+         "width": 880,
+         "height": 1230
+        },
+        {
+         "width": 1338,
+         "height": 1871
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "rendering": [
+    {
+     "id": "https://iiif.wellcomecollection.org/svg/b18035723/b18035723_0003.JP2",
+     "type": "Image",
+     "label": {
+      "en": [
+       "SVG XML for page text"
+      ]
+     },
+     "format": "image/svg+xml"
+    }
+   ],
+   "seeAlso": [
+    {
+     "id": "https://api.wellcomecollection.org/text/alto/b18035723/b18035723_0003.JP2",
+     "type": "Dataset",
+     "profile": "http://www.loc.gov/standards/alto/v3/alto.xsd",
+     "label": {
+      "none": [
+       "METS-ALTO XML"
+      ]
+     },
+     "format": "text/xml"
+    }
+   ],
+   "items": [
+    {
+     "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0003.JP2/painting",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0003.JP2/painting/anno",
+       "type": "Annotation",
+       "motivation": "painting",
+       "body": {
+        "id": "https://iiif.wellcomecollection.org/image/b18035723_0003.JP2/full/1338,1871/0/default.jpg",
+        "type": "Image",
+        "width": 1338,
+        "height": 1871,
+        "format": "image/jpeg",
+        "service": [
+         {
+          "@id": "https://iiif.wellcomecollection.org/image/b18035723_0003.JP2",
+          "@type": "ImageService2",
+          "profile": "http://iiif.io/api/image/2/level1.json",
+          "width": 2411,
+          "height": 3372
+         }
+        ]
+       },
+       "target": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0003.JP2"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "https://iiif.wellcomecollection.org/annotations/v3/b18035723/b18035723_0003.JP2/line",
+     "type": "AnnotationPage",
+     "label": {
+      "en": [
+       "Text of page  -"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0004.JP2",
+   "type": "Canvas",
+   "label": {
+    "none": [
+     "-"
+    ]
+   },
+   "width": 2411,
+   "height": 3372,
+   "thumbnail": [
+    {
+     "id": "https://iiif.wellcomecollection.org/thumbs/b18035723_0004.JP2/full/72,100/0/default.jpg",
+     "type": "Image",
+     "width": 72,
+     "height": 100,
+     "service": [
+      {
+       "@id": "https://iiif.wellcomecollection.org/thumbs/b18035723_0004.JP2",
+       "@type": "ImageService2",
+       "profile": "http://iiif.io/api/image/2/level0.json",
+       "width": 1338,
+       "height": 1871,
+       "sizes": [
+        {
+         "width": 72,
+         "height": 100
+        },
+        {
+         "width": 143,
+         "height": 200
+        },
+        {
+         "width": 282,
+         "height": 394
+        },
+        {
+         "width": 286,
+         "height": 400
+        },
+        {
+         "width": 420,
+         "height": 587
+        },
+        {
+         "width": 732,
+         "height": 1024
+        },
+        {
+         "width": 880,
+         "height": 1230
+        },
+        {
+         "width": 1338,
+         "height": 1871
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "rendering": [
+    {
+     "id": "https://iiif.wellcomecollection.org/svg/b18035723/b18035723_0004.JP2",
+     "type": "Image",
+     "label": {
+      "en": [
+       "SVG XML for page text"
+      ]
+     },
+     "format": "image/svg+xml"
+    }
+   ],
+   "seeAlso": [
+    {
+     "id": "https://api.wellcomecollection.org/text/alto/b18035723/b18035723_0004.JP2",
+     "type": "Dataset",
+     "profile": "http://www.loc.gov/standards/alto/v3/alto.xsd",
+     "label": {
+      "none": [
+       "METS-ALTO XML"
+      ]
+     },
+     "format": "text/xml"
+    }
+   ],
+   "items": [
+    {
+     "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0004.JP2/painting",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0004.JP2/painting/anno",
+       "type": "Annotation",
+       "motivation": "painting",
+       "body": {
+        "id": "https://iiif.wellcomecollection.org/image/b18035723_0004.JP2/full/1338,1871/0/default.jpg",
+        "type": "Image",
+        "width": 1338,
+        "height": 1871,
+        "format": "image/jpeg",
+        "service": [
+         {
+          "@id": "https://iiif.wellcomecollection.org/image/b18035723_0004.JP2",
+          "@type": "ImageService2",
+          "profile": "http://iiif.io/api/image/2/level1.json",
+          "width": 2411,
+          "height": 3372
+         }
+        ]
+       },
+       "target": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0004.JP2"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "https://iiif.wellcomecollection.org/annotations/v3/b18035723/b18035723_0004.JP2/line",
+     "type": "AnnotationPage",
+     "label": {
+      "en": [
+       "Text of page  -"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0005.JP2",
+   "type": "Canvas",
+   "label": {
+    "none": [
+     "2"
+    ]
+   },
+   "width": 2411,
+   "height": 3372,
+   "thumbnail": [
+    {
+     "id": "https://iiif.wellcomecollection.org/thumbs/b18035723_0005.JP2/full/72,100/0/default.jpg",
+     "type": "Image",
+     "width": 72,
+     "height": 100,
+     "service": [
+      {
+       "@id": "https://iiif.wellcomecollection.org/thumbs/b18035723_0005.JP2",
+       "@type": "ImageService2",
+       "profile": "http://iiif.io/api/image/2/level0.json",
+       "width": 1338,
+       "height": 1871,
+       "sizes": [
+        {
+         "width": 72,
+         "height": 100
+        },
+        {
+         "width": 143,
+         "height": 200
+        },
+        {
+         "width": 282,
+         "height": 394
+        },
+        {
+         "width": 286,
+         "height": 400
+        },
+        {
+         "width": 420,
+         "height": 587
+        },
+        {
+         "width": 732,
+         "height": 1024
+        },
+        {
+         "width": 880,
+         "height": 1230
+        },
+        {
+         "width": 1338,
+         "height": 1871
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "rendering": [
+    {
+     "id": "https://iiif.wellcomecollection.org/svg/b18035723/b18035723_0005.JP2",
+     "type": "Image",
+     "label": {
+      "en": [
+       "SVG XML for page text"
+      ]
+     },
+     "format": "image/svg+xml"
+    }
+   ],
+   "seeAlso": [
+    {
+     "id": "https://api.wellcomecollection.org/text/alto/b18035723/b18035723_0005.JP2",
+     "type": "Dataset",
+     "profile": "http://www.loc.gov/standards/alto/v3/alto.xsd",
+     "label": {
+      "none": [
+       "METS-ALTO XML"
+      ]
+     },
+     "format": "text/xml"
+    }
+   ],
+   "items": [
+    {
+     "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0005.JP2/painting",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0005.JP2/painting/anno",
+       "type": "Annotation",
+       "motivation": "painting",
+       "body": {
+        "id": "https://iiif.wellcomecollection.org/image/b18035723_0005.JP2/full/1338,1871/0/default.jpg",
+        "type": "Image",
+        "width": 1338,
+        "height": 1871,
+        "format": "image/jpeg",
+        "service": [
+         {
+          "@id": "https://iiif.wellcomecollection.org/image/b18035723_0005.JP2",
+          "@type": "ImageService2",
+          "profile": "http://iiif.io/api/image/2/level1.json",
+          "width": 2411,
+          "height": 3372
+         }
+        ]
+       },
+       "target": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0005.JP2"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "https://iiif.wellcomecollection.org/annotations/v3/b18035723/b18035723_0005.JP2/line",
+     "type": "AnnotationPage",
+     "label": {
+      "en": [
+       "Text of page 2"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0006.JP2",
+   "type": "Canvas",
+   "label": {
+    "none": [
+     "3"
+    ]
+   },
+   "width": 2411,
+   "height": 3372,
+   "thumbnail": [
+    {
+     "id": "https://iiif.wellcomecollection.org/thumbs/b18035723_0006.JP2/full/72,100/0/default.jpg",
+     "type": "Image",
+     "width": 72,
+     "height": 100,
+     "service": [
+      {
+       "@id": "https://iiif.wellcomecollection.org/thumbs/b18035723_0006.JP2",
+       "@type": "ImageService2",
+       "profile": "http://iiif.io/api/image/2/level0.json",
+       "width": 1338,
+       "height": 1871,
+       "sizes": [
+        {
+         "width": 72,
+         "height": 100
+        },
+        {
+         "width": 143,
+         "height": 200
+        },
+        {
+         "width": 282,
+         "height": 394
+        },
+        {
+         "width": 286,
+         "height": 400
+        },
+        {
+         "width": 420,
+         "height": 587
+        },
+        {
+         "width": 732,
+         "height": 1024
+        },
+        {
+         "width": 880,
+         "height": 1230
+        },
+        {
+         "width": 1338,
+         "height": 1871
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "rendering": [
+    {
+     "id": "https://iiif.wellcomecollection.org/svg/b18035723/b18035723_0006.JP2",
+     "type": "Image",
+     "label": {
+      "en": [
+       "SVG XML for page text"
+      ]
+     },
+     "format": "image/svg+xml"
+    }
+   ],
+   "seeAlso": [
+    {
+     "id": "https://api.wellcomecollection.org/text/alto/b18035723/b18035723_0006.JP2",
+     "type": "Dataset",
+     "profile": "http://www.loc.gov/standards/alto/v3/alto.xsd",
+     "label": {
+      "none": [
+       "METS-ALTO XML"
+      ]
+     },
+     "format": "text/xml"
+    }
+   ],
+   "items": [
+    {
+     "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0006.JP2/painting",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0006.JP2/painting/anno",
+       "type": "Annotation",
+       "motivation": "painting",
+       "body": {
+        "id": "https://iiif.wellcomecollection.org/image/b18035723_0006.JP2/full/1338,1871/0/default.jpg",
+        "type": "Image",
+        "width": 1338,
+        "height": 1871,
+        "format": "image/jpeg",
+        "service": [
+         {
+          "@id": "https://iiif.wellcomecollection.org/image/b18035723_0006.JP2",
+          "@type": "ImageService2",
+          "profile": "http://iiif.io/api/image/2/level1.json",
+          "width": 2411,
+          "height": 3372
+         }
+        ]
+       },
+       "target": "https://iiif.wellcomecollection.org/presentation/b18035723/canvases/b18035723_0006.JP2"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "https://iiif.wellcomecollection.org/annotations/v3/b18035723/b18035723_0006.JP2/line",
+     "type": "AnnotationPage",
+     "label": {
+      "en": [
+       "Text of page 3"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "annotations": [
+  {
+   "id": "https://iiif.wellcomecollection.org/annotations/v3/b18035723/images",
+   "type": "AnnotationPage",
+   "label": {
+    "en": [
+     "OCR-identified images and figures for b18035723"
+    ]
+   }
+  }
+ ],
+ "partOf": [
+  {
+   "id": "https://iiif.wellcomecollection.org/presentation/collections/contributors/xtwzf3g5",
+   "type": "Collection",
+   "label": {
+    "en": [
+     "Contributor: Fritz Bolle"
+    ]
+   }
+  },
+  {
+   "id": "https://iiif.wellcomecollection.org/presentation/collections/subjects/cjbkg2dm",
+   "type": "Collection",
+   "label": {
+    "en": [
+     "Subject: Genetics"
+    ]
+   }
+  },
+  {
+   "id": "https://iiif.wellcomecollection.org/presentation/collections/genres/Pamphlets",
+   "type": "Collection",
+   "label": {
+    "en": [
+     "Genre: Pamphlets"
+    ]
+   }
+  }
+ ]
+}

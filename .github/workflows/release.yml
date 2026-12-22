@@ -1,0 +1,43 @@
+# Pushing a tag such as `1.0.1` prepares a draft release with the three
+# files Obsidian downloads. Publishing the draft remains a human decision.
+name: Release
+
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Check that the tag, manifest.json, package.json and versions.json agree
+        run: |
+          node -e '
+            const read = (f) => JSON.parse(require("fs").readFileSync(f, "utf8"));
+            const tag = process.env.GITHUB_REF_NAME, m = read("manifest.json");
+            if (m.version !== tag || read("package.json").version !== tag || read("versions.json")[tag] !== m.minAppVersion) {
+              console.error(`Tag ${tag} does not match the version files.`);
+              process.exit(1);
+            }'
+      - run: npm test
+      - run: npm run build
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            main.js
+            styles.css
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md." main.js manifest.json styles.css

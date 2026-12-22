@@ -1,13 +1,14 @@
 {
-  "name": "obsidian-iiif",
-  "version": "1.0.0",
-  "description": "IIIF research companion for Obsidian — import manifests, clip regions, and link patrimonial digital objects into your vault.",
+  "name": "iiif-plus",
+  "version": "2.1.0",
+  "description": "Import IIIF manifests as notes, cut out image regions, and keep digitized manuscripts, prints and archives citable.",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "tsc --noEmit && node esbuild.config.mjs production",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types --no-warnings 'test/unit/**/*.test.ts'"
+    "test": "node --test --experimental-transform-types --no-warnings --import ./test/support/register.mjs 'test/unit/**/*.test.ts' 'test/integration/**/*.test.ts'",
+    "test:ui": "node --test --experimental-transform-types --no-warnings --import ./test/support/register.mjs 'test/ui/**/*.test.ts'"
   },
   "keywords": [
     "obsidian",
@@ -16,13 +17,19 @@
     "digital-humanities",
     "glam"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "devDependencies": {
     "@types/node": "^20.11.0",
     "builtin-modules": "^3.3.0",
     "esbuild": "^0.20.0",
     "obsidian": "^1.5.7",
+    "playwright": "1.63.0",
     "tslib": "^2.6.2",
-    "typescript": "^5.3.3"
-  }
+    "typescript": "^5.3.3",
+    "yaml": "2.9.1"
+  },
+  "dependencies": {
+    "@iiif/parser": "4.0.7"
+  },
+  "private": true
 }

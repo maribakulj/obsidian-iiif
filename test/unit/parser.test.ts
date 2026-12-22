@@ -8,7 +8,6 @@ import {
   detectVersion,
   IIIFParseError,
   parseCollection,
-  parseIIIF,
   parseManifest,
 } from "../../src/core/iiif/parser.ts";
 
@@ -289,21 +288,31 @@ describe("parseCollection", () => {
   });
 });
 
-describe("parseIIIF — dispatcher", () => {
-  it("dispatches a Manifest", () => {
-    const r = parseIIIF(load("v3-single-image.json"));
-    assert.equal("canvases" in r, true);
+describe("wrong kind of document", () => {
+  it("points to the right command", () => {
+    assert.throws(() => parseManifest(load("v3-collection.json")), /Import collection/);
+    assert.throws(() => parseCollection(load("v2-book.json")), /Import manifest/);
   });
-
-  it("dispatches a Collection", () => {
-    const r = parseIIIF(load("v3-collection.json"));
-    assert.equal("items" in r, true);
+  it("does not modify the document it is given", () => {
+    const raw = load("v2-book.json");
+    const before = JSON.stringify(raw);
+    parseManifest(raw);
+    assert.equal(JSON.stringify(raw), before);
   });
+});
 
-  it("throws on unrecognized resource", () => {
-    assert.throws(
-      () => parseIIIF({ "@context": "http://iiif.io/api/presentation/3/context.json", type: "Other" }),
-      IIIFParseError,
-    );
+describe("a page labelled with a mere dash", () => {
+  it("is named by its rank", () => {
+    const item = (id: string, label: string): object => ({
+      id, type: "Canvas", label: { none: [label] }, width: 10, height: 10, items: [],
+    });
+    const m = parseManifest({
+      "@context": "http://iiif.io/api/presentation/3/context.json",
+      id: "https://x.org/m",
+      type: "Manifest",
+      label: { none: ["M"] },
+      items: [item("https://x.org/1", "-"), item("https://x.org/2", "f. 1r"), item("https://x.org/3", "[…]")],
+    });
+    assert.deepEqual(m.canvases.map((c) => c.label), ["Image 1", "f. 1r", "Image 3"]);
   });
 });

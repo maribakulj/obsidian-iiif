@@ -1,60 +1,100 @@
-/**
- * Minimal ALTO XML → plain text extractor.
- *
- * Pulls `CONTENT` attributes from `<String>` elements in document order,
- * inserting a newline between `<TextLine>`s and a blank line between
- * `<TextBlock>`s. Tolerates both attribute-quoting styles and common
- * variants (self-closing / paired tags, namespace prefixes).
- *
- * This is *not* a full XML parser — intentionally. ALTO's structure is
- * simple enough that regex extraction is reliable for every major
- * producer (LoC, BnF, e-codices, Transkribus) and avoids pulling a DOM
- * parser into the test runner.
- */
+import type { Rect } from "../iiif/types.ts";
+import { layersToText, unionRect, type TextLayer, type TextLine } from "./layer.ts";
+import { tokenize } from "./xml.ts";
 
-const TEXT_BLOCK = /<([a-z0-9:]*TextBlock)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi;
-const TEXT_LINE = /<([a-z0-9:]*TextLine)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi;
-const STRING_CONTENT = /<[a-z0-9:]*String\b[^>]*\bCONTENT\s*=\s*(["'])([\s\S]*?)\1[^>]*\/?>/gi;
+/** Read an ALTO document: one layer per `<Page>`. */
+export function parseAlto(xml: string): TextLayer[] {
+  const layers: TextLayer[] = [];
+  let page: TextLayer | undefined;
+  let line: TextLine | undefined;
+  let block = 0;
+  let hyphen: string | undefined;
+
+  const currentPage = (): TextLayer => {
+    if (!page) layers.push((page = { lines: [] }));
+    return page;
+  };
+  const endLine = (): void => {
+    // The cut may be a word of its own.
+    if (line && line.words.length > 1 && /^[\u00ad\u00ac]$/.test(line.words[line.words.length - 1]!.text)) {
+      line.words.pop();
+      hyphen ??= "-";
+    }
+    if (line && line.words.length > 0) {
+      const last = line.words[line.words.length - 1]!;
+      // Or be written inside the word, sometimes besides `<HYP>`.
+      const declared = hyphen !== undefined || last.cut === "start";
+      if (/.[\u00ad\u00ac]$/.test(last.text) || (declared && /.-$/.test(last.text))) {
+        last.text = last.text.slice(0, -1);
+        last.cut ??= "start";
+      }
+      line.text = line.words.map((w) => w.text).join(" ");
+      if (hyphen !== undefined && !last.cut) last.cut = "start";
+      if (last.cut === "start") line.text += hyphen || "-";
+      line.rect ??= unionRect(line.words.map((w) => w.rect));
+      currentPage().lines.push(line);
+    }
+    line = undefined;
+    hyphen = undefined;
+  };
+
+  for (const t of tokenize(xml)) {
+    if (t.type === "text") continue;
+    if (t.type === "close") {
+      if (t.name === "textline") endLine();
+      if (t.name === "textblock") {
+        endLine();
+        block++;
+      }
+      if (t.name === "page") page = undefined;
+      continue;
+    }
+    switch (t.name) {
+      case "page":
+        endLine();
+        layers.push((page = {
+          width: num(t.attrs["width"]) || undefined,
+          height: num(t.attrs["height"]) || undefined,
+          lines: [],
+        }));
+        break;
+      case "textline":
+        endLine();
+        if (!t.selfClosing) line = { text: "", rect: rectOf(t.attrs), words: [], block };
+        break;
+      case "string": {
+        const text = t.attrs["content"];
+        if (!text) break;
+        line ??= { text: "", rect: null, words: [], block };
+        const subs = t.attrs["subs_type"]?.toLowerCase();
+        line.words.push({
+          text,
+          rect: rectOf(t.attrs),
+          ...(subs === "hyppart1" ? { cut: "start" as const } : {}),
+          ...(subs === "hyppart2" ? { cut: "end" as const } : {}),
+          ...(t.attrs["subs_content"] ? { whole: t.attrs["subs_content"] } : {}),
+        });
+        break;
+      }
+      case "hyp":
+        hyphen = (t.attrs["content"] ?? "-").replace(/\u00ad/g, "-");
+        break;
+    }
+  }
+  endLine();
+  return layers;
+}
 
 export function altoToText(xml: string): string {
-  const blocks: string[] = [];
-  for (const block of iterate(xml, TEXT_BLOCK)) {
-    const lines: string[] = [];
-    for (const line of iterate(block, TEXT_LINE)) {
-      const words: string[] = [];
-      for (const m of line.matchAll(STRING_CONTENT)) {
-        words.push(decodeXmlEntities(m[2] ?? ""));
-      }
-      if (words.length > 0) lines.push(words.join(" "));
-    }
-    if (lines.length > 0) blocks.push(lines.join("\n"));
-  }
-
-  if (blocks.length > 0) return blocks.join("\n\n").trim();
-
-  // Fallback: no TextBlocks — flatten all <String CONTENT>s.
-  const flat: string[] = [];
-  for (const m of xml.matchAll(STRING_CONTENT)) {
-    flat.push(decodeXmlEntities(m[2] ?? ""));
-  }
-  return flat.join(" ").trim();
+  return layersToText(parseAlto(xml));
 }
 
-function* iterate(source: string, pattern: RegExp): Generator<string> {
-  const re = new RegExp(pattern.source, pattern.flags);
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(source)) !== null) {
-    yield m[2] ?? "";
-  }
+function rectOf(a: Record<string, string>): Rect | null {
+  const [x, y, w, h] = [num(a["hpos"]), num(a["vpos"]), num(a["width"]), num(a["height"])];
+  return x !== undefined && y !== undefined && w && h ? { x, y, w, h } : null;
 }
 
-function decodeXmlEntities(s: string): string {
-  return s
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
+function num(v: string | undefined): number | undefined {
+  const n = parseFloat(v ?? "");
+  return Number.isFinite(n) ? n : undefined;
 }

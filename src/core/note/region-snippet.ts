@@ -1,36 +1,29 @@
-import {
-  buildImageUrl,
-  type IIIFImageApiVersion,
-} from "../iiif/image-api.ts";
-import type { Rect } from "../iiif/region-math.ts";
+import { buildImageUrl } from "../iiif/image-api.ts";
+import { fitSize, type ImageInfo } from "../iiif/image-info.ts";
+import type { Rect } from "../iiif/types.ts";
+import { mdImage, mdUrl } from "../text/markdown.ts";
 
-export interface RegionSnippetOptions {
-  /** IIIF Image API base URL for the canvas (no trailing slash). */
-  service: string;
-  /** Region in source (original canvas) pixel coordinates. */
-  source: Rect;
-  /**
-   * Width (px) to request from the server for the embedded image. The
-   * server preserves aspect ratio, so height is implicit.
-   */
-  displayWidth: number;
-  /** IIIF Image API version — affects size-param serialization. */
-  apiVersion: IIIFImageApiVersion;
-  /** Optional Markdown caption placed inside the `[]`. */
-  caption?: string;
+/** Image API address of a region, never wider than the region itself. */
+export function regionUrl(service: string, region: Rect, width: number, info?: ImageInfo): string {
+  return buildImageUrl({
+    service,
+    region: isWhole(region, info) ? { kind: "full" } : { kind: "absolute", ...region },
+    size: info ? fitSize(region, width, info) : { kind: "width", w: Math.min(width, region.w) },
+    apiVersion: info?.apiVersion,
+  });
 }
 
-/**
- * Assemble a Markdown image embed pointing at a IIIF Image API URL that
- * crops a specific region and scales it to `displayWidth`.
- */
-export function buildRegionSnippet(opts: RegionSnippetOptions): string {
-  const url = buildImageUrl({
-    service: opts.service,
-    region: { kind: "absolute", ...opts.source },
-    size: { kind: "width", w: opts.displayWidth },
-    apiVersion: opts.apiVersion,
-  });
-  const caption = (opts.caption ?? "").replace(/[\r\n]+/g, " ");
-  return `![${caption}](${url})`;
+export function buildRegionSnippet(opts: {
+  service: string;
+  /** Region in native image pixels. */
+  region: Rect;
+  width: number;
+  info?: ImageInfo;
+  caption?: string;
+}): string {
+  return mdImage(opts.caption ?? "", mdUrl(regionUrl(opts.service, opts.region, opts.width, opts.info)));
+}
+
+function isWhole(r: Rect, info: ImageInfo | undefined): boolean {
+  return !!info && r.x === 0 && r.y === 0 && r.w === info.width && r.h === info.height;
 }

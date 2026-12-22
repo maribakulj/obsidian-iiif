@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+ <head>
+  <title></title>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+  <meta name='ocr-system' content='tesseract 5.3.4' />
+  <meta name='ocr-capabilities' content='ocr_page ocr_carea ocr_par ocr_line ocrx_word ocrp_wconf'/>
+ </head>
+ <body>
+  <div class='ocr_page' id='page_1' title='image "ocr.png"; bbox 0 0 700 160; ppageno 0; scan_res 70 70'>
+   <div class='ocr_carea' id='block_1_1' title="bbox 23 32 321 120">
+    <p class='ocr_par' id='par_1_1' lang='eng' title="bbox 23 32 321 120">
+     <span class='ocr_line' id='line_1_1' title="bbox 23 32 312 60; baseline 0 0; x_size 33.372093; x_descenders 5.3720932; x_ascenders 7">
+      <span class='ocrx_word' id='word_1_1' title='bbox 23 32 101 60; x_wconf 96'>Livre</span>
+      <span class='ocrx_word' id='word_1_2' title='bbox 117 32 178 60; x_wconf 96'>des</span>
+      <span class='ocrx_word' id='word_1_3' title='bbox 195 32 312 60; x_wconf 96'>heures</span>
+     </span>
+     <span class='ocr_line' id='line_1_2' title="bbox 23 92 321 120; baseline 0 0; x_size 33.372093; x_descenders 5.3720932; x_ascenders 7">
+      <span class='ocrx_word' id='word_1_4' title='bbox 23 92 195 120; x_wconf 90'>manuscrit</span>
+      <span class='ocrx_word' id='word_1_5' title='bbox 209 92 321 120; x_wconf 96'>ancien</span>
+     </span>
+    </p>
+   </div>
+  </div>
+ </body>
+</html>

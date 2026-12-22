@@ -1,0 +1,355 @@
+{
+ "@context": "http://iiif.io/api/presentation/3/context.json",
+ "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json",
+ "type": "AnnotationPage",
+ "items": [
+  {
+   "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json-1",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "format": "text/plain",
+    "language": "de",
+    "value": "I. 54. Jahrgang"
+   },
+   "target": {
+    "type": "SpecificResource",
+    "source": {
+     "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/canvas/p1",
+     "type": "Canvas",
+     "partOf": [
+      {
+       "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json",
+       "type": "Manifest"
+      }
+     ]
+    },
+    "selector": {
+     "type": "FragmentSelector",
+     "conformsTo": "http://www.w3.org/TR/media-frags/",
+     "value": "xywh=0,376,399,53"
+    }
+   }
+  },
+  {
+   "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json-2",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "format": "text/plain",
+    "language": "de",
+    "value": "Nr. 29"
+   },
+   "target": {
+    "type": "SpecificResource",
+    "source": {
+     "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/canvas/p1",
+     "type": "Canvas",
+     "partOf": [
+      {
+       "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json",
+       "type": "Manifest"
+      }
+     ]
+    },
+    "selector": {
+     "type": "FragmentSelector",
+     "conformsTo": "http://www.w3.org/TR/media-frags/",
+     "value": "xywh=309,817,121,39"
+    }
+   }
+  },
+  {
+   "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json-3",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "format": "text/plain",
+    "language": "de",
+    "value": "Chef-Redakteur Theodor Wolfi in Berlin, 7"
+   },
+   "target": {
+    "type": "SpecificResource",
+    "source": {
+     "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/canvas/p1",
+     "type": "Canvas",
+     "partOf": [
+      {
+       "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json",
+       "type": "Manifest"
+      }
+     ]
+    },
+    "selector": {
+     "type": "FragmentSelector",
+     "conformsTo": "http://www.w3.org/TR/media-frags/",
+     "value": "xywh=95,876,619,31"
+    }
+   }
+  },
+  {
+   "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json-4",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "format": "text/plain",
+    "language": "de",
+    "value": "DB T. W. Mit Bewunderung ſtehen wir vor dem erfreulichen"
+   },
+   "target": {
+    "type": "SpecificResource",
+    "source": {
+     "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/canvas/p1",
+     "type": "Canvas",
+     "partOf": [
+      {
+       "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json",
+       "type": "Manifest"
+      }
+     ]
+    },
+    "selector": {
+     "type": "FragmentSelector",
+     "conformsTo": "http://www.w3.org/TR/media-frags/",
+     "value": "xywh=54,1233,894,35"
+    }
+   }
+  },
+  {
+   "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json-5",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "format": "text/plain",
+    "language": "de",
+    "value": "men, Wifer einer Staat3anwaltſchaft, die jeht ſogar ihre Nachtruhe"
+   },
+   "target": {
+    "type": "SpecificResource",
+    "source": {
+     "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/canvas/p1",
+     "type": "Canvas",
+     "partOf": [
+      {
+       "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json",
+       "type": "Manifest"
+      }
+     ]
+    },
+    "selector": {
+     "type": "FragmentSelector",
+     "conformsTo": "http://www.w3.org/TR/media-frags/",
+     "value": "xywh=0,1268,950,34"
+    }
+   }
+  },
+  {
+   "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json-6",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "format": "text/plain",
+    "language": "de",
+    "value": "einnpiert, während ſie in einigen bekannten Fällen ſchon"
+   },
+   "target": {
+    "type": "SpecificResource",
+    "source": {
+     "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/canvas/p1",
+     "type": "Canvas",
+     "partOf": [
+      {
+       "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json",
+       "type": "Manifest"
+      }
+     ]
+    },
+    "selector": {
+     "type": "FragmentSelector",
+     "conformsTo": "http://www.w3.org/TR/media-frags/",
+     "value": "xywh=0,1300,950,34"
+    }
+   }
+  },
+  {
+   "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json-7",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "format": "text/plain",
+    "language": "de",
+    "value": "mi Tage zu ſchlummern ſchien. Aber nachdem man ge-"
+   },
+   "target": {
+    "type": "SpecificResource",
+    "source": {
+     "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/canvas/p1",
+     "type": "Canvas",
+     "partOf": [
+      {
+       "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json",
+       "type": "Manifest"
+      }
+     ]
+    },
+    "selector": {
+     "type": "FragmentSelector",
+     "conformsTo": "http://www.w3.org/TR/media-frags/",
+     "value": "xywh=0,1335,950,39"
+    }
+   }
+  },
+  {
+   "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json-8",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "format": "text/plain",
+    "language": "de",
+    "value": "d<hen MWigend bewundert hat, darf man ſich vielleicht für einen"
+   },
+   "target": {
+    "type": "SpecificResource",
+    "source": {
+     "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/canvas/p1",
+     "type": "Canvas",
+     "partOf": [
+      {
+       "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json",
+       "type": "Manifest"
+      }
+     ]
+    },
+    "selector": {
+     "type": "FragmentSelector",
+     "conformsTo": "http://www.w3.org/TR/media-frags/",
+     "value": "xywh=0,1368,950,35"
+    }
+   }
+  },
+  {
+   "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json-9",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "format": "text/plain",
+    "language": "de",
+    "value": "Fen ugenblid einem anderen Lande zuwenden, in dem die Ge-"
+   },
+   "target": {
+    "type": "SpecificResource",
+    "source": {
+     "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/canvas/p1",
+     "type": "Canvas",
+     "partOf": [
+      {
+       "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json",
+       "type": "Manifest"
+      }
+     ]
+    },
+    "selector": {
+     "type": "FragmentSelector",
+     "conformsTo": "http://www.w3.org/TR/media-frags/",
+     "value": "xywh=3,1400,948,39"
+    }
+   }
+  },
+  {
+   "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json-10",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "format": "text/plain",
+    "language": "de",
+    "value": "\"282, Bhtigfeit blüht. Jn MoS3kau ſind, wie ſchon berichtet"
+   },
+   "target": {
+    "type": "SpecificResource",
+    "source": {
+     "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/canvas/p1",
+     "type": "Canvas",
+     "partOf": [
+      {
+       "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json",
+       "type": "Manifest"
+      }
+     ]
+    },
+    "selector": {
+     "type": "FragmentSelector",
+     "conformsTo": "http://www.w3.org/TR/media-frags/",
+     "value": "xywh=4,1434,947,34"
+    }
+   }
+  },
+  {
+   "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json-11",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "format": "text/plain",
+    "language": "de",
+    "value": "\"geneßurde, vor mehreren Monaten drei junge Männer"
+   },
+   "target": {
+    "type": "SpecificResource",
+    "source": {
+     "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/canvas/p1",
+     "type": "Canvas",
+     "partOf": [
+      {
+       "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json",
+       "type": "Manifest"
+      }
+     ]
+    },
+    "selector": {
+     "type": "FragmentSelector",
+     "conformsTo": "http://www.w3.org/TR/media-frags/",
+     "value": "xywh=0,1467,951,34"
+    }
+   }
+  },
+  {
+   "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-anno_p1.json-12",
+   "type": "Annotation",
+   "motivation": "supplementing",
+   "body": {
+    "type": "TextualBody",
+    "format": "text/plain",
+    "language": "de",
+    "value": "rl rr haftet worden, von denen zwei, Dr. Kindermann"
+   },
+   "target": {
+    "type": "SpecificResource",
+    "source": {
+     "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/canvas/p1",
+     "type": "Canvas",
+     "partOf": [
+      {
+       "id": "https://iiif.io/api/cookbook/recipe/0068-newspaper/newspaper_issue_1-manifest.json",
+       "type": "Manifest"
+      }
+     ]
+    },
+    "selector": {
+     "type": "FragmentSelector",
+     "conformsTo": "http://www.w3.org/TR/media-frags/",
+     "value": "xywh=0,1500,950,33"
+    }
+   }
+  }
+ ]
+}

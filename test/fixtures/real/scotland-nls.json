@@ -1,0 +1,143 @@
+{
+ "@context": "http://iiif.io/api/presentation/2/context.json",
+ "@id": "https://view.nls.uk/manifest/7446/74464117/manifest.json",
+ "@type": "sc:Manifest",
+ "attribution": "National Library of Scotland<br/>License: <a target=\"_top\" href=\"http://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>",
+ "label": "Forth Bridge illustrations 1886-1887",
+ "metadata": [
+  {
+   "label": "Title",
+   "value": "Forth Bridge illustrations 1886-1887"
+  },
+  {
+   "label": "Description",
+   "value": "40 black-and-white photographs capturing the construction of the Forth Bridge by Glasgow-based Sir William Arrol & Co. Close-up and distance views of superstructure, cantilevers, lifting platforms and viaduct. Taken at weekly or fortnightly intervals from 1886-1887 by Philip Phillips, son of one of the contractors. Silver gelatin prints."
+  },
+  {
+   "label": "Part reference",
+   "value": ""
+  },
+  {
+   "label": "Shelfmark",
+   "value": "RB.l.229"
+  },
+  {
+   "label": "",
+   "value": "<a href=\"http://digital.nls.uk/74464117\">View in our digital gallery</a>"
+  },
+  {
+   "label": "Full conditions of use",
+   "value": "You have permission to make copies of this work under the <a target=\"_top\" href=\"http://creativecommons.org/licenses/by/4.0/\">Creative Commons Attribution 4.0 International Licence</a> unless otherwise stated."
+  }
+ ],
+ "sequences": [
+  {
+   "@id": "https://view.nls.uk/manifest/7446/74464117/canvas/default",
+   "@type": "sc:Sequence",
+   "canvases": [
+    {
+     "@id": "https://view.nls.uk/iiif/7446/74464117/canvas/1",
+     "@type": "sc:Canvas",
+     "height": 1868,
+     "images": [
+      {
+       "@id": "https://dg-view.nls.uk/iiif/2/7443%2F74438561.5/annotation",
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "on": "https://view.nls.uk/iiif/7446/74464117/canvas/1",
+       "resource": {
+        "@id": "https://dg-view.nls.uk/iiif/2/7443%2F74438561.5/full/max/0/default.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "height": 1868,
+        "service": {
+         "@context": "https://iiif.io/api/image/3/context.json",
+         "@id": "https://dg-view.nls.uk/iiif/2/7443%2F74438561.5",
+         "profile": "http://iiif.io/api/image/2/profiles/level2.json"
+        },
+        "width": 2500
+       }
+      }
+     ],
+     "label": "1",
+     "thumbnail": {
+      "@id": "https://deriv.nls.uk/dcn4/7443/74438561.4.jpg",
+      "@type": "dctypes:Image",
+      "height": 113,
+      "width": 150
+     },
+     "width": 2500
+    },
+    {
+     "@id": "https://view.nls.uk/iiif/7446/74464117/canvas/2",
+     "@type": "sc:Canvas",
+     "height": 1869,
+     "images": [
+      {
+       "@id": "https://dg-view.nls.uk/iiif/2/7443%2F74438562.5/annotation",
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "on": "https://view.nls.uk/iiif/7446/74464117/canvas/2",
+       "resource": {
+        "@id": "https://dg-view.nls.uk/iiif/2/7443%2F74438562.5/full/max/0/default.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "height": 1869,
+        "service": {
+         "@context": "https://iiif.io/api/image/3/context.json",
+         "@id": "https://dg-view.nls.uk/iiif/2/7443%2F74438562.5",
+         "profile": "http://iiif.io/api/image/2/profiles/level2.json"
+        },
+        "width": 2500
+       }
+      }
+     ],
+     "label": "2",
+     "thumbnail": {
+      "@id": "https://deriv.nls.uk/dcn4/7443/74438562.4.jpg",
+      "@type": "dctypes:Image",
+      "height": 113,
+      "width": 150
+     },
+     "width": 2500
+    },
+    {
+     "@id": "https://view.nls.uk/iiif/7446/74464117/canvas/3",
+     "@type": "sc:Canvas",
+     "height": 1855,
+     "images": [
+      {
+       "@id": "https://dg-view.nls.uk/iiif/2/7443%2F74438654.5/annotation",
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "on": "https://view.nls.uk/iiif/7446/74464117/canvas/3",
+       "resource": {
+        "@id": "https://dg-view.nls.uk/iiif/2/7443%2F74438654.5/full/max/0/default.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "height": 1855,
+        "service": {
+         "@context": "https://iiif.io/api/image/3/context.json",
+         "@id": "https://dg-view.nls.uk/iiif/2/7443%2F74438654.5",
+         "profile": "http://iiif.io/api/image/2/profiles/level2.json"
+        },
+        "width": 2500
+       }
+      }
+     ],
+     "label": "3",
+     "thumbnail": {
+      "@id": "https://deriv.nls.uk/dcn4/7443/74438654.4.jpg",
+      "@type": "dctypes:Image",
+      "height": 112,
+      "width": 150
+     },
+     "width": 2500
+    }
+   ],
+   "label": "default",
+   "rendering": null,
+   "viewingHint": "individuals"
+  }
+ ]
+}

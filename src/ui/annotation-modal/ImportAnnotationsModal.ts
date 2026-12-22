@@ -1,64 +1,42 @@
-import { App, Modal, Setting } from "obsidian";
+import { type App, Setting } from "obsidian";
+import { IIIFModal } from "../shared/modal.ts";
 
-export type ImportSourceHandler = (source: string) => Promise<void>;
-
-/**
- * Single-field prompt: vault path or `https://…` URL pointing at a
- * Web Annotation JSON-LD document. Kept deliberately small — the
- * heavy lifting (fetch, parse, render) lives in the command.
- */
-export class ImportAnnotationsModal extends Modal {
+/** Ask for the vault path or the address of an annotation document. */
+export class ImportAnnotationsModal extends IIIFModal {
   private source = "";
 
-  constructor(
-    app: App,
-    private readonly onSubmit: ImportSourceHandler,
-  ) {
-    super(app);
+  constructor(app: App, private readonly onSubmit: (source: string) => Promise<void>) {
+    super(app, "iiif-annotations");
   }
 
-  onOpen(): void {
-    this.modalEl.style.width = "min(640px, 90vw)";
-    this.contentEl.empty();
-    this.contentEl.addClass("iiif-annotation-modal");
-    this.contentEl.createEl("h2", { text: "Import Web Annotations" });
-    this.contentEl.createEl("p", {
-      text: "Paste either a vault file path (e.g. IIIF/notes.annotations.json) or an https URL pointing at a Web Annotation JSON-LD document. Annotations are inserted at the cursor of the active note.",
-      cls: "iiif-am-hint",
-    });
-
-    new Setting(this.contentEl)
+  protected render(): void {
+    const body = this.reset("Import web annotations");
+    const submit = async (): Promise<void> => {
+      if (!this.source.trim()) return;
+      this.close();
+      await this.onSubmit(this.source.trim());
+    };
+    const actions = (): void =>
+      this.setActions([
+        { label: "Cancel", onClick: () => this.close() },
+        { label: "Import", cta: true, disabled: !this.source.trim(), onClick: submit },
+      ]);
+    new Setting(body)
+      .setClass("iiif-url-setting")
       .setName("Source")
+      .setDesc("Path of a JSON file in this vault, or web address of an annotation document.")
       .addText((t) => {
-        t.inputEl.style.width = "100%";
-        t.setPlaceholder("IIIF/notes.annotations.json or https://…");
-        t.onChange((v) => {
+        t.setPlaceholder("IIIF/notes.annotations.json").onChange((v) => {
           this.source = v;
+          actions();
         });
         t.inputEl.addEventListener("keydown", (ev) => {
-          if (ev.key === "Enter") {
-            ev.preventDefault();
-            void this.commit();
-          }
+          if (ev.key !== "Enter") return;
+          ev.preventDefault();
+          void submit();
         });
-        setTimeout(() => t.inputEl.focus(), 0);
+        window.setTimeout(() => t.inputEl.focus(), 0);
       });
-
-    const bar = this.contentEl.createDiv({ cls: "iiif-am-actions" });
-    const cancel = bar.createEl("button", { text: "Cancel" });
-    cancel.addEventListener("click", () => this.close());
-    const submit = bar.createEl("button", { text: "Import", cls: "mod-cta" });
-    submit.addEventListener("click", () => void this.commit());
-  }
-
-  onClose(): void {
-    this.contentEl.empty();
-  }
-
-  private async commit(): Promise<void> {
-    const source = this.source.trim();
-    if (source.length === 0) return;
-    this.close();
-    await this.onSubmit(source);
+    actions();
   }
 }
