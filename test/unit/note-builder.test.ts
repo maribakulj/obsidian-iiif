@@ -125,7 +125,7 @@ describe("buildManifestNote — edge cases", () => {
   it("uses derived label when manifest lacks one", () => {
     const m = parseManifest(load("edge-no-label.json"));
     const note = buildManifestNote(m, defaultOpts);
-    assert.match(note, /\n# \[example\.org/);
+    assert.match(note, /\n# \\\[example\.org/);
   });
 
   it("omits header thumbnail section when no thumbnail and no canvas service", () => {

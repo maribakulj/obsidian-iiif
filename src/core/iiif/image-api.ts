@@ -82,21 +82,6 @@ export function buildThumbnailUrl(service: string, width: number, apiVersion: II
   });
 }
 
-/** Convenience: a region cropped from the source, scaled to `displayWidth`. */
-export function buildRegionUrl(
-  service: string,
-  region: { x: number; y: number; w: number; h: number },
-  displayWidth?: number,
-  apiVersion: IIIFImageApiVersion = "3",
-): string {
-  return buildImageUrl({
-    service,
-    region: { kind: "absolute", ...region },
-    size: displayWidth != null ? { kind: "width", w: displayWidth } : { kind: "max" },
-    apiVersion,
-  });
-}
-
 function formatRegion(region: IIIFRegion): string {
   switch (region.kind) {
     case "full":

@@ -18,7 +18,7 @@ export async function mapLimit<T, R>(
     throw new Error(`mapLimit: limit must be a positive integer, got ${limit}`);
   }
   const total = items.length;
-  const results: R[] = new Array(total);
+  const results = new Array<R>(total);
   if (total === 0) return results;
 
   let nextIndex = 0;

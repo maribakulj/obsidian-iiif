@@ -1,8 +1,50 @@
 # Changelog
 
-All notable changes to **IIIF Research Companion** are documented here.
+All notable changes to **IIIF++** (IIIF Research Companion until 1.0.0) are
+documented here.
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
+
+## [1.0.1] — corrections and new name
+
+The plugin is now called **IIIF++**, identifier `iiif-plus-plus`: Obsidian does
+not accept plugins with “obsidian” in their identifier. See the README to carry
+your settings over. Requires Obsidian 1.4.4.
+
+### Fixed
+- Regions were wrong whenever the canvas and the image had different sizes. The
+  real size is now read from the image server.
+- Regions smaller than the chosen width were refused by version 3 servers.
+- Importing a collection could fail, or overwrite a thumbnail, when several
+  manifests had the same title. The index could be confused with a manifest.
+- Some titles made the properties of a note unreadable.
+- **Refresh** overwrote your corrections, reported changes where there were
+  none, and missed removed pages.
+- Importing the same manifest twice created two notes.
+- Many annotations were dropped without a word: version 2 lists, targets
+  written as objects, several selectors, decimals, percentages.
+- Exported annotations changed identifier each time, and included the thumbnail
+  of the note.
+- HTML, code blocks and template tags sent by a server are now plain text.
+- Words cut at the end of a line, single quotes and nested entities in ALTO and
+  hOCR.
+- Buttons that stayed disabled after typing an address, duplicated buttons,
+  regions lost when going back.
+
+### Added
+- An exact copy of each manifest, with its SHA-256.
+- Respect for the request limits of institutions, retries, and a button to stop
+  a collection import.
+- Regions can be typed. Canvases with several images offer a choice.
+- Texts declared in `rendering` (Internet Archive, Wellcome).
+- Theseus as an external viewer.
+
+### Changed
+- Version 2 manifests are read through `@iiif/parser`, maintained by the IIIF
+  community.
+- `place` is only the place of origin. A plain “Location” becomes `location`.
+- `package.json` and the README said MIT while the `LICENSE` file has been
+  Apache 2.0 since the first commit. They now agree with the file.
 
 ## [1.0.0] — Sprint 10 — polish & community release
 

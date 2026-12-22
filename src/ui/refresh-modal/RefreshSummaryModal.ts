@@ -1,151 +1,91 @@
-import { App, Modal } from "obsidian";
-import type { ManifestDiff } from "../../core/iiif/diff.ts";
+import { type App, Setting } from "obsidian";
+import type { RefreshReport } from "../../commands/refreshManifest.ts";
+import type { FieldChange } from "../../core/iiif/diff.ts";
+import { IIIFModal, plural } from "../shared/modal.ts";
 
-export type ApplyHandler = () => Promise<void>;
-
-/**
- * Read-only summary of what changed between the note's stored
- * frontmatter and the freshly fetched manifest. Apply commits the
- * scalar/metadata changes to the frontmatter; the note body is left
- * untouched.
- */
-export class RefreshSummaryModal extends Modal {
-  private applying = false;
+/** What changed at the institution, and what to bring into the note. */
+export class RefreshSummaryModal extends IIIFModal {
+  private readonly accepted: Set<FieldChange>;
 
   constructor(
     app: App,
-    private readonly noteTitle: string,
-    private readonly manifestUrl: string,
-    private readonly diff: ManifestDiff,
-    private readonly onApply: ApplyHandler,
+    private readonly report: RefreshReport,
+    private readonly onApply: (accepted: FieldChange[]) => Promise<void>,
   ) {
-    super(app);
+    super(app, "iiif-refresh");
+    this.accepted = new Set(report.fields.filter((f) => f.kind === "update"));
   }
 
-  onOpen(): void {
-    this.modalEl.style.width = "min(700px, 90vw)";
-    this.render();
-  }
+  protected render(): void {
+    const { file, canvases, fields } = this.report;
+    const body = this.reset("Refresh from the institution");
+    body.createEl("p", { text: file.basename, cls: "iiif-muted" });
 
-  onClose(): void {
-    this.contentEl.empty();
-  }
-
-  private render(): void {
-    this.contentEl.empty();
-    this.contentEl.addClass("iiif-refresh-modal");
-    this.contentEl.createEl("h2", { text: "Refresh summary" });
-    const meta = this.contentEl.createEl("p", { cls: "iiif-rm-subtitle" });
-    meta.createSpan({ text: this.noteTitle });
-    meta.createEl("br");
-    meta.createEl("code", { text: this.manifestUrl });
-
-    if (this.diff.unchanged) {
-      this.contentEl.createEl("p", {
-        text: "No meaningful changes detected. Only the `imported` timestamp will be refreshed.",
-        cls: "iiif-rm-unchanged",
-      });
-    } else {
-      this.renderChanges();
-    }
-
-    this.renderActions();
-  }
-
-  private renderChanges(): void {
-    const body = this.contentEl.createDiv({ cls: "iiif-rm-body" });
-
-    if (this.diff.scalarChanges.length > 0) {
-      body.createEl("h3", { text: "Changed fields" });
-      const list = body.createEl("ul");
-      for (const c of this.diff.scalarChanges) {
-        const li = list.createEl("li");
-        li.createEl("code", { text: c.field });
-        li.createSpan({ text: ": " });
-        li.createSpan({ text: fmt(c.from) });
-        li.createSpan({ text: " → " });
-        li.createSpan({ text: fmt(c.to) });
-      }
-    }
-
-    if (this.diff.metadataChanges.length > 0) {
-      body.createEl("h3", { text: "Metadata changes" });
-      const list = body.createEl("ul");
-      for (const c of this.diff.metadataChanges) {
-        const li = list.createEl("li");
-        li.createEl("code", { text: c.field });
-        li.createSpan({ text: ": " });
-        li.createSpan({ text: fmt(c.from) });
-        li.createSpan({ text: " → " });
-        li.createSpan({ text: fmt(c.to) });
-      }
-    }
-
-    if (this.diff.addedCanvases.length > 0) {
-      body.createEl("h3", { text: `Added canvases (${this.diff.addedCanvases.length})` });
-      body.createEl("ul").innerHTML = this.diff.addedCanvases
-        .map((c) => `<li>${escapeHtml(c.label)}</li>`)
-        .join("");
-    }
-
-    if (this.diff.removedCanvases.length > 0) {
-      const h = body.createEl("h3", {
-        text: `Removed canvases (${this.diff.removedCanvases.length})`,
-      });
-      h.addClass("iiif-rm-warn");
+    const canvasChanges = canvases
+      ? canvases.added.length +
+        canvases.removed.length +
+        canvases.relabeled.length +
+        canvases.reimaged.length
+      : 0;
+    if (!canvases) {
       body.createEl("p", {
+        cls: "iiif-warning",
         text:
-          "Region embeds or canvas inserts pointing at these canvases may now 404 — verify in the body.",
-        cls: "iiif-rm-warn-text",
+          "This note has no earlier copy of the manifest, so removed or replaced canvases cannot be detected this time. A copy will be kept from now on.",
       });
-      body.createEl("ul").innerHTML = this.diff.removedCanvases
-        .map((c) => `<li>${escapeHtml(c.label)}</li>`)
-        .join("");
+    } else if (canvasChanges === 0 && fields.length === 0) {
+      body.createEl("p", { text: "Nothing has changed since the last copy." });
     }
 
-    if (this.diff.relabeledCanvases.length > 0) {
-      body.createEl("h3", { text: "Relabeled canvases" });
-      const list = body.createEl("ul");
-      for (const c of this.diff.relabeledCanvases) {
-        const li = list.createEl("li");
-        li.createSpan({ text: `${c.from} → ${c.to}` });
+    if (canvases) {
+      const names = (items: Array<{ label: string }>): string[] => items.map((c) => c.label);
+      this.section(body, "removed", names(canvases.removed), true);
+      this.section(body, "with another image or size", names(canvases.reimaged), true);
+      this.section(body, "added", names(canvases.added));
+      this.section(body, "renamed", canvases.relabeled.map((c) => `${c.from} → ${c.to}`));
+    }
+    if (fields.length > 0) {
+      new Setting(body).setName("Properties").setHeading();
+      if (fields.some((f) => f.kind === "conflict")) {
+        body.createEl("p", {
+          cls: "iiif-muted",
+          text: "Values that differ from what the institution gave are kept unless you switch them on.",
+        });
+      }
+      for (const f of fields) {
+        new Setting(body)
+          .setName(f.field)
+          .setDesc(`${f.mine ?? "(empty)"} → ${f.theirs ?? "(empty)"}`)
+          .addToggle((t) =>
+            t.setValue(this.accepted.has(f)).onChange((on) => {
+              if (on) this.accepted.add(f);
+              else this.accepted.delete(f);
+            }),
+          );
       }
     }
+
+    this.setActions([
+      { label: "Cancel", onClick: () => this.close() },
+      {
+        label: "Update note",
+        cta: true,
+        onClick: async () => {
+          await this.onApply(fields.filter((f) => this.accepted.has(f)));
+          this.close();
+        },
+      },
+    ]);
   }
 
-  private renderActions(): void {
-    const bar = this.contentEl.createDiv({ cls: "iiif-rm-actions" });
-    const cancel = bar.createEl("button", { text: "Cancel" });
-    cancel.addEventListener("click", () => this.close());
-    const apply = bar.createEl("button", {
-      text: this.applying ? "Applying…" : "Apply to frontmatter",
-      cls: "mod-cta",
-    });
-    apply.disabled = this.applying;
-    apply.addEventListener("click", async () => {
-      if (this.applying) return;
-      this.applying = true;
-      this.render();
-      try {
-        await this.onApply();
-        this.close();
-      } catch (e) {
-        this.applying = false;
-        this.render();
-        throw e;
-      }
-    });
+  private section(body: HTMLElement, what: string, items: string[], warn = false): void {
+    if (items.length === 0) return;
+    const heading = new Setting(body)
+      .setName(`${plural(items.length, "canvas", "canvases")} ${what}`)
+      .setHeading();
+    if (warn) heading.settingEl.addClass("iiif-warning");
+    const list = body.createEl("ul", { cls: "iiif-list" });
+    for (const item of items.slice(0, 100)) list.createEl("li", { text: item });
+    if (items.length > 100) list.createEl("li", { text: `… and ${items.length - 100} more` });
   }
-}
-
-function fmt(v: string | undefined): string {
-  return v == null || v === "" ? "(empty)" : v;
-}
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }

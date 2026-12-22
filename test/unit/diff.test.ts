@@ -1,85 +1,74 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { diffManifests } from "../../src/core/iiif/diff.ts";
+import { diffCanvases, diffFields } from "../../src/core/iiif/diff.ts";
 import type { IIIFCanvas, IIIFManifest } from "../../src/core/iiif/types.ts";
 
-function canvas(id: string, label: string): IIIFCanvas {
-  return { id, label, width: 10, height: 10, seeAlso: [] };
+function canvas(id: string, label: string, over: Partial<IIIFCanvas> = {}): IIIFCanvas {
+  return { id, label, width: 10, height: 10, seeAlso: [], ...over };
 }
 
-function manifest(over: Partial<IIIFManifest> = {}): IIIFManifest {
+function manifest(...canvases: IIIFCanvas[]): IIIFManifest {
   return {
     id: "https://example.org/m",
     version: "3",
     label: "Manifest",
     metadata: [],
-    canvases: [],
+    canvases,
     rendering: [],
     seeAlso: [],
     raw: null,
-    ...over,
   };
 }
 
-describe("diffManifests", () => {
-  it("reports unchanged when nothing differs", () => {
-    const m = manifest({ canvases: [canvas("c1", "f. 1r")] });
-    const d = diffManifests(m, { ...m });
-    assert.equal(d.unchanged, true);
-    assert.deepEqual(d.scalarChanges, []);
-    assert.deepEqual(d.addedCanvases, []);
-    assert.deepEqual(d.removedCanvases, []);
+describe("diffCanvases", () => {
+  it("finds nothing between identical manifests", () => {
+    const m = manifest(canvas("c1", "f. 1r"));
+    assert.deepEqual(diffCanvases(m, m), { added: [], removed: [], relabeled: [], reimaged: [] });
   });
 
-  it("detects scalar label/provider/rights changes", () => {
-    const a = manifest({ label: "Old", provider: "P1", rights: "r1" });
-    const b = manifest({ label: "New", provider: "P2", rights: "r2" });
-    const d = diffManifests(a, b);
-    const fields = d.scalarChanges.map((c) => c.field).sort();
-    assert.deepEqual(fields, ["label", "provider", "rights"]);
-    assert.equal(d.unchanged, false);
-  });
-
-  it("detects canvas count scalar change", () => {
-    const a = manifest({ canvases: [canvas("c1", "x")] });
-    const b = manifest({ canvases: [canvas("c1", "x"), canvas("c2", "y")] });
-    const d = diffManifests(a, b);
-    const countChange = d.scalarChanges.find((c) => c.field === "canvas_count");
-    assert.ok(countChange);
-    assert.equal(countChange.from, "1");
-    assert.equal(countChange.to, "2");
-  });
-
-  it("reports added and removed canvases by id", () => {
-    const a = manifest({
-      canvases: [canvas("c1", "one"), canvas("c2", "two")],
+  it("separates added, removed, relabeled and reimaged canvases", () => {
+    const d = diffCanvases(
+      manifest(canvas("c1", "one"), canvas("c2", "two"), canvas("c4", "four")),
+      manifest(canvas("c1", "one bis"), canvas("c3", "three"), canvas("c4", "four", { width: 20 })),
+    );
+    assert.deepEqual(d, {
+      added: [{ id: "c3", label: "three" }],
+      removed: [{ id: "c2", label: "two" }],
+      relabeled: [{ id: "c1", from: "one", to: "one bis" }],
+      reimaged: [{ id: "c4", label: "four" }],
     });
-    const b = manifest({
-      canvases: [canvas("c1", "one"), canvas("c3", "three")],
-    });
-    const d = diffManifests(a, b);
-    assert.deepEqual(d.addedCanvases, [{ id: "c3", label: "three" }]);
-    assert.deepEqual(d.removedCanvases, [{ id: "c2", label: "two" }]);
+  });
+});
+
+describe("diffFields", () => {
+  const base = { title: "Old", place: "Paris", canvas_count: 3 };
+
+  it("says nothing when the institution changed nothing, even if I did", () => {
+    assert.deepEqual(diffFields(base, { ...base, place: "Rouen" }, base), []);
   });
 
-  it("reports relabeled canvases separately from added/removed", () => {
-    const a = manifest({ canvases: [canvas("c1", "f. 1r")] });
-    const b = manifest({ canvases: [canvas("c1", "f. 1r bis")] });
-    const d = diffManifests(a, b);
-    assert.deepEqual(d.addedCanvases, []);
-    assert.deepEqual(d.removedCanvases, []);
-    assert.deepEqual(d.relabeledCanvases, [
-      { id: "c1", from: "f. 1r", to: "f. 1r bis" },
+  it("proposes the new value of a field I left alone", () => {
+    assert.deepEqual(diffFields(base, base, { ...base, title: "New" }), [
+      { field: "title", mine: "Old", theirs: "New", kind: "update" },
     ]);
   });
 
-  it("surfaces canonical-metadata changes via the enrichment aliases", () => {
-    const a = manifest({ metadata: [{ label: "Lieu", value: "Paris" }] });
-    const b = manifest({ metadata: [{ label: "Place", value: "Rouen" }] });
-    const d = diffManifests(a, b);
-    const placeChange = d.metadataChanges.find((c) => c.field === "place");
-    assert.ok(placeChange);
-    assert.equal(placeChange.from, "Paris");
-    assert.equal(placeChange.to, "Rouen");
+  it("flags a field changed on both sides", () => {
+    const [c] = diffFields(base, { ...base, place: "Rouen" }, { ...base, place: "Lyon" });
+    assert.deepEqual(c, { field: "place", mine: "Rouen", theirs: "Lyon", kind: "conflict" });
+  });
+
+  it("does not bring back a property I deleted", () => {
+    assert.deepEqual(diffFields(base, { title: "Old", canvas_count: 3 }, base), []);
+  });
+
+  it("proposes a new field, and never the loss of one", () => {
+    const d = diffFields(base, base, { title: "Old", canvas_count: 3, date: "1450" });
+    assert.deepEqual(d, [{ field: "date", mine: undefined, theirs: "1450", kind: "update" }]);
+  });
+
+  it("without an earlier copy, treats every difference as mine to decide", () => {
+    const d = diffFields(null, { title: "Corrected", canvas_count: 3 }, base);
+    assert.deepEqual(d.map((c) => [c.field, c.kind]), [["title", "conflict"], ["place", "update"]]);
   });
 });

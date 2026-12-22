@@ -1,63 +1,50 @@
 import type { IIIFManifest, IIIFResource } from "../iiif/types.ts";
 import type { TranscriptFormat, TranscriptSource } from "./types.ts";
 
-/**
- * Detect the transcript format of a IIIF resource from its `format`,
- * `profile`, and URL. Ordered from most to least specific; returns
- * "unknown" when no heuristic fires.
- */
+/** Guess the format from the declared type and profile, then the address. */
 export function detectTranscriptFormat(resource: IIIFResource): TranscriptFormat {
   const format = (resource.format ?? "").toLowerCase();
   const profile = (resource.profile ?? "").toLowerCase();
   const url = resource.id.toLowerCase();
+  const path = url.replace(/^https?:\/\/[^/]+/, "").replace(/[?#].*$/, "");
 
-  if (profile.includes("alto") || url.includes("alto")) return "alto";
-  if (profile.includes("hocr") || url.endsWith(".hocr")) return "hocr";
+  // Archives and unrelated formats never hold directly readable text.
+  if (/\.(gz|zip|bz2|pdf|json)$/.test(path) || /pdf|zip|json/.test(format)) return "unknown";
 
-  if (format === "application/alto+xml") return "alto";
-  if (format === "application/vnd.hocr+html") return "hocr";
+  if (/hocr/.test(profile) || /hocr/.test(format)) return "hocr";
+  if (/\.hocr$|[^a-z]hocr([^a-z]|$)/.test(path)) return "hocr";
+  if (/\balto\b|\/alto/.test(profile) || format === "application/alto+xml") return "alto";
+  // "alto" as a word of the path, not as part of a name such as "paloalto".
+  if (/(^|[^a-z])alto([^a-z]|$)/.test(path)) return "alto";
 
-  if (format === "text/html" && (profile.includes("ocr") || url.includes("hocr"))) return "hocr";
-  if (format === "application/xml" || format === "text/xml") {
-    return profile.includes("alto") || url.includes("alto") ? "alto" : "unknown";
-  }
-  if (format === "text/plain") return "plain";
-
-  if (url.endsWith(".txt")) return "plain";
-  if (url.endsWith(".xml") && url.includes("alto")) return "alto";
-
+  if (/\.log$|_log\.txt$/.test(path)) return "unknown";
+  if (format === "text/plain" || path.endsWith(".txt")) return "plain";
   return "unknown";
 }
 
 /**
- * Walk a manifest and collect every transcript candidate found in
- * manifest-level and per-canvas `seeAlso` arrays. Results appear in
- * manifest declaration order (manifest-level first, then canvases in
- * order). Resources of unknown format are still returned so the UI
- * can surface them to the user.
+ * Collect the text files a manifest declares, in document order. Both
+ * `seeAlso` (ALTO, hOCR) and `rendering` (plain text, as at the Internet
+ * Archive or Wellcome) are used by institutions.
  */
 export function collectTranscripts(manifest: IIIFManifest): TranscriptSource[] {
   const out: TranscriptSource[] = [];
-  for (const r of manifest.seeAlso) {
-    out.push({
-      resource: r,
-      format: detectTranscriptFormat(r),
-      scope: { kind: "manifest" },
-    });
-  }
-  for (const [i, canvas] of manifest.canvases.entries()) {
-    for (const r of canvas.seeAlso) {
-      out.push({
-        resource: r,
-        format: detectTranscriptFormat(r),
-        scope: {
-          kind: "canvas",
-          canvasId: canvas.id,
-          canvasLabel: canvas.label,
-          canvasIndex: i,
-        },
-      });
+  const seen = new Set<string>();
+  const add = (resources: IIIFResource[], scope: TranscriptSource["scope"]): void => {
+    for (const resource of resources) {
+      if (seen.has(resource.id)) continue;
+      seen.add(resource.id);
+      out.push({ resource, format: detectTranscriptFormat(resource), scope });
     }
-  }
+  };
+  add([...manifest.seeAlso, ...manifest.rendering], { kind: "manifest" });
+  manifest.canvases.forEach((canvas, canvasIndex) =>
+    add([...canvas.seeAlso, ...(canvas.rendering ?? [])], {
+      kind: "canvas",
+      canvasId: canvas.id,
+      canvasLabel: canvas.label,
+      canvasIndex,
+    }),
+  );
   return out;
 }

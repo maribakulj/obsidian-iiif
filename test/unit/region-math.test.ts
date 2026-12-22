@@ -5,7 +5,6 @@ import {
   displayToSource,
   normalizeDrag,
   rectIsTrivial,
-  sourceToDisplay,
 } from "../../src/core/iiif/region-math.ts";
 
 describe("normalizeDrag", () => {
@@ -49,7 +48,7 @@ describe("clampRect", () => {
   it("clips a rect whose origin is negative", () => {
     assert.deepEqual(
       clampRect({ x: -10, y: -5, w: 50, h: 20 }, bounds),
-      { x: 0, y: 0, w: 50, h: 20 },
+      { x: 0, y: 0, w: 40, h: 15 },
     );
   });
 });
@@ -96,16 +95,6 @@ describe("displayToSource", () => {
     assert.throws(() =>
       displayToSource({ x: 0, y: 0, w: 1, h: 1 }, { w: 10, h: 10 }, { w: 10, h: 0 }),
     );
-  });
-});
-
-describe("sourceToDisplay", () => {
-  it("is the inverse of displayToSource (within rounding)", () => {
-    const source = { x: 300, y: 150, w: 600, h: 300 };
-    const displayDim = { w: 1000, h: 800 };
-    const sourceDim = { w: 3000, h: 2400 };
-    const display = sourceToDisplay(source, displayDim, sourceDim);
-    assert.deepEqual(display, { x: 100, y: 50, w: 200, h: 100 });
   });
 });
 

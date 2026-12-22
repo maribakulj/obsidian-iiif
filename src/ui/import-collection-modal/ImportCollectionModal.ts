@@ -1,202 +1,112 @@
-import { App, Modal, Notice, Setting } from "obsidian";
-import {
-  fetchAndImportCollection,
-  notifyFailures,
-  type CollectionImportContext,
-  type CollectionImportResult,
-} from "../../commands/importCollection.ts";
-import { fetchJson, ManifestFetchError } from "../../core/http/fetcher.ts";
+import { Notice } from "obsidian";
+import { type CollectionImportResult, importCollection } from "../../commands/importCollection.ts";
+import type { PluginContext } from "../../context.ts";
 import { parseCollection } from "../../core/iiif/parser.ts";
 import type { IIIFCollection } from "../../core/iiif/types.ts";
-import { IIIFParseError } from "../../core/iiif/parser.ts";
+import { formatError } from "../../core/util/errors.ts";
+import { IIIFModal, plural } from "../shared/modal.ts";
 
-type Phase = "source" | "preview" | "importing" | "done";
+const PREVIEWED = 50;
 
-interface CollectionState {
-  phase: Phase;
-  url: string;
-  fetching: boolean;
-  collection: IIIFCollection | null;
-  progress: { done: number; total: number };
-  result: CollectionImportResult | null;
-}
+/** Address → preview → import with progress → summary. */
+export class ImportCollectionModal extends IIIFModal {
+  private url = "";
 
-/**
- * URL → preview → bulk import → summary. Fetches and parses the
- * collection first so the user sees what they're about to create;
- * then imports all `Manifest` items concurrently with a progress bar.
- */
-export class ImportCollectionModal extends Modal {
-  private state: CollectionState;
-
-  constructor(
-    app: App,
-    private readonly ctx: CollectionImportContext,
-  ) {
-    super(app);
-    this.state = {
-      phase: "source",
-      url: "",
-      fetching: false,
-      collection: null,
-      progress: { done: 0, total: 0 },
-      result: null,
-    };
+  constructor(private readonly ctx: PluginContext) {
+    super(ctx.app, "iiif-collection");
   }
 
-  onOpen(): void {
-    this.modalEl.style.width = "min(720px, 90vw)";
-    this.render();
-  }
-
-  onClose(): void {
-    this.contentEl.empty();
-  }
-
-  private render(): void {
-    this.contentEl.empty();
-    this.contentEl.addClass("iiif-collection-modal");
-    this.contentEl.createEl("h2", { text: "Import IIIF collection" });
-    switch (this.state.phase) {
-      case "source":
-        this.renderSource();
-        break;
-      case "preview":
-        this.renderPreview();
-        break;
-      case "importing":
-        this.renderImporting();
-        break;
-      case "done":
-        this.renderDone();
-        break;
-    }
-  }
-
-  private renderSource(): void {
-    const body = this.contentEl.createDiv({ cls: "iiif-col-body" });
-    new Setting(body)
-      .setName("Collection URL")
-      .setDesc("Paste a IIIF Presentation API v2 or v3 Collection URL.")
-      .addText((t) => {
-        t.inputEl.style.width = "100%";
-        t.setPlaceholder("https://example.org/iiif/collection/beatus");
-        t.setValue(this.state.url);
-        t.onChange((v) => {
-          this.state.url = v;
-        });
-        t.inputEl.addEventListener("keydown", (ev) => {
-          if (ev.key === "Enter") {
-            ev.preventDefault();
-            void this.fetchCollection();
-          }
-        });
-        setTimeout(() => t.inputEl.focus(), 0);
-      });
-
-    this.renderActions([
-      { label: "Cancel", onClick: () => this.close() },
-      {
-        label: this.state.fetching ? "Fetching…" : "Next",
-        cls: "mod-cta",
-        disabled: this.state.fetching || this.state.url.trim().length === 0,
-        onClick: () => void this.fetchCollection(),
+  protected render(): void {
+    this.renderUrlForm({
+      title: "Import IIIF collection",
+      name: "Collection address",
+      desc: "Address of a IIIF Presentation collection, version 2 or 3.",
+      value: this.url,
+      submit: "Next",
+      load: async (url) => {
+        this.url = url;
+        const { data } = await this.ctx.http.json(url, { signal: this.signal });
+        this.renderPreview(
+          parseCollection(data, { preferredLanguages: this.ctx.settings.preferredLanguages }),
+        );
       },
-    ]);
-  }
-
-  private renderPreview(): void {
-    const c = this.state.collection;
-    if (!c) return;
-    const body = this.contentEl.createDiv({ cls: "iiif-col-body" });
-    body.createEl("h3", { text: c.label });
-    if (c.summary) {
-      body.createEl("p", { text: c.summary, cls: "iiif-col-subtitle" });
-    }
-    const manifests = c.items.filter((i) => i.type === "Manifest").length;
-    const subs = c.items.filter((i) => i.type === "Collection").length;
-    const stats = body.createEl("p", { cls: "iiif-col-stats" });
-    stats.createSpan({ text: `${c.items.length} item${c.items.length === 1 ? "" : "s"}` });
-    stats.createSpan({ text: " · " });
-    stats.createSpan({ text: `${manifests} manifest${manifests === 1 ? "" : "s"}` });
-    if (subs > 0) {
-      stats.createSpan({ text: ` · ${subs} sub-collection${subs === 1 ? "" : "s"} (not imported)` });
-    }
-
-    const list = body.createEl("ol", { cls: "iiif-col-list" });
-    for (const item of c.items.slice(0, 50)) {
-      const li = list.createEl("li");
-      li.createSpan({ text: item.label });
-      li.createSpan({ text: ` · ${item.type}`, cls: "iiif-col-type" });
-    }
-    if (c.items.length > 50) {
-      body.createEl("p", {
-        text: `… ${c.items.length - 50} more`,
-        cls: "iiif-col-more",
-      });
-    }
-
-    this.renderActions([
-      {
-        label: "Back",
-        onClick: () => {
-          this.state.phase = "source";
-          this.render();
-        },
-      },
-      { label: "Cancel", onClick: () => this.close() },
-      {
-        label: `Import ${manifests} manifest${manifests === 1 ? "" : "s"}`,
-        cls: "mod-cta",
-        disabled: manifests === 0,
-        onClick: () => void this.runImport(),
-      },
-    ]);
-  }
-
-  private renderImporting(): void {
-    const body = this.contentEl.createDiv({ cls: "iiif-col-body" });
-    const { done, total } = this.state.progress;
-    body.createEl("p", {
-      text:
-        total > 0
-          ? `Importing ${done} / ${total} manifests…`
-          : "Starting import…",
     });
-    const bar = body.createDiv({ cls: "iiif-col-progress" });
-    const fill = bar.createDiv({ cls: "iiif-col-progress-fill" });
-    fill.style.width = total > 0 ? `${Math.floor((done / total) * 100)}%` : "0%";
   }
 
-  private renderDone(): void {
-    const result = this.state.result;
-    if (!result) return;
-    const body = this.contentEl.createDiv({ cls: "iiif-col-body" });
-    const imported = result.reports.filter((r) => r.status === "imported").length;
-    const failed = result.reports.filter((r) => r.status === "failed").length;
-    const skipped = result.reports.filter((r) => r.status === "skipped").length;
+  private renderPreview(c: IIIFCollection): void {
+    const body = this.reset("Import IIIF collection");
+    const manifests = c.items.filter((i) => i.type === "Manifest").length;
+    const subs = c.items.length - manifests;
+    body.createEl("strong", { text: c.label });
+    body.createEl("p", {
+      cls: "iiif-muted",
+      text:
+        plural(manifests, "manifest") +
+        (subs > 0 ? ` · ${plural(subs, "sub-collection")} (listed, not imported)` : ""),
+    });
+    const list = body.createEl("ol", { cls: "iiif-list" });
+    for (const item of c.items.slice(0, PREVIEWED)) list.createEl("li", { text: item.label });
+    if (c.items.length > PREVIEWED) {
+      body.createEl("p", { cls: "iiif-muted", text: `… and ${c.items.length - PREVIEWED} more` });
+    }
+    this.setActions([
+      { label: "Back", onClick: () => this.render() },
+      {
+        label: `Import ${plural(manifests, "manifest")}`,
+        cta: true,
+        disabled: manifests === 0,
+        onClick: () => this.runImport(c),
+      },
+    ]);
+  }
 
-    const heading = body.createEl("p", { cls: "iiif-col-subtitle" });
-    heading.createSpan({ text: `${imported} imported` });
-    if (failed > 0) heading.createSpan({ text: ` · ${failed} failed`, cls: "iiif-col-failed" });
-    if (skipped > 0) heading.createSpan({ text: ` · ${skipped} sub-collection${skipped === 1 ? "" : "s"} skipped` });
-
-    if (failed > 0) {
-      body.createEl("h3", { text: "Failures" });
-      const list = body.createEl("ul");
-      for (const r of result.reports.filter((r) => r.status === "failed")) {
-        const li = list.createEl("li");
-        li.createSpan({ text: r.entry.label });
-        li.createEl("br");
-        li.createEl("code", { text: r.errorMessage ?? "unknown error" });
+  private async runImport(c: IIIFCollection): Promise<void> {
+    const cancel = new AbortController();
+    const body = this.reset("Import IIIF collection");
+    const text = body.createEl("p", { text: "Starting…" });
+    const bar = body.createEl("progress", { cls: "iiif-progress" });
+    bar.max = c.items.length;
+    bar.value = 0;
+    body.createEl("p", {
+      cls: "iiif-muted",
+      text: "You can close this window: the import goes on in the background.",
+    });
+    this.setActions([
+      { label: "Stop import", onClick: () => cancel.abort() },
+      { label: "Close", onClick: () => this.close() },
+    ]);
+    try {
+      const result = await importCollection(this.ctx, c, this.url, {
+        signal: cancel.signal,
+        onProgress: (done, total) => {
+          bar.value = done;
+          text.setText(`${done} / ${total}`);
+        },
+      });
+      if (this.signal.aborted) new Notice(`${c.label}: ${summary(result)}.`);
+      else this.renderDone(result);
+    } catch (e) {
+      if (this.signal.aborted) new Notice(`Collection import failed. ${formatError(e)}`);
+      else {
+        this.renderPreview(c);
+        throw e;
       }
     }
+  }
 
-    this.renderActions([
+  private renderDone(result: CollectionImportResult): void {
+    const body = this.reset("Import IIIF collection");
+    body.createEl("p", { text: `${summary(result)}.` });
+    const failed = result.reports.filter((r) => r.status === "failed");
+    if (failed.length > 0) {
+      const list = body.createEl("ul", { cls: "iiif-list" });
+      for (const r of failed) list.createEl("li", { text: `${r.entry.label}: ${r.errorMessage}` });
+    }
+    this.setActions([
       { label: "Close", onClick: () => this.close() },
       {
         label: "Open index",
-        cls: "mod-cta",
+        cta: true,
         onClick: async () => {
           await this.app.workspace.getLeaf(false).openFile(result.indexFile);
           this.close();
@@ -204,66 +114,19 @@ export class ImportCollectionModal extends Modal {
       },
     ]);
   }
-
-  private async fetchCollection(): Promise<void> {
-    if (this.state.fetching) return;
-    this.state.fetching = true;
-    this.render();
-    try {
-      const raw = await fetchJson(this.state.url);
-      this.state.collection = parseCollection(raw, {
-        preferredLanguages: this.ctx.settings.preferredLanguages,
-      });
-      this.state.phase = "preview";
-    } catch (e) {
-      new Notice(formatErrorForUser(e));
-    } finally {
-      this.state.fetching = false;
-      this.render();
-    }
-  }
-
-  private async runImport(): Promise<void> {
-    if (!this.state.collection) return;
-    this.state.phase = "importing";
-    const total = this.state.collection.items.length;
-    this.state.progress = { done: 0, total };
-    this.render();
-    try {
-      const result = await fetchAndImportCollection(
-        this.ctx,
-        this.state.url,
-        (done, t) => {
-          this.state.progress = { done, total: t };
-          this.render();
-        },
-      );
-      this.state.result = result;
-      this.state.phase = "done";
-      notifyFailures(result.reports);
-    } catch (e) {
-      new Notice(formatErrorForUser(e));
-      this.state.phase = "preview";
-    }
-    this.render();
-  }
-
-  private renderActions(
-    buttons: Array<{ label: string; cls?: string; disabled?: boolean; onClick: () => void }>,
-  ): void {
-    const bar = this.contentEl.createDiv({ cls: "iiif-col-actions" });
-    for (const b of buttons) {
-      const el = bar.createEl("button", { text: b.label });
-      if (b.cls) el.addClass(b.cls);
-      if (b.disabled) el.disabled = true;
-      el.addEventListener("click", b.onClick);
-    }
-  }
 }
 
-function formatErrorForUser(e: unknown): string {
-  if (e instanceof ManifestFetchError) return `Fetch failed: ${e.message}`;
-  if (e instanceof IIIFParseError) return `Not a valid IIIF resource: ${e.message}`;
-  if (e instanceof Error) return e.message;
-  return "Unknown error";
+function summary({ reports }: CollectionImportResult): string {
+  const parts: string[] = [];
+  for (const [status, words] of [
+    ["imported", "imported"],
+    ["existing", "already in your vault"],
+    ["failed", "failed"],
+    ["cancelled", "not imported"],
+    ["skipped", "sub-collections skipped"],
+  ] as const) {
+    const n = reports.filter((r) => r.status === status).length;
+    if (n > 0) parts.push(`${n} ${words}`);
+  }
+  return parts.join(", ") || "Nothing to import";
 }

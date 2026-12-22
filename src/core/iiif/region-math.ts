@@ -11,12 +11,8 @@ export interface Point {
   y: number;
 }
 
-export interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+import type { Rect } from "./types.ts";
+export type { Rect };
 
 export interface Dim {
   w: number;
@@ -35,11 +31,11 @@ export function normalizeDrag(start: Point, current: Point): Rect {
 
 /** Clamp a display-space rect so it stays inside the rendered thumbnail. */
 export function clampRect(rect: Rect, bounds: Dim): Rect {
-  const x = clamp(rect.x, 0, bounds.w);
-  const y = clamp(rect.y, 0, bounds.h);
-  const w = clamp(rect.w, 0, bounds.w - x);
-  const h = clamp(rect.h, 0, bounds.h - y);
-  return { x, y, w, h };
+  const x0 = clamp(rect.x, 0, bounds.w);
+  const y0 = clamp(rect.y, 0, bounds.h);
+  const x1 = clamp(rect.x + rect.w, x0, bounds.w);
+  const y1 = clamp(rect.y + rect.h, y0, bounds.h);
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
 /**
@@ -62,20 +58,6 @@ export function displayToSource(display: Rect, displayDim: Dim, sourceDim: Dim):
   const w = clamp(rawW, 1, sourceDim.w - x);
   const h = clamp(rawH, 1, sourceDim.h - y);
   return { x, y, w, h };
-}
-
-/** Inverse of `displayToSource`, handy for drawing saved selections. */
-export function sourceToDisplay(source: Rect, displayDim: Dim, sourceDim: Dim): Rect {
-  assertPositive("sourceDim.w", sourceDim.w);
-  assertPositive("sourceDim.h", sourceDim.h);
-  const scaleX = displayDim.w / sourceDim.w;
-  const scaleY = displayDim.h / sourceDim.h;
-  return {
-    x: source.x * scaleX,
-    y: source.y * scaleY,
-    w: source.w * scaleX,
-    h: source.h * scaleY,
-  };
 }
 
 /** True when a rect is too small to bother inserting. */

@@ -1,0 +1,216 @@
+{
+ "@context": "http://iiif.io/api/presentation/2/context.json",
+ "@id": "https://e-codices.ch/metadata/iiif/csg-0730/manifest.json",
+ "@type": "sc:Manifest",
+ "label": "St. Gallen, Stiftsbibliothek, Cod. Sang. 730",
+ "metadata": [
+  {
+   "label": "Location",
+   "value": "St. Gallen"
+  },
+  {
+   "label": "Collection Name",
+   "value": "Stiftsbibliothek"
+  },
+  {
+   "label": "Shelfmark",
+   "value": "Cod. Sang. 730"
+  },
+  {
+   "label": "Document Type",
+   "value": "Manuscript"
+  },
+  {
+   "label": "DOI",
+   "value": "10.5076/e-codices-csg-0730"
+  },
+  {
+   "label": "Title (English)",
+   "value": "Edictum Rothari (Veterum Fragmentorum Tomus III)"
+  },
+  {
+   "label": "Material",
+   "value": "Parchment"
+  },
+  {
+   "label": "Place of Origin (English)",
+   "value": "Bobbio (?)"
+  },
+  {
+   "label": "Date of Origin (English)",
+   "value": "670/680"
+  },
+  {
+   "label": "Number of Pages",
+   "value": "88"
+  },
+  {
+   "label": "Dimensions",
+   "value": "20.5 x 14 cm"
+  },
+  {
+   "label": "Online Since",
+   "value": "2009-07-31T00:00:00.000000Z"
+  },
+  {
+   "label": "Summary (English)",
+   "value": "The incompletely preserved <i>Edictum Rothari</i> is the oldest extant copy of the early medieval law of the Lombards as decreed by King Rothari (636-652) in 643. This earliest known copy, dating from 670/680 and originating in Bobbio (?) has been preserved only as fragments divided between the Abbey Library of St. Gall, the Badische Landesbibliothek Karlsruhe, the Zentralbibliothek in Zurich and the Zurich cantonal archives. The largest portion of the fragments, which were bound together in the present volume by Abbey Librarian Ildefons von Arx in 1822, is found at the Abbey Library of St. Gall. In 1972, the fragmental parchment leaves of the Edictum Rothari owned by the Abbey Library of St. Gall were rebound into a new volume, in a fashion that does not exactly follow conservational guidelines, together with black and white photos of the fragments that are in Karlsruhe and Zurich. The photos were then removed from this by restorer Martin Strebel in 2008. At the same time, this manuscript, which is significant to the history of law, was rebound using the latest book restoration techniques, thanks to the Friends of the Abbey Library of St. Gall, which covered the costs of the work."
+  },
+  {
+   "label": "Persons",
+   "value": "lang.person: Arx, Ildefons von; lang.person: Dold, Alban; lang.person: Hauntinger, Blasius; lang.person: Henne, Josef Anton; lang.person: Pater Pius Kolb; lang.person: Rothari, Langobardenreich, König"
+  },
+  {
+   "label": "Text Language",
+   "value": "Latin"
+  },
+  {
+   "label": "Century",
+   "value": "7th century"
+  }
+ ],
+ "description": [
+  {
+   "@value": "Der fragmentarisch erhaltene Edictum Rothari – die älteste erhaltene Abschrift des Stammesgesetzes der Langobarden. Älteste Überlieferung der frühmittelalterlichen Langobardengesetze, erlassen von König Rothari (636-652) im Jahre 643. Früheste Abschrift von 670/680 aus Bobbio (?), erhalten nur noch in Fragmenten in der Stiftsbibliothek St. Gallen, in der Badischen Landesbibliothek Karlsruhe sowie in der Zentralbibliothek Zürich und im Staatsarchiv des Kantons Zürich. Der grösste Teil der Fragmente, die 1822 von Stiftsbibliothekar Ildefons von Arx zum vorliegenden Band zusammengefügt wurden, befindet sich in der Stiftsbibliothek St. Gallen. Im Jahre 1972 wurden die Edictum-Rothari-Pergamentfragmentstücke der Stiftsbibliothek St. Gallen in einer konservatorisch nicht ganz unbedenklichen Art mit Schwarz-Weiss-Fotos der auswärts (in Karlsruhe und Zürich) befindlichen Fragmente zu einem neuen Band zusammengebunden. Aus diesem Cod. Sang. 730 wurden im Jahre 2008 von Restaurator Martin Strebel die Fotos wieder herausgenommen, und gleichzeitig konnte die rechtsgeschichtlich bedeutende Handschrift dank der Übernahme der Kosten durch den Freundeskreis der Stiftsbibliothek St. Gallen gemäss den neuesten Erkenntnissen der Buchrestaurierung neu gebunden werden.",
+   "@language": "de"
+  },
+  {
+   "@value": "The incompletely preserved Edictum Rothari is the oldest extant copy of the early medieval law of the Lombards as decreed by King Rothari (636-652) in 643. This earliest known copy, dating from 670/680 and originating in Bobbio (?) has been preserved only as fragments divided between the Abbey Library of St. Gall, the Badische Landesbibliothek Karlsruhe, the Zentralbibliothek in Zurich and the Zurich cantonal archives. The largest portion of the fragments, which were bound together in the present volume by Abbey Librarian Ildefons von Arx in 1822, is found at the Abbey Library of St. Gall. In 1972, the fragmental parchment leaves of the Edictum Rothari owned by the Abbey Library of St. Gall were rebound into a new volume, in a fashion that does not exactly follow conservational guidelines, together with black and white photos of the fragments that are in Karlsruhe and Zurich. The photos were then removed from this by restorer Martin Strebel in 2008. At the same time, this manuscript, which is significant to the history of law, was rebound using the latest book restoration techniques, thanks to the Friends of the Abbey Library of St. Gall, which covered the costs of the work.",
+   "@language": "en"
+  },
+  {
+   "@value": "Le manuscrit fragmentaire de l'Edictum Rothari, recueil de lois du peuple des Lombards promulguées par le roi Rothari (636-652) en 643. Le plus ancien manuscrit datant de 670/680 et provenant probablement de Bobbio, conservé uniquement sous forme de fragments à la Stiftsbibliothek de Saint-Gall, à la Badische Landesbibliothek à Karlsruhe, ainsi qu'à la Zentralbibliothek et aux Archives d'Etat de Zurich. La plus grande partie des fragments, qui fut reliée en un volume, en 1822, par le bibliothécaire de la Stiftsbibliothek, Ildefons von Arx, se trouve à la Stiftsbibliothek de Saint-Gall. En 1972, les fragments de l’Edictum-Rhotari de la Stifstbibliothek de Saint-Gall furent réunis dans un nouveau volume, non sans risque pour la conservation, avec des photos en noir-blanc des fragments se trouvant conservés à Karlsruhe et à Zurich. En 2008, le restaurateur Martin Strebel a retiré les photographies du Cod. Sang. 730, et ce manuscrit, si important pour l’histoire du droit, put être à nouveau relié, selon les plus récentes méthodes de restauration des livres, grâce à la prise en charge des frais par le cercle des amis de la Stiftsbibliothek de Saint-Gall.",
+   "@language": "fr"
+  },
+  {
+   "@value": "Editto di Rotari, conservato in frammenti. È la più antica copia della raccolta di leggi dei Longobardi redatta e promulgata da re Rotari (636-652) nel 643. Realizzata probabilmente a Bobbio e databile agli anni 670/680, è conservata in frammenti divisi tra la biblioteca abbaziale di San Gallo, la Badische Landesbibliothek Karlsruhe, la Zentralbibliothek di Zurigo e l’Archivio di Stato del cantone Zurigo. La maggior parte dei frammenti, che nel 1822 furono riuniti in un volume dal bibliotecario dell'abbazia Ildefons von Arx, si trova nella biblioteca abbaziale di San Gallo. Nel 1972 i frammenti di pergamena dell'Editto di Rotari dell'abbazia di San Gallo furono riuniti in un nuovo volume - non senza rischi per la conservazione - insieme a delle foto in bianco e nero dei frammenti che si trovano a Karlsruhe e Zurigo. Nel 2008 le foto furono poi rimosse dal restauratore Martin Strebel, e contemporaneamente questo manoscritto, di grande importanza per la storia del diritto, fu di nuovo rilegato usando le più moderne tecniche di restauro dei libri. Il lavoro fu possibile grazie al sostegno degli Amici dell'Abbazia di San Gallo, i quali ne hanno coperto le spese.",
+   "@language": "it"
+  }
+ ],
+ "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+ "attribution": "e-codices - Virtual Manuscript Library of Switzerland",
+ "logo": "https://e-codices.ch/img/logo-for-iiif-manifest.png",
+ "service": [
+  {
+   "@context": "https://www.w3.org/ns/webmention",
+   "@id": "https://www.e-codices.unifr.ch/webmention/receive",
+   "profile": "https://www.w3.org/ns/webmention",
+   "label": "e-codices Webmention Service"
+  }
+ ],
+ "related": "https://e-codices.ch/en/list/one/csg/0730",
+ "within": "https://e-codices.ch/en/list/csg",
+ "seeAlso": [
+  {
+   "@id": "https://www.e-codices.unifr.ch/xml/tei_published/csg-0730_Lenz.xml",
+   "@format": "application/tei+xml"
+  }
+ ],
+ "sequences": [
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/csg-0730/sequence/Sequence-651.json",
+   "@type": "sc:Sequence",
+   "label": [
+    {
+     "@value": "restaurierte Version (Aufnahmen vom April 2009)",
+     "@language": "de"
+    },
+    {
+     "@value": "restored version (images from April 2009)",
+     "@language": "en"
+    },
+    {
+     "@value": "version restaurée (images d'avril 2009)",
+     "@language": "fr"
+    },
+    {
+     "@value": "versione restaurata (immagini d'aprile 2009)",
+     "@language": "it"
+    }
+   ],
+   "canvases": [
+    {
+     "@id": "https://e-codices.ch/metadata/iiif/csg-0730/canvas/csg-0730_e001.json",
+     "@type": "sc:Canvas",
+     "label": "Front cover",
+     "height": 6496,
+     "width": 4872,
+     "images": [
+      {
+       "@id": "https://e-codices.ch/metadata/iiif/csg-0730/annotation/csg-0730_e001.json",
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "on": "https://e-codices.ch/metadata/iiif/csg-0730/canvas/csg-0730_e001.json",
+       "resource": {
+        "@id": "https://www.e-codices.ch/iip/csg/csg-0730/csg-0730_e001.jp2/full/full/0/default.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "height": 6496,
+        "width": 4872,
+        "service": {
+         "@context": "http://iiif.io/api/image/2/context.json",
+         "@id": "https://www.e-codices.ch/iip/csg/csg-0730/csg-0730_e001.jp2",
+         "profile": "http://iiif.io/api/image/2/level2.json"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "@id": "https://e-codices.ch/metadata/iiif/csg-0730/canvas/csg-0730_e005.json",
+     "@type": "sc:Canvas",
+     "label": "Front paste-down",
+     "height": 6496,
+     "width": 4872,
+     "images": [
+      {
+       "@id": "https://e-codices.ch/metadata/iiif/csg-0730/annotation/csg-0730_e005.json",
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "on": "https://e-codices.ch/metadata/iiif/csg-0730/canvas/csg-0730_e005.json",
+       "resource": {
+        "@id": "https://www.e-codices.ch/iip/csg/csg-0730/csg-0730_e005.jp2/full/full/0/default.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "height": 6496,
+        "width": 4872,
+        "service": {
+         "@context": "http://iiif.io/api/image/2/context.json",
+         "@id": "https://www.e-codices.ch/iip/csg/csg-0730/csg-0730_e005.jp2",
+         "profile": "http://iiif.io/api/image/2/level2.json"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "@id": "https://e-codices.ch/metadata/iiif/csg-0730/canvas/csg-0730_000a.json",
+     "@type": "sc:Canvas",
+     "label": "V1",
+     "height": 6496,
+     "width": 4872,
+     "images": [
+      {
+       "@id": "https://e-codices.ch/metadata/iiif/csg-0730/annotation/csg-0730_000a.json",
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "on": "https://e-codices.ch/metadata/iiif/csg-0730/canvas/csg-0730_000a.json",
+       "resource": {
+        "@id": "https://www.e-codices.ch/iip/csg/csg-0730/csg-0730_000a.jp2/full/full/0/default.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "height": 6496,
+        "width": 4872,
+        "service": {
+         "@context": "http://iiif.io/api/image/2/context.json",
+         "@id": "https://www.e-codices.ch/iip/csg/csg-0730/csg-0730_000a.jp2",
+         "profile": "http://iiif.io/api/image/2/level2.json"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

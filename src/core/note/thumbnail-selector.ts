@@ -1,27 +1,22 @@
 import { buildThumbnailUrl } from "../iiif/image-api.ts";
-import type { IIIFManifest } from "../iiif/types.ts";
+import type { IIIFCanvas, IIIFManifest } from "../iiif/types.ts";
 
-/**
- * Pick a header thumbnail URL for a manifest. Prefers the top-level
- * declared `thumbnail`; otherwise derives one from the first canvas's
- * Image API service at the requested width.
- *
- * Shared by the note builder, the snapshot writer, and the refresh
- * command so they always agree on which URL represents "the" header
- * thumbnail.
- */
-export function pickHeaderThumbnailUrl(
-  manifest: IIIFManifest,
-  width: number,
-): string | undefined {
+/** Header thumbnail: the declared one, else the first canvas. */
+export function pickHeaderThumbnailUrl(manifest: IIIFManifest, width: number): string | undefined {
   if (manifest.thumbnail) return manifest.thumbnail;
-  const firstCanvasService = manifest.canvases[0]?.imageService?.id;
-  if (firstCanvasService) {
-    return buildThumbnailUrl(
-      firstCanvasService,
-      width,
-      manifest.version === "2" ? "2" : "3",
-    );
+  const first = manifest.canvases[0];
+  return first ? canvasThumbnails(first, width)[0] : undefined;
+}
+
+/** Candidate thumbnail addresses, best first; later ones are fallbacks. */
+export function canvasThumbnails(canvas: IIIFCanvas, width: number): string[] {
+  const out: string[] = [];
+  const service = canvas.imageService;
+  if (service && !/level0/i.test(service.profile ?? "")) {
+    const w = canvas.width > 0 ? Math.min(width, canvas.width) : width;
+    out.push(buildThumbnailUrl(service.id, w));
   }
-  return undefined;
+  if (canvas.thumbnail) out.push(canvas.thumbnail);
+  if (canvas.imageUrl) out.push(canvas.imageUrl);
+  return [...new Set(out)];
 }

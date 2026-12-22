@@ -1,103 +1,79 @@
-import type { IIIFManifest } from "../iiif/types.ts";
-import type { ExtractedEmbed } from "./extract.ts";
-import { regionToXywh } from "./image-api-parser.ts";
+import type { Rect } from "../iiif/types.ts";
+import { sha256 } from "../util/hash.ts";
 import {
   WEB_ANNOTATION_CONTEXT,
   type AnnotationPage,
-  type AnnotationTarget,
+  type TextualBody,
   type WebAnnotation,
 } from "./types.ts";
 
-export interface BuildOptions {
+export interface AnnotationInput {
+  /** Stable identifier: exporting twice must give the same one. */
+  id: string;
   manifestUrl: string;
-  /** Optional Annotation `creator` field (URI or display name). */
-  creator?: string;
-  /** Timestamp used for the page id and `created` field. */
-  now?: Date;
-  /** Override for `crypto.randomUUID()` — handy in tests. */
-  uuid?: () => string;
+  canvasId: string;
+  /** Canvas coordinates; null for the whole canvas. */
+  region: Rect | null;
+  comment?: string;
+  transcription?: string;
+  created?: string;
 }
 
-export interface BuildResult {
-  page: AnnotationPage;
-  /** Number of embeds in the note that couldn't be matched to a canvas. */
-  unmatched: number;
-}
-
-/**
- * Build a `AnnotationPage` from a list of extracted IIIF embeds plus
- * the parsed manifest those embeds belong to.
- *
- * Embeds whose Image API service can't be matched to a canvas in the
- * supplied manifest are skipped (and counted, for the user's report).
- * `full` and `square` regions become canvas-scope annotations with
- * no `xywh=` fragment selector.
- */
-export function buildAnnotationPage(
-  embeds: ExtractedEmbed[],
-  manifest: IIIFManifest,
-  opts: BuildOptions,
-): BuildResult {
-  const now = opts.now ?? new Date();
-  const uuid = opts.uuid ?? randomUuid;
-  const items: WebAnnotation[] = [];
-  let unmatched = 0;
-
-  for (const e of embeds) {
-    const canvas = manifest.canvases.find(
-      (c) => c.imageService?.id === e.parts.service,
-    );
-    if (!canvas) {
-      unmatched++;
-      continue;
-    }
-    const target: AnnotationTarget = {
-      type: "SpecificResource",
-      source: canvas.id,
-      partOf: { id: opts.manifestUrl, type: "Manifest" },
-    };
-    const xywh = regionToXywh(e.region);
-    if (xywh) {
-      target.selector = {
-        type: "FragmentSelector",
-        conformsTo: "http://www.w3.org/TR/media-frags/",
-        value: xywh,
-      };
-    }
-
-    const annotation: WebAnnotation = {
-      "@context": WEB_ANNOTATION_CONTEXT,
-      id: `urn:uuid:${uuid()}`,
-      type: "Annotation",
-      motivation: "commenting",
-      created: now.toISOString(),
-      body: {
-        type: "TextualBody",
-        value: e.caption,
-        format: "text/plain",
-      },
-      target,
-    };
-    if (opts.creator && opts.creator.length > 0) annotation.creator = opts.creator;
-    items.push(annotation);
-  }
-
-  const page: AnnotationPage = {
+/** Annotations may come from several manifests: each names its own. */
+export function buildAnnotationPage(pageId: string, inputs: AnnotationInput[]): AnnotationPage {
+  return {
     "@context": WEB_ANNOTATION_CONTEXT,
-    id: `urn:uuid:${uuid()}`,
+    id: pageId,
     type: "AnnotationPage",
-    partOf: { id: opts.manifestUrl, type: "Manifest" },
-    items,
+    items: inputs.map(buildAnnotation),
   };
+}
 
-  return { page, unmatched };
+function buildAnnotation(a: AnnotationInput): WebAnnotation {
+  const body: TextualBody[] = [];
+  if (a.comment) {
+    body.push({ type: "TextualBody", value: a.comment, format: "text/plain", purpose: "commenting" });
+  }
+  if (a.transcription) {
+    body.push({ type: "TextualBody", value: a.transcription, format: "text/plain", purpose: "supplementing" });
+  }
+  return {
+    id: a.id,
+    type: "Annotation",
+    motivation: body.length > 0 ? "commenting" : "highlighting",
+    ...(a.created ? { created: a.created } : {}),
+    ...(body.length > 0 ? { body } : {}),
+    target: {
+      type: "SpecificResource",
+      source: {
+        id: a.canvasId,
+        type: "Canvas",
+        partOf: [{ id: a.manifestUrl, type: "Manifest" }],
+      },
+      ...(a.region
+        ? {
+            selector: {
+              type: "FragmentSelector",
+              conformsTo: "http://www.w3.org/TR/media-frags/",
+              value: formatXywh(a.region),
+            },
+          }
+        : {}),
+    },
+  };
+}
+
+export function formatXywh(r: Rect): string {
+  return `xywh=${r.x},${r.y},${r.w},${r.h}`;
 }
 
 export function serializeAnnotationPage(page: AnnotationPage): string {
   return JSON.stringify(page, null, 2) + "\n";
 }
 
-function randomUuid(): string {
-  // crypto.randomUUID() is available in Node 19+, browsers, and Electron.
-  return (globalThis.crypto as Crypto).randomUUID();
+/** UUID derived from content: the same seed always gives the same id. */
+export async function stableUuid(seed: string): Promise<string> {
+  const h = await sha256(seed);
+  const variant = ((parseInt(h[16]!, 16) & 0x3) | 0x8).toString(16);
+  return `urn:uuid:${h.slice(0, 8)}-${h.slice(8, 12)}-8${h.slice(13, 16)}-${variant}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }

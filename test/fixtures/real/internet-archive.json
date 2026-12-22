@@ -1,0 +1,1250 @@
+{
+ "@context": "http://iiif.io/api/presentation/3/context.json",
+ "behavior": [
+  "paged"
+ ],
+ "homepage": [
+  {
+   "format": "text/html",
+   "id": "https://archive.org/details/platowithenglish04platuoft",
+   "label": {
+    "en": [
+     "Item Page on Internet Archive"
+    ]
+   },
+   "type": "Text"
+  }
+ ],
+ "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/manifest.json",
+ "items": [
+  {
+   "annotations": [
+    {
+     "id": "https://iiif.archive.org/iiif/3/annotations/platowithenglish04platuoft/platowithenglish04platuoft_djvu.xml/1.json",
+     "type": "AnnotationPage"
+    }
+   ],
+   "height": 2358,
+   "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft$0/canvas",
+   "items": [
+    {
+     "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotationPage/0",
+     "items": [
+      {
+       "body": {
+        "format": "image/jpeg",
+        "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0001.jp2/full/max/0/default.jpg",
+        "service": [
+         {
+          "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0001.jp2",
+          "profile": "level2",
+          "type": "ImageService3"
+         }
+        ],
+        "type": "Image"
+       },
+       "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotation/0",
+       "motivation": "painting",
+       "target": "https://iiif.archive.org/iiif/platowithenglish04platuoft$0/canvas",
+       "type": "Annotation"
+      }
+     ],
+     "type": "AnnotationPage"
+    }
+   ],
+   "label": {
+    "none": [
+     "1"
+    ]
+   },
+   "type": "Canvas",
+   "width": 1422
+  },
+  {
+   "annotations": [
+    {
+     "id": "https://iiif.archive.org/iiif/3/annotations/platowithenglish04platuoft/platowithenglish04platuoft_djvu.xml/2.json",
+     "type": "AnnotationPage"
+    }
+   ],
+   "height": 2358,
+   "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft$1/canvas",
+   "items": [
+    {
+     "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotationPage/1",
+     "items": [
+      {
+       "body": {
+        "format": "image/jpeg",
+        "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0002.jp2/full/max/0/default.jpg",
+        "service": [
+         {
+          "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0002.jp2",
+          "profile": "level2",
+          "type": "ImageService3"
+         }
+        ],
+        "type": "Image"
+       },
+       "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotation/1",
+       "motivation": "painting",
+       "target": "https://iiif.archive.org/iiif/platowithenglish04platuoft$1/canvas",
+       "type": "Annotation"
+      }
+     ],
+     "type": "AnnotationPage"
+    }
+   ],
+   "label": {
+    "none": [
+     "2"
+    ]
+   },
+   "type": "Canvas",
+   "width": 1422
+  },
+  {
+   "annotations": [
+    {
+     "id": "https://iiif.archive.org/iiif/3/annotations/platowithenglish04platuoft/platowithenglish04platuoft_djvu.xml/3.json",
+     "type": "AnnotationPage"
+    }
+   ],
+   "height": 2358,
+   "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft$2/canvas",
+   "items": [
+    {
+     "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotationPage/2",
+     "items": [
+      {
+       "body": {
+        "format": "image/jpeg",
+        "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0003.jp2/full/max/0/default.jpg",
+        "service": [
+         {
+          "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0003.jp2",
+          "profile": "level2",
+          "type": "ImageService3"
+         }
+        ],
+        "type": "Image"
+       },
+       "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotation/2",
+       "motivation": "painting",
+       "target": "https://iiif.archive.org/iiif/platowithenglish04platuoft$2/canvas",
+       "type": "Annotation"
+      }
+     ],
+     "type": "AnnotationPage"
+    }
+   ],
+   "label": {
+    "none": [
+     "3"
+    ]
+   },
+   "type": "Canvas",
+   "width": 1422
+  },
+  {
+   "annotations": [
+    {
+     "id": "https://iiif.archive.org/iiif/3/annotations/platowithenglish04platuoft/platowithenglish04platuoft_djvu.xml/4.json",
+     "type": "AnnotationPage"
+    }
+   ],
+   "height": 2358,
+   "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft$3/canvas",
+   "items": [
+    {
+     "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotationPage/3",
+     "items": [
+      {
+       "body": {
+        "format": "image/jpeg",
+        "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0004.jp2/full/max/0/default.jpg",
+        "service": [
+         {
+          "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0004.jp2",
+          "profile": "level2",
+          "type": "ImageService3"
+         }
+        ],
+        "type": "Image"
+       },
+       "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotation/3",
+       "motivation": "painting",
+       "target": "https://iiif.archive.org/iiif/platowithenglish04platuoft$3/canvas",
+       "type": "Annotation"
+      }
+     ],
+     "type": "AnnotationPage"
+    }
+   ],
+   "label": {
+    "none": [
+     "4"
+    ]
+   },
+   "type": "Canvas",
+   "width": 1422
+  },
+  {
+   "annotations": [
+    {
+     "id": "https://iiif.archive.org/iiif/3/annotations/platowithenglish04platuoft/platowithenglish04platuoft_djvu.xml/5.json",
+     "type": "AnnotationPage"
+    }
+   ],
+   "height": 2358,
+   "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft$4/canvas",
+   "items": [
+    {
+     "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotationPage/4",
+     "items": [
+      {
+       "body": {
+        "format": "image/jpeg",
+        "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0005.jp2/full/max/0/default.jpg",
+        "service": [
+         {
+          "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0005.jp2",
+          "profile": "level2",
+          "type": "ImageService3"
+         }
+        ],
+        "type": "Image"
+       },
+       "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotation/4",
+       "motivation": "painting",
+       "target": "https://iiif.archive.org/iiif/platowithenglish04platuoft$4/canvas",
+       "type": "Annotation"
+      }
+     ],
+     "type": "AnnotationPage"
+    }
+   ],
+   "label": {
+    "none": [
+     "5"
+    ]
+   },
+   "type": "Canvas",
+   "width": 1422
+  },
+  {
+   "annotations": [
+    {
+     "id": "https://iiif.archive.org/iiif/3/annotations/platowithenglish04platuoft/platowithenglish04platuoft_djvu.xml/6.json",
+     "type": "AnnotationPage"
+    }
+   ],
+   "height": 2358,
+   "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft$5/canvas",
+   "items": [
+    {
+     "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotationPage/5",
+     "items": [
+      {
+       "body": {
+        "format": "image/jpeg",
+        "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0006.jp2/full/max/0/default.jpg",
+        "service": [
+         {
+          "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0006.jp2",
+          "profile": "level2",
+          "type": "ImageService3"
+         }
+        ],
+        "type": "Image"
+       },
+       "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotation/5",
+       "motivation": "painting",
+       "target": "https://iiif.archive.org/iiif/platowithenglish04platuoft$5/canvas",
+       "type": "Annotation"
+      }
+     ],
+     "type": "AnnotationPage"
+    }
+   ],
+   "label": {
+    "none": [
+     "6"
+    ]
+   },
+   "type": "Canvas",
+   "width": 1422
+  },
+  {
+   "annotations": [
+    {
+     "id": "https://iiif.archive.org/iiif/3/annotations/platowithenglish04platuoft/platowithenglish04platuoft_djvu.xml/7.json",
+     "type": "AnnotationPage"
+    }
+   ],
+   "height": 2358,
+   "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft$6/canvas",
+   "items": [
+    {
+     "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotationPage/6",
+     "items": [
+      {
+       "body": {
+        "format": "image/jpeg",
+        "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0007.jp2/full/max/0/default.jpg",
+        "service": [
+         {
+          "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0007.jp2",
+          "profile": "level2",
+          "type": "ImageService3"
+         }
+        ],
+        "type": "Image"
+       },
+       "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotation/6",
+       "motivation": "painting",
+       "target": "https://iiif.archive.org/iiif/platowithenglish04platuoft$6/canvas",
+       "type": "Annotation"
+      }
+     ],
+     "type": "AnnotationPage"
+    }
+   ],
+   "label": {
+    "none": [
+     "7"
+    ]
+   },
+   "type": "Canvas",
+   "width": 1422
+  },
+  {
+   "annotations": [
+    {
+     "id": "https://iiif.archive.org/iiif/3/annotations/platowithenglish04platuoft/platowithenglish04platuoft_djvu.xml/8.json",
+     "type": "AnnotationPage"
+    }
+   ],
+   "height": 2358,
+   "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft$7/canvas",
+   "items": [
+    {
+     "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotationPage/7",
+     "items": [
+      {
+       "body": {
+        "format": "image/jpeg",
+        "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0008.jp2/full/max/0/default.jpg",
+        "service": [
+         {
+          "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0008.jp2",
+          "profile": "level2",
+          "type": "ImageService3"
+         }
+        ],
+        "type": "Image"
+       },
+       "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotation/7",
+       "motivation": "painting",
+       "target": "https://iiif.archive.org/iiif/platowithenglish04platuoft$7/canvas",
+       "type": "Annotation"
+      }
+     ],
+     "type": "AnnotationPage"
+    }
+   ],
+   "label": {
+    "none": [
+     "8"
+    ]
+   },
+   "type": "Canvas",
+   "width": 1422
+  },
+  {
+   "annotations": [
+    {
+     "id": "https://iiif.archive.org/iiif/3/annotations/platowithenglish04platuoft/platowithenglish04platuoft_djvu.xml/9.json",
+     "type": "AnnotationPage"
+    }
+   ],
+   "height": 2358,
+   "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft$8/canvas",
+   "items": [
+    {
+     "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotationPage/8",
+     "items": [
+      {
+       "body": {
+        "format": "image/jpeg",
+        "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0009.jp2/full/max/0/default.jpg",
+        "service": [
+         {
+          "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0009.jp2",
+          "profile": "level2",
+          "type": "ImageService3"
+         }
+        ],
+        "type": "Image"
+       },
+       "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotation/8",
+       "motivation": "painting",
+       "target": "https://iiif.archive.org/iiif/platowithenglish04platuoft$8/canvas",
+       "type": "Annotation"
+      }
+     ],
+     "type": "AnnotationPage"
+    }
+   ],
+   "label": {
+    "none": [
+     "9"
+    ]
+   },
+   "type": "Canvas",
+   "width": 1422
+  },
+  {
+   "annotations": [
+    {
+     "id": "https://iiif.archive.org/iiif/3/annotations/platowithenglish04platuoft/platowithenglish04platuoft_djvu.xml/10.json",
+     "type": "AnnotationPage"
+    }
+   ],
+   "height": 2366,
+   "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft$9/canvas",
+   "items": [
+    {
+     "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotationPage/9",
+     "items": [
+      {
+       "body": {
+        "format": "image/jpeg",
+        "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0010.jp2/full/max/0/default.jpg",
+        "service": [
+         {
+          "id": "https://iiif.archive.org/image/iiif/3/platowithenglish04platuoft%2Fplatowithenglish04platuoft_jp2.zip%2Fplatowithenglish04platuoft_jp2%2Fplatowithenglish04platuoft_0010.jp2",
+          "profile": "level2",
+          "type": "ImageService3"
+         }
+        ],
+        "type": "Image"
+       },
+       "id": "https://iiif.archive.org/iiif/platowithenglish04platuoft/annotation/9",
+       "motivation": "painting",
+       "target": "https://iiif.archive.org/iiif/platowithenglish04platuoft$9/canvas",
+       "type": "Annotation"
+      }
+     ],
+     "type": "AnnotationPage"
+    }
+   ],
+   "label": {
+    "none": [
+     "10"
+    ]
+   },
+   "type": "Canvas",
+   "width": 1508
+  }
+ ],
+ "label": {
+  "none": [
+   "Plato, with an English translation"
+  ]
+ },
+ "metadata": [
+  {
+   "label": {
+    "none": [
+     "title"
+    ]
+   },
+   "value": {
+    "none": [
+     "Plato, with an English translation"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "volume"
+    ]
+   },
+   "value": {
+    "none": [
+     "4"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "creator"
+    ]
+   },
+   "value": {
+    "none": [
+     "Plato",
+     "Fowler, Harold North, 1859-1955",
+     "Lamb, W. R. M. (Walter Rangeley Maitland), b. 1882",
+     "Bury, Robert Gregg, b. 1869"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "date"
+    ]
+   },
+   "value": {
+    "none": [
+     "1914"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "language"
+    ]
+   },
+   "value": {
+    "none": [
+     "eng"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "possible-copyright-status"
+    ]
+   },
+   "value": {
+    "none": [
+     "NOT_IN_COPYRIGHT"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "sponsor"
+    ]
+   },
+   "value": {
+    "none": [
+     "Andrew W. Mellon Foundation"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "contributor"
+    ]
+   },
+   "value": {
+    "none": [
+     "Pratt - University of Toronto"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "scanningcenter"
+    ]
+   },
+   "value": {
+    "none": [
+     "uoft"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "mediatype"
+    ]
+   },
+   "value": {
+    "none": [
+     "texts"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "collection"
+    ]
+   },
+   "value": {
+    "none": [
+     "pratt",
+     "toronto",
+     "university_of_toronto"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "call_number"
+    ]
+   },
+   "value": {
+    "none": [
+     "AIE-8430"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "updatedate"
+    ]
+   },
+   "value": {
+    "none": [
+     "2008-10-23 15:22:48"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "updater"
+    ]
+   },
+   "value": {
+    "none": [
+     "andrea@archive.org"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "identifier"
+    ]
+   },
+   "value": {
+    "none": [
+     "platowithenglish04platuoft"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "addeddate"
+    ]
+   },
+   "value": {
+    "none": [
+     "2008-10-23 15:22:50"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "ppi"
+    ]
+   },
+   "value": {
+    "none": [
+     "400"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "lcamid"
+    ]
+   },
+   "value": {
+    "none": [
+     "332906"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "rcamid"
+    ]
+   },
+   "value": {
+    "none": [
+     "319916"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "camera"
+    ]
+   },
+   "value": {
+    "none": [
+     "1Ds"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "operator"
+    ]
+   },
+   "value": {
+    "none": [
+     "scanner-mark-turnbull@archive.org"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "scanner"
+    ]
+   },
+   "value": {
+    "none": [
+     "iasw8"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "scandate"
+    ]
+   },
+   "value": {
+    "none": [
+     "20081024191021"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "foldoutcount"
+    ]
+   },
+   "value": {
+    "none": [
+     "0"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "identifier-access"
+    ]
+   },
+   "value": {
+    "none": [
+     "http://www.archive.org/details/platowithenglish04platuoft"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "identifier-ark"
+    ]
+   },
+   "value": {
+    "none": [
+     "ark:/13960/t1mg7w60k"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "scanfactors"
+    ]
+   },
+   "value": {
+    "none": [
+     "8"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "repub_state"
+    ]
+   },
+   "value": {
+    "none": [
+     "4"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "sponsordate"
+    ]
+   },
+   "value": {
+    "none": [
+     "20081031"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "external-identifier"
+    ]
+   },
+   "value": {
+    "none": [
+     "urn:oclc:record:848014286"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "filesxml"
+    ]
+   },
+   "value": {
+    "none": [
+     "Fri Dec 25 18:34:58 UTC 2020",
+     "Fri Jan 1 1:28:41 UTC 2021"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "page_number_confidence"
+    ]
+   },
+   "value": {
+    "none": [
+     "99"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "associated-names"
+    ]
+   },
+   "value": {
+    "none": [
+     "Fowler, Harold North, 1859-1955; Lamb, W. R. M. (Walter Rangeley Maitland), b. 1882; Bury, Robert Gregg, b. 1869"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "bookplateleaf"
+    ]
+   },
+   "value": {
+    "none": [
+     "0004"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "ocr"
+    ]
+   },
+   "value": {
+    "none": [
+     "tesseract 5.0.0-1-g862e"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "ocr_parameters"
+    ]
+   },
+   "value": {
+    "none": [
+     "-l eng"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "ocr_module_version"
+    ]
+   },
+   "value": {
+    "none": [
+     "0.0.15"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "ocr_detected_script"
+    ]
+   },
+   "value": {
+    "none": [
+     "Latin"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "ocr_detected_script_conf"
+    ]
+   },
+   "value": {
+    "none": [
+     "1.0000"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "ocr_detected_lang"
+    ]
+   },
+   "value": {
+    "none": [
+     "en"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "ocr_detected_lang_conf"
+    ]
+   },
+   "value": {
+    "none": [
+     "1.0000"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "pdf_module_version"
+    ]
+   },
+   "value": {
+    "none": [
+     "0.0.18"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "openlibrary_work"
+    ]
+   },
+   "value": {
+    "none": [
+     "OL51890W"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "openlibrary_edition"
+    ]
+   },
+   "value": {
+    "none": [
+     "OL49198476M"
+    ]
+   }
+  },
+  {
+   "label": {
+    "none": [
+     "page_number_module_version"
+    ]
+   },
+   "value": {
+    "none": [
+     "1.0.5"
+    ]
+   }
+  }
+ ],
+ "partOf": [
+  {
+   "id": "https://iiif.archive.org/iiif/pratt/collection.json",
+   "type": "Collection"
+  },
+  {
+   "id": "https://iiif.archive.org/iiif/toronto/collection.json",
+   "type": "Collection"
+  },
+  {
+   "id": "https://iiif.archive.org/iiif/university_of_toronto/collection.json",
+   "type": "Collection"
+  }
+ ],
+ "provider": [
+  {
+   "homepage": [
+    {
+     "format": "text/html",
+     "id": "https://archive.org",
+     "label": {
+      "en": [
+       "Internet Archive Homepage"
+      ]
+     },
+     "type": "Text"
+    }
+   ],
+   "id": "https://archive.org",
+   "label": {
+    "en": [
+     "The Internet Archive"
+    ]
+   },
+   "logo": [
+    {
+     "format": "image/png",
+     "height": 79,
+     "id": "https://archive.org/images/glogo.png",
+     "type": "Image",
+     "width": 79
+    }
+   ],
+   "type": "Agent"
+  }
+ ],
+ "rendering": [
+  {
+   "format": "application/pdf",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft.pdf",
+   "label": {
+    "en": [
+     "Text PDF"
+    ]
+   },
+   "type": "Text"
+  },
+  {
+   "format": "application/x-bittorrent",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_archive.torrent",
+   "label": {
+    "en": [
+     "Archive BitTorrent"
+    ]
+   },
+   "type": "Dataset"
+  },
+  {
+   "format": "application/gzip",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_chocr.html.gz",
+   "label": {
+    "en": [
+     "chOCR"
+    ]
+   },
+   "type": "Text"
+  },
+  {
+   "format": "text/plain",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_djvu.txt",
+   "label": {
+    "en": [
+     "DjVuTXT"
+    ]
+   },
+   "type": "Text"
+  },
+  {
+   "format": "application/xml",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_djvu.xml",
+   "label": {
+    "en": [
+     "Djvu XML"
+    ]
+   },
+   "type": "Dataset"
+  },
+  {
+   "format": "text/html",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_hocr.html",
+   "label": {
+    "en": [
+     "hOCR"
+    ]
+   },
+   "type": "Text"
+  },
+  {
+   "format": "application/gzip",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_hocr_searchtext.txt.gz",
+   "label": {
+    "en": [
+     "OCR Search Text"
+    ]
+   },
+   "type": "Text"
+  },
+  {
+   "format": "application/zip",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_jp2.zip",
+   "label": {
+    "en": [
+     "Single Page Processed JP2 ZIP"
+    ]
+   },
+   "type": "Image"
+  }
+ ],
+ "seeAlso": [
+  {
+   "format": "application/json",
+   "id": "https://archive.org/metadata/platowithenglish04platuoft",
+   "label": {
+    "en": [
+     "Item Metadata"
+    ]
+   },
+   "type": "Metadata"
+  },
+  {
+   "format": "text/plain",
+   "id": "https://archive.org/download/platowithenglish04platuoft/_cloth_detection.log",
+   "label": {
+    "en": [
+     "Cloth Cover Detection Log"
+    ]
+   },
+   "type": "Text"
+  },
+  {
+   "format": "application/xml",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_dc.xml",
+   "label": {
+    "en": [
+     "Dublin Core"
+    ]
+   },
+   "type": "Dataset"
+  },
+  {
+   "format": "application/json",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_hocr_pageindex.json.gz",
+   "label": {
+    "en": [
+     "OCR Page Index"
+    ]
+   },
+   "type": "Dataset"
+  },
+  {
+   "format": "application/xml",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_marc.xml",
+   "label": {
+    "en": [
+     "MARC"
+    ]
+   },
+   "type": "Dataset"
+  },
+  {
+   "format": "application/marc",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_meta.mrc",
+   "label": {
+    "en": [
+     "MARC Binary"
+    ]
+   },
+   "type": "Dataset"
+  },
+  {
+   "format": "application/xml",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_metasource.xml",
+   "label": {
+    "en": [
+     "MARC Source"
+    ]
+   },
+   "type": "Dataset"
+  },
+  {
+   "format": "application/json",
+   "id": "https://archive.org/download/platowithenglish04platuoft/platowithenglish04platuoft_page_numbers.json",
+   "label": {
+    "en": [
+     "Page Numbers JSON"
+    ]
+   },
+   "type": "Dataset"
+  }
+ ],
+ "service": [
+  {
+   "@context": "http://iiif.io/api/search/1/context.json",
+   "@id": "https://iiif.archive.org/iiif/search/platowithenglish04platuoft",
+   "@type": "SearchService1",
+   "profile": "http://iiif.io/api/search/1/search"
+  }
+ ],
+ "summary": {
+  "none": [
+   "Translators: v.1-3, 6, H.N. Fowler; v. 3, 4, 5, 8, W.R.M. Lamb; v. 7, 9, 10, R.G. Bury",
+   "Greek and English on opposite pages",
+   "Bibliography: v. 1, p. xx",
+   "v. 1. Euthyphro. Apology. Crito. Phaedo. Phaedrus -- v. 2. Theaetetus. Sophist -- v. 3. The Statesman. Philebus. Ion -- v. 5. Lysis. Symposium. Gorgias -- v. 6. Cratylus. Parmenides. Greater Hippias. Lesser Hippias -- v. 7. Timaeus. Critias. Cleitophon. Menexenus. Epistles -- v. 8. Charmides. Alcibiades I and II. Hipparchus. The lovers. Theages. Minos. Epinomis -- v. 9. Laws (2 pts.)",
+   "28 35"
+  ]
+ },
+ "thumbnail": [
+  {
+   "format": "image/jpeg",
+   "height": 298,
+   "id": "https://iiif.archive.org/image/iiif/2/platowithenglish04platuoft%2f__ia_thumb.jpg/full/180,/0/default.jpg",
+   "service": [
+    {
+     "@id": "https://iiif.archive.org/image/iiif/2/platowithenglish04platuoft%2F__ia_thumb.jpg",
+     "@type": "ImageService2",
+     "format": "image/jpeg",
+     "profile": "http://iiif.io/api/image/2/level2.json"
+    }
+   ],
+   "type": "Image",
+   "width": 180
+  }
+ ],
+ "type": "Manifest",
+ "viewingDirection": "left-to-right"
+}

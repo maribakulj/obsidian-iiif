@@ -1,6 +1,10 @@
-import { App, PluginSettingTab, Setting } from "obsidian";
+import { type App, PluginSettingTab, Setting } from "obsidian";
+import { PRESETS, templateIsValid } from "../core/viewer/presets.ts";
+import type { ViewerKind } from "../core/viewer/types.ts";
 import type IIIFPlugin from "../main.ts";
-import { DEFAULT_SETTINGS } from "./types.ts";
+import { DEFAULT_SETTINGS, type IIIFSettings } from "./types.ts";
+
+type KeysOf<T> = { [K in keyof IIIFSettings]: IIIFSettings[K] extends T ? K : never }[keyof IIIFSettings];
 
 export class IIIFSettingsTab extends PluginSettingTab {
   constructor(app: App, private readonly plugin: IIIFPlugin) {
@@ -8,202 +12,139 @@ export class IIIFSettingsTab extends PluginSettingTab {
   }
 
   display(): void {
-    const { containerEl } = this;
-    containerEl.empty();
-    containerEl.createEl("h2", { text: "IIIF Research Companion" });
+    this.containerEl.empty();
 
-    new Setting(containerEl)
-      .setName("Import folder")
-      .setDesc("Folder under your vault root where imported manifests are saved.")
-      .addText((t) =>
-        t
-          .setPlaceholder(DEFAULT_SETTINGS.folder)
-          .setValue(this.plugin.settings.folder)
-          .onChange(async (v) => {
-            this.plugin.settings.folder = v.trim() || DEFAULT_SETTINGS.folder;
-            await this.plugin.saveSettings();
-          }),
-      );
-
-    new Setting(containerEl)
-      .setName("Filename template")
-      .setDesc("Supports {{label}}, {{id}}, {{version}}.")
-      .addText((t) =>
-        t
-          .setPlaceholder(DEFAULT_SETTINGS.filenameTemplate)
-          .setValue(this.plugin.settings.filenameTemplate)
-          .onChange(async (v) => {
-            this.plugin.settings.filenameTemplate = v.trim() || DEFAULT_SETTINGS.filenameTemplate;
-            await this.plugin.saveSettings();
-          }),
-      );
-
-    new Setting(containerEl)
-      .setName("Preferred languages")
-      .setDesc("Comma-separated BCP-47 tags, in order of preference (e.g. fr, en, la).")
-      .addText((t) =>
-        t
-          .setPlaceholder("en")
-          .setValue(this.plugin.settings.preferredLanguages.join(", "))
-          .onChange(async (v) => {
-            const langs = v
-              .split(",")
-              .map((s) => s.trim())
-              .filter((s) => s.length > 0);
-            this.plugin.settings.preferredLanguages = langs.length > 0 ? langs : DEFAULT_SETTINGS.preferredLanguages;
-            await this.plugin.saveSettings();
-          }),
-      );
-
-    new Setting(containerEl)
-      .setName("Open note after import")
-      .addToggle((t) =>
-        t.setValue(this.plugin.settings.openAfterImport).onChange(async (v) => {
-          this.plugin.settings.openAfterImport = v;
-          await this.plugin.saveSettings();
+    this.text("folder", "Import folder", "Where the notes of imported manifests are saved.");
+    this.text("filenameTemplate", "File name template", "Supports {{label}}, {{id}} and {{version}}.");
+    this.row(
+      "Preferred languages",
+      "Language tags separated by commas, in order of preference (e.g. fr, en, la).",
+    ).addText((t) =>
+      t
+        .setPlaceholder("en")
+        .setValue(this.settings.preferredLanguages.join(", "))
+        .onChange((v) => {
+          const langs = v.split(",").map((s) => s.trim()).filter(Boolean);
+          this.settings.preferredLanguages = langs.length > 0 ? langs : DEFAULT_SETTINGS.preferredLanguages;
+          return this.plugin.saveSettings();
         }),
-      );
+    );
+    this.toggle("openAfterImport", "Open the note after import", "");
+    this.number("thumbnailWidth", "Header thumbnail width", "In pixels.", 1);
+    this.toggle("insertCanvasTable", "Canvas table", "List the canvases in imported notes.");
+    this.number("maxCanvasesInTable", "Max canvases in table", "Keeps long volumes readable.", 1);
 
-    new Setting(containerEl)
-      .setName("Header thumbnail width")
-      .setDesc("Pixel width requested via the IIIF Image API for the embedded header thumbnail.")
-      .addText((t) =>
-        t
-          .setPlaceholder(String(DEFAULT_SETTINGS.thumbnailWidth))
-          .setValue(String(this.plugin.settings.thumbnailWidth))
-          .onChange(async (v) => {
-            const n = parseInt(v, 10);
-            this.plugin.settings.thumbnailWidth = Number.isFinite(n) && n > 0 ? n : DEFAULT_SETTINGS.thumbnailWidth;
-            await this.plugin.saveSettings();
-          }),
-      );
+    this.heading("Images");
+    this.number(
+      "regionPickerDisplayWidth",
+      "Picker display width",
+      "Width in pixels of the picture you draw on. Larger is more precise and slower.",
+      200,
+    );
+    this.number(
+      "regionInsertWidth",
+      "Inserted image width",
+      "Width in pixels of images inserted in notes. Never more than the server allows.",
+      50,
+    );
 
-    new Setting(containerEl)
-      .setName("Render canvas table")
-      .setDesc("Include a table listing each canvas in the imported note body.")
-      .addToggle((t) =>
-        t.setValue(this.plugin.settings.insertCanvasTable).onChange(async (v) => {
-          this.plugin.settings.insertCanvasTable = v;
+    this.heading("Local copies");
+    this.toggle(
+      "snapshotThumbnails",
+      "Copy the header thumbnail",
+      "Save the thumbnail in the vault, so that it still shows if the institution moves its images.",
+    );
+    this.text("snapshotAttachmentFolder", "Image folder", "Where copied images are saved.");
+    this.text(
+      "manifestFolder",
+      "Manifest folder",
+      "Every imported manifest is kept here as received. The refresh command compares with this copy.",
+    );
+
+    this.heading("External viewer");
+    this.row("Viewer", "Used by the “Open in viewer” commands.").addDropdown((d) => {
+      for (const p of Object.values(PRESETS)) d.addOption(p.kind, p.label);
+      d.addOption("custom", "Custom address")
+        .setValue(this.settings.externalViewer)
+        .onChange(async (v) => {
+          this.settings.externalViewer = v as ViewerKind;
           await this.plugin.saveSettings();
+          this.display();
+        });
+    });
+    if (this.settings.externalViewer === "custom") {
+      const desc = "Must contain {url}, replaced by the address of the manifest.";
+      const row = this.row("Viewer address", desc);
+      const check = (v: string): void => {
+        const ok = templateIsValid(v);
+        row.setDesc(ok ? desc : `${desc} The current value does not.`);
+        row.descEl.toggleClass("iiif-error", !ok);
+      };
+      row.addText((t) =>
+        t
+          .setPlaceholder("https://viewer.example.org/?manifest={url}")
+          .setValue(this.settings.customViewerUrlTemplate)
+          .onChange((v) => {
+            this.settings.customViewerUrlTemplate = v.trim();
+            check(v);
+            return this.plugin.saveSettings();
+          }),
+      );
+      check(this.settings.customViewerUrlTemplate);
+    }
+
+    this.heading("Transcripts");
+    this.number("transcriptMaxChars", "Maximum length", "In characters. 0 means no limit.", 0);
+  }
+
+  private get settings(): IIIFSettings {
+    return this.plugin.settings;
+  }
+
+  private heading(name: string): void {
+    new Setting(this.containerEl).setName(name).setHeading();
+  }
+
+  private row(name: string, desc: string): Setting {
+    return new Setting(this.containerEl).setName(name).setDesc(desc);
+  }
+
+  private text(
+    key: Exclude<KeysOf<string>, "externalViewer">,
+    name: string,
+    desc: string,
+  ): void {
+    this.row(name, desc).addText((t) =>
+      t
+        .setPlaceholder(DEFAULT_SETTINGS[key])
+        .setValue(this.settings[key])
+        .onChange((v) => {
+          this.settings[key] = v.trim() || DEFAULT_SETTINGS[key];
+          return this.plugin.saveSettings();
         }),
-      );
+    );
+  }
 
-    new Setting(containerEl)
-      .setName("Max canvases in table")
-      .setDesc("Cap the number of rows in the canvas table to keep notes readable.")
-      .addText((t) =>
-        t
-          .setPlaceholder(String(DEFAULT_SETTINGS.maxCanvasesInTable))
-          .setValue(String(this.plugin.settings.maxCanvasesInTable))
-          .onChange(async (v) => {
-            const n = parseInt(v, 10);
-            this.plugin.settings.maxCanvasesInTable = Number.isFinite(n) && n > 0 ? n : DEFAULT_SETTINGS.maxCanvasesInTable;
-            await this.plugin.saveSettings();
-          }),
-      );
+  private number(key: KeysOf<number>, name: string, desc: string, min: number): void {
+    this.row(name, desc).addText((t) => {
+      t.inputEl.type = "number";
+      t.inputEl.min = String(min);
+      t.setPlaceholder(String(DEFAULT_SETTINGS[key]))
+        .setValue(String(this.settings[key]))
+        .onChange((v) => {
+          const n = parseInt(v, 10);
+          this.settings[key] = Number.isFinite(n) && n >= min ? n : DEFAULT_SETTINGS[key];
+          return this.plugin.saveSettings();
+        });
+    });
+  }
 
-    containerEl.createEl("h3", { text: "Region picker" });
-
-    new Setting(containerEl)
-      .setName("Picker display width")
-      .setDesc("Pixel width requested when rendering a canvas for region selection. Larger = finer precision, slower to load.")
-      .addText((t) =>
-        t
-          .setPlaceholder(String(DEFAULT_SETTINGS.regionPickerDisplayWidth))
-          .setValue(String(this.plugin.settings.regionPickerDisplayWidth))
-          .onChange(async (v) => {
-            const n = parseInt(v, 10);
-            this.plugin.settings.regionPickerDisplayWidth = Number.isFinite(n) && n > 0 ? n : DEFAULT_SETTINGS.regionPickerDisplayWidth;
-            await this.plugin.saveSettings();
-          }),
-      );
-
-    new Setting(containerEl)
-      .setName("Inserted region width")
-      .setDesc("Pixel width baked into the Image API URL when a region is inserted into a note.")
-      .addText((t) =>
-        t
-          .setPlaceholder(String(DEFAULT_SETTINGS.regionInsertWidth))
-          .setValue(String(this.plugin.settings.regionInsertWidth))
-          .onChange(async (v) => {
-            const n = parseInt(v, 10);
-            this.plugin.settings.regionInsertWidth = Number.isFinite(n) && n > 0 ? n : DEFAULT_SETTINGS.regionInsertWidth;
-            await this.plugin.saveSettings();
-          }),
-      );
-
-    containerEl.createEl("h3", { text: "External viewer" });
-
-    new Setting(containerEl)
-      .setName("Viewer used by 'Open in viewer' commands")
-      .addDropdown((d) =>
-        d
-          .addOptions({
-            mirador: "Mirador",
-            universal: "Universal Viewer",
-            custom: "Custom URL template",
-          })
-          .setValue(this.plugin.settings.externalViewer)
-          .onChange(async (v) => {
-            this.plugin.settings.externalViewer = v as typeof this.plugin.settings.externalViewer;
-            await this.plugin.saveSettings();
-          }),
-      );
-
-    new Setting(containerEl)
-      .setName("Custom viewer URL template")
-      .setDesc("Used only when the Custom option is selected. Must contain a `{url}` placeholder for the manifest URL.")
-      .addText((t) =>
-        t
-          .setPlaceholder("https://my-viewer.example.org/?manifest={url}")
-          .setValue(this.plugin.settings.customViewerUrlTemplate)
-          .onChange(async (v) => {
-            this.plugin.settings.customViewerUrlTemplate = v.trim();
-            await this.plugin.saveSettings();
-          }),
-      );
-
-    containerEl.createEl("h3", { text: "Snapshots" });
-
-    new Setting(containerEl)
-      .setName("Snapshot header thumbnail to vault")
-      .setDesc(
-        "At import time, download the manifest's header thumbnail and save it as a vault attachment. The note embeds the local copy instead of the remote URL, so notes keep their visual identity even if the institution reorganizes its URLs.",
-      )
-      .addToggle((t) =>
-        t.setValue(this.plugin.settings.snapshotThumbnails).onChange(async (v) => {
-          this.plugin.settings.snapshotThumbnails = v;
-          await this.plugin.saveSettings();
-        }),
-      );
-
-    new Setting(containerEl)
-      .setName("Snapshot attachment folder")
-      .setDesc("Folder (relative to vault root) where snapshot thumbnails are written.")
-      .addText((t) =>
-        t
-          .setPlaceholder(DEFAULT_SETTINGS.snapshotAttachmentFolder)
-          .setValue(this.plugin.settings.snapshotAttachmentFolder)
-          .onChange(async (v) => {
-            this.plugin.settings.snapshotAttachmentFolder = v.trim() || DEFAULT_SETTINGS.snapshotAttachmentFolder;
-            await this.plugin.saveSettings();
-          }),
-      );
-
-    containerEl.createEl("h3", { text: "Transcripts" });
-
-    new Setting(containerEl)
-      .setName("Transcript truncation (chars)")
-      .setDesc("Transcripts larger than this many characters are truncated when inserted. Set to 0 for no limit.")
-      .addText((t) =>
-        t
-          .setPlaceholder(String(DEFAULT_SETTINGS.transcriptMaxChars))
-          .setValue(String(this.plugin.settings.transcriptMaxChars))
-          .onChange(async (v) => {
-            const n = parseInt(v, 10);
-            this.plugin.settings.transcriptMaxChars = Number.isFinite(n) && n >= 0 ? n : DEFAULT_SETTINGS.transcriptMaxChars;
-            await this.plugin.saveSettings();
-          }),
-      );
+  private toggle(key: KeysOf<boolean>, name: string, desc: string): void {
+    this.row(name, desc).addToggle((t) =>
+      t.setValue(this.settings[key]).onChange((v) => {
+        this.settings[key] = v;
+        return this.plugin.saveSettings();
+      }),
+    );
   }
 }

@@ -2,7 +2,6 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildImageUrl,
-  buildRegionUrl,
   buildThumbnailUrl,
 } from "../../src/core/iiif/image-api.ts";
 
@@ -209,20 +208,6 @@ describe("convenience helpers", () => {
     assert.equal(
       buildThumbnailUrl(SVC, 200),
       `${SVC}/full/200,/0/default.jpg`,
-    );
-  });
-
-  it("buildRegionUrl with displayWidth", () => {
-    assert.equal(
-      buildRegionUrl(SVC, { x: 10, y: 20, w: 300, h: 400 }, 150),
-      `${SVC}/10,20,300,400/150,/0/default.jpg`,
-    );
-  });
-
-  it("buildRegionUrl without displayWidth uses max", () => {
-    assert.equal(
-      buildRegionUrl(SVC, { x: 10, y: 20, w: 300, h: 400 }),
-      `${SVC}/10,20,300,400/max/0/default.jpg`,
     );
   });
 });

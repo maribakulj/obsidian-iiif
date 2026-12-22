@@ -1,235 +1,118 @@
-# IIIF Research Companion for Obsidian
+# IIIF++
 
-Import IIIF manifests, clip image regions, ingest transcripts, and weave
-patrimonial digital objects into your vault — an Obsidian-native bridge
-to the IIIF ecosystem.
+IIIF++ brings digitized manuscripts, prints, maps and archives into
+[Obsidian](https://obsidian.md). Give it the address of a
+[IIIF](https://iiif.io) manifest and it writes a note about the object,
+lets you cut out the passage you are studying, and keeps a copy of what the
+institution said that day.
 
-> **Status** — v1.0. Stable, tested (260+ unit tests), and ready for
-> scholarly use.
+It is not a viewer. For deep zoom it opens the object in Mirador, Universal
+Viewer, Theseus or a viewer of your own.
 
-## Why?
-
-Obsidian is excellent for *linking* and *indexing*, not for rendering
-tiled image viewers. This plugin does **not** try to replace Mirador or
-Universal Viewer. Instead, it makes IIIF objects first-class citizens
-in your vault — think *Zotero for patrimonial visual objects*, not
-*Mirador in Obsidian*.
-
-If you're a historian, manuscript scholar, art historian, archivist, or
-digital humanist and you take notes on IIIF-hosted objects, this plugin
-is for you.
-
-## Features
-
-- 📥 **Import a manifest URL** → structured note with Dataview-friendly
-  frontmatter, embedded thumbnail, metadata table, and canvas listing.
-- 🧭 **Import a IIIF collection** → one note per manifest plus a linked
-  index for the whole corpus, all in parallel.
-- ✂️ **Clip a region** → drag-rectangle picker renders a canvas via the
-  Image API; on release you get a Markdown embed pointing at the exact
-  cropped region.
-- 🖼️ **Browse canvases** → paginated, searchable thumbnail grid with
-  multi-select for batch inserts (useful on 400-folio manuscripts).
-- 📜 **Ingest transcripts** → detects ALTO XML, hOCR, and plain-text
-  `seeAlso` resources and inserts a clean-text section.
-- 💾 **Snapshot thumbnails to the vault** (opt-in) so notes keep their
-  visual identity even if the institution reorganizes its URLs.
-- 🔄 **Refresh manifests** with a structured diff against the stored
-  frontmatter — the note body is never mutated.
-- 🚀 **Hand off to Mirador / UV** when you need the full viewer
-  experience; custom URL templates work for self-hosted instances.
-- 🔁 **W3C Web Annotations round-trip** — export embeds as an
-  interoperable `AnnotationPage`, import Web Annotation documents back
-  as Markdown embeds.
-- 🏷️ **Canonicalized metadata** — multi-lingual labels (Lieu / Place,
-  Cote / Shelfmark, Créateur / Author, …) mapped onto a small set of
-  frontmatter keys for Dataview corpus queries.
+> **Status.** Young software. It is tested automatically against documents
+> from thirteen institutions, but few people have used it for real work yet.
+> Reports are welcome in the
+> [issues](https://github.com/maribakulj/obsidian-iiif/issues).
 
 ## Install
 
-### From the Obsidian community plugins browser (recommended)
+IIIF++ is not in the community plugin list yet.
 
-> Once the plugin is accepted in the registry (submission in progress):
-
-1. In Obsidian: **Settings → Community plugins → Browse**.
-2. Search for **IIIF Research Companion**.
-3. Install and enable.
-
-### From a GitHub release
-
-1. Download `manifest.json`, `main.js`, and `styles.css` from the
+1. Download `main.js`, `manifest.json` and `styles.css` from the
    [latest release](https://github.com/maribakulj/obsidian-iiif/releases/latest).
-2. Copy them into
-   `<your-vault>/.obsidian/plugins/obsidian-iiif/`
-   (create the folder if needed).
-3. Restart Obsidian and enable the plugin under
-   **Settings → Community plugins**.
+2. Put them in `<your vault>/.obsidian/plugins/iiif-plus-plus/`.
+3. Restart Obsidian and enable **IIIF++** under *Settings → Community plugins*.
 
-### Via BRAT (for pre-release testing)
+With [BRAT](https://github.com/TfTHacker/obsidian42-brat), add the repository
+`maribakulj/obsidian-iiif`.
 
-1. Install [BRAT](https://github.com/TfTHacker/obsidian42-brat) from the
-   community plugins registry.
-2. In BRAT's settings, add `maribakulj/obsidian-iiif` as a beta plugin.
+**Coming from version 1.0.0?** The plugin changed identifier. Install it in the
+new folder, copy `data.json` from `plugins/obsidian-iiif/` to keep your
+settings, then remove the old folder and set your hotkeys again. Your notes
+need no change.
 
-## Quickstart
+## First steps
 
-Open the command palette (Ctrl/Cmd-P) and run **IIIF: Import IIIF
-manifest from URL**. Paste any public IIIF Presentation API v2 or v3
-manifest URL — for example a Gallica (BnF), Bodleian, Library of
-Congress, e-codices, or Wellcome Collection manifest. Within seconds
-you'll have a richly structured note in your vault.
-
-Then, in any note with an `iiif_manifest` frontmatter field, run
-**IIIF: Insert IIIF region** and drag to crop a detail.
+1. Find a manifest. Most digital libraries have a IIIF logo or a “IIIF
+   manifest” link next to the object.
+2. Open the command palette and run **IIIF++: Import manifest**.
+3. In the note, or in any note, run **IIIF++: Insert region**, choose a page and
+   draw a rectangle.
 
 ## Commands
 
-| Command | Context | What it does |
-| --- | --- | --- |
-| `Import IIIF manifest from URL` | any | Fetch → preview → create note |
-| `Import IIIF collection from URL` | any | Fetch → bulk-import manifests into a subfolder with an index note |
-| `Insert IIIF region` | editor | Drag-rectangle picker → insert `![caption](cropped URL)` at cursor |
-| `Browse IIIF canvases and insert` | editor | Paginated thumbnail grid with multi-select |
-| `Insert IIIF transcript (ALTO / hOCR / plain text)` | editor | Pick a transcript declared in `seeAlso`, convert, insert |
-| `Refresh manifest from frontmatter` | note with `iiif_manifest` | Re-fetch, diff, update frontmatter only |
-| `Open manifest in external viewer` | note with `iiif_manifest` | Deep-link to Mirador / UV in browser |
-| `Copy external viewer link` | note with `iiif_manifest` | Same URL to clipboard |
-| `Export note's IIIF embeds as Web Annotations` | note with `iiif_manifest` | Write `<note>.annotations.json` |
-| `Import Web Annotations into note` | editor | Read a JSON-LD document, insert embeds |
+| Command | What it does |
+| --- | --- |
+| Import manifest | Creates a note, or opens the one you already have |
+| Import collection | One note per manifest, and an index. Can be stopped and run again |
+| Insert region | Choose a page, draw or type a region, insert it |
+| Insert canvases | Insert whole pages |
+| Insert transcript | Insert a text the manifest declares: ALTO, hOCR or plain text |
+| Refresh this note from the institution | Shows what changed since your copy |
+| Open in viewer, Copy viewer link | Hand over to a full viewer |
+| Export web annotations | Write the images of a note as W3C Web Annotations |
+| Import web annotations | Insert annotations from a file or an address |
 
-All commands live under the `IIIF:` prefix in the palette. Bind hotkeys
-to your favourites via **Settings → Hotkeys**.
+## What a note contains
 
-## Settings
-
-| Section | Setting | Default | Purpose |
-| --- | --- | --- | --- |
-| Import | Import folder | `IIIF` | Where new notes are created |
-| Import | Filename template | `{{label}}` | Supports `{{label}}`, `{{id}}`, `{{version}}` |
-| Import | Preferred languages | `en` | Comma-separated BCP-47 tags, in order |
-| Import | Open note after import | on | |
-| Import | Header thumbnail width | `400` | Pixel width of the embedded header image |
-| Import | Render canvas table | on | |
-| Import | Max canvases in table | `50` | |
-| External viewer | Viewer | Mirador | Mirador / Universal Viewer / Custom |
-| External viewer | Custom URL template | — | For self-hosted instances, must contain `{url}` |
-| Snapshots | Snapshot header thumbnail | off | Save as in-vault attachment at import time |
-| Snapshots | Snapshot attachment folder | `IIIF/_attachments` | |
-| Transcripts | Transcript truncation (chars) | `20000` | 0 = unlimited |
-| Region picker | Display width | `1024` | Pixels requested when rendering a canvas for picking |
-| Region picker | Inserted region width | `800` | Pixels baked into the embed URL |
-
-## Frontmatter conventions
-
-Imported manifest notes expose a stable set of frontmatter fields:
+The properties at the top come from the manifest:
 
 ```yaml
-iiif_manifest: https://example.org/iiif/ms-42/manifest
-iiif_version: "3"
-iiif_thumbnail: https://.../full/400,/0/default.jpg
-iiif_thumbnail_local: Livre d'heures-thumb.jpg      # when snapshot is on
-title: Livre d'heures à l'usage de Paris
+iiif_manifest: 'https://example.org/iiif/ms-42/manifest'
+iiif_id: 'https://example.org/iiif/ms-42/manifest'
+title: 'Livre d''heures à l''usage de Paris'
+iiif_version: '3'
 canvas_count: 142
-imported: 2026-04-19
-provider: Bibliothèque d'Exemple
-rights: https://creativecommons.org/licenses/by/4.0/
+provider: 'Bibliothèque d''Exemple'
+rights: 'https://creativecommons.org/licenses/by/4.0/'
 date: circa 1450
 place: Paris
 shelfmark: MS lat. 1173
-creator: Anonyme
-period: XVe siècle
-material: Parchemin
-tags: [iiif]
+imported: 2026-04-19
+manifest_sha256: '9f86d081…'
+manifest_copy: '[[IIIF/_manifests/Livre d''heures--9f86d081884c.json]]'
+tags:
+  - iiif
 ```
 
-Collection index notes additionally carry `iiif_collection`,
-`item_count`, `imported_ok`, and `imported_failed`.
+`date`, `place`, `shelfmark`, `creator`, `subject`, `language`, `material`,
+`extent`, `period`, `repository` and `location` are recognized in several
+languages (“Cote”, “Signatur”, “Shelfmark”). `place` is where the object was
+made, `location` where it is kept.
 
-Manifest notes imported as part of a collection carry
-`parent_collection` (URL) and `collection_index` (`[[wiki-link]]` to
-the index note).
+### Your corrections are safe
 
-## Dataview recipes
+Institutions change their data. **Refresh** compares three things: the manifest
+you imported, the note as it is now, and the manifest today. It lists pages
+that were removed, replaced, renamed or added, and proposes only what the
+institution changed. A value you corrected yourself is kept unless you decide
+otherwise. The text of the note is never touched.
 
-With [Dataview](https://github.com/blacksmithgu/obsidian-dataview)
-installed, you can query your IIIF corpus like a database:
+## What the plugin sends and stores
 
-```dataview
-TABLE provider, date, canvas_count
-FROM #iiif
-WHERE place = "Paris"
-SORT date ASC
-```
+- It contacts only the institutions whose addresses you give it, and the
+  servers their manifests point to. Nothing else: no account, no statistics.
+- Images in a note are loaded from the institution each time the note is
+  displayed, unless a local copy was made.
+- **Open in viewer** gives the address of the manifest to the website you chose
+  in the settings.
+- Manifests are archived in `IIIF/_manifests`. Copies of images, when you ask
+  for them, go to `IIIF/_attachments`. Both folders can be changed.
 
-```dataview
-LIST
-FROM #iiif-collection
-SORT imported_ok DESC
-```
+## Limits
 
-```dataview
-TABLE file.link AS Manuscript, shelfmark, canvas_count
-FROM #iiif
-WHERE period AND contains(period, "XIV")
-```
+- Images only: audio, video and 3D are ignored.
+- Objects that require a login (IIIF Authentication) are not supported.
+- Regions can be cut only when the institution offers an image service that
+  allows it. The plugin tells you when it does not.
+- Some libraries limit the number of requests. The plugin waits as long as they
+  ask, so a large collection can take a while.
 
-## Troubleshooting
+## Contributing
 
-**"Fetch failed" when importing a manifest.**
-Obsidian bypasses CORS via its internal `requestUrl`, so CORS isn't
-the issue. Check the URL loads in your browser. If it's an
-authenticated manifest (IIIF Auth API), the plugin doesn't support
-that — use a public variant or ask the provider.
-
-**"Not a valid IIIF manifest" on a real URL.**
-The response might not be a IIIF Presentation API resource (Presentation
-v1 is not supported). If it's v2 or v3 and still fails, open an issue
-with a link to the manifest — we'll add it to the fixture corpus.
-
-**Region embed renders nothing in the note.**
-The remote Image API server might be down, or its URL layout changed.
-Open the IIIF URL in a browser tab to check. Consider enabling
-**Snapshot header thumbnail to vault** for future imports.
-
-**Imported note has no thumbnail.**
-The manifest may not declare a top-level `thumbnail` and the first
-canvas may not expose an `ImageService`. Nothing we can do — that's
-the manifest.
-
-**Collection import takes forever.**
-Large collections fetch with a concurrency of 3 to be gentle on
-institutional servers. For a 100-manifest collection, allow ~30 s
-to 2 min depending on the host.
-
-## Out of scope
-
-Explicit non-goals, to keep scope honest:
-
-- Full IIIF viewer inside Obsidian (use Mirador / UV externally).
-- IIIF Authentication API (authenticated manifests).
-- Federated annotation sync with institutional Web Annotation servers
-  (we support local file-based JSON-LD round-trip, not server push).
-- Full Content Search API integration (use `seeAlso` transcripts).
-- Manifest authoring / editing.
-
-## Development & contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for dev setup, architecture
-overview, and the testing policy.
-
-Quick start:
-
-```bash
-npm install
-npm run dev      # watch + rebuild
-npm test         # 260+ tests
-npm run build    # production build (type-check + minify)
-```
-
-## Changelog
-
-See [CHANGELOG.md](./CHANGELOG.md).
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and [CHANGELOG.md](./CHANGELOG.md).
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+[Apache License 2.0](./LICENSE). The built plugin includes
+[`@iiif/parser`](https://github.com/IIIF-Commons/parser), MIT license.

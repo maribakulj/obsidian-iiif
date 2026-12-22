@@ -1,0 +1,511 @@
+{
+ "@context": "http://iiif.io/api/presentation/2/context.json",
+ "@id": "https://e-codices.ch/metadata/iiif/collection.json",
+ "@type": "sc:Collection",
+ "label": "e-codices – Virtual Manuscript Library of Switzerland",
+ "description": "The goal of e-codices is to provide free access to all medieval and a selection of modern manuscripts of Switzerland by means of a virtual library. On the e-codices site, complete digital reproductions of the manuscripts are linked with corresponding scholarly descriptions.",
+ "attribution": "e-codices - Virtual Manuscript Library of Switzerland",
+ "logo": "https://e-codices.ch/img/logo-for-iiif-manifest.png",
+ "collections": [
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/sl.json",
+   "@type": "sc:Collection",
+   "label": "[sine loco], codices restituti"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/kba.json",
+   "@type": "sc:Collection",
+   "label": "Aarau, Aargauer Kantonsbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/saa.json",
+   "@type": "sc:Collection",
+   "label": "Aarau, Staatsarchiv Aargau"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/laai.json",
+   "@type": "sc:Collection",
+   "label": "Appenzell, Landesarchiv Appenzell Innerrhoden"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/phmb.json",
+   "@type": "sc:Collection",
+   "label": "Basel, Pharmaziemuseum der Universität Basel"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/stabs.json",
+   "@type": "sc:Collection",
+   "label": "Basel, Staatsarchiv Basel-Stadt"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/ubb.json",
+   "@type": "sc:Collection",
+   "label": "Basel, Universitätsbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bbb.json",
+   "@type": "sc:Collection",
+   "label": "Bern, Burgerbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/sbb.json",
+   "@type": "sc:Collection",
+   "label": "Beromünster, Stiftskirche St. Michael"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/dab.json",
+   "@type": "sc:Collection",
+   "label": "Bever, Dorfarchiv Bever"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/stab.json",
+   "@type": "sc:Collection",
+   "label": "Bremgarten, Stadtarchiv Bremgarten"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/mgb.json",
+   "@type": "sc:Collection",
+   "label": "Bulle, Musée gruérien"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/busb.json",
+   "@type": "sc:Collection",
+   "label": "Burgdorf, Stadtbibliothek Burgdorf"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/caap.json",
+   "@type": "sc:Collection",
+   "label": "Castro, Archivio parrocchiale"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/acv.json",
+   "@type": "sc:Collection",
+   "label": "Chavannes-près-Renens, Archives cantonales vaudoises"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/nlc.json",
+   "@type": "sc:Collection",
+   "label": "Chicago, The Newberry Library"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/chap.json",
+   "@type": "sc:Collection",
+   "label": "Chironico, Archivio parrocchiale"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/sag.json",
+   "@type": "sc:Collection",
+   "label": "Chur, Staatsarchiv Graubünden"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/clap.json",
+   "@type": "sc:Collection",
+   "label": "Claro, Archivio parrocchiale"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/cma.json",
+   "@type": "sc:Collection",
+   "label": "Cleveland, The Cleveland Museum of Art"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/fmb.json",
+   "@type": "sc:Collection",
+   "label": "Cologny, Fondation Martin Bodmer"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/daap.json",
+   "@type": "sc:Collection",
+   "label": "Dalpe, Archivio parrocchiale"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/mjah.json",
+   "@type": "sc:Collection",
+   "label": "Delémont, Musée Jurassien d'Art et d'Histoire"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bkd.json",
+   "@type": "sc:Collection",
+   "label": "Disentis, Romanische Bibliothek des Klosters Disentis"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/sbe.json",
+   "@type": "sc:Collection",
+   "label": "Einsiedeln, Stiftsbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bke.json",
+   "@type": "sc:Collection",
+   "label": "Engelberg, Stiftsbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/psle.json",
+   "@type": "sc:Collection",
+   "label": "Estavayer-le-Lac, Paroisse catholique Saint-Laurent"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/faap.json",
+   "@type": "sc:Collection",
+   "label": "Faido, Archivio parrocchiale"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/gf.json",
+   "@type": "sc:Collection",
+   "label": "Flawil, Gemeinde Flawil"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/hmtg.json",
+   "@type": "sc:Collection",
+   "label": "Frauenfeld, Historisches Museum Thurgau"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/kbt.json",
+   "@type": "sc:Collection",
+   "label": "Frauenfeld, Kantonsbibliothek Thurgau"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/kpfaf.json",
+   "@type": "sc:Collection",
+   "label": "Frauenfeld, Katholisches Pfarrarchiv Frauenfeld"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/aef.json",
+   "@type": "sc:Collection",
+   "label": "Fribourg/Freiburg, Archives de l'État de Fribourg/Staatsarchiv Freiburg"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bcuf.json",
+   "@type": "sc:Collection",
+   "label": "Fribourg/Freiburg, Bibliothèque cantonale et universitaire / Kantons- und Universitätsbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/fcc.json",
+   "@type": "sc:Collection",
+   "label": "Fribourg/Freiburg, Couvent des Cordeliers/Franziskanerkloster"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bge.json",
+   "@type": "sc:Collection",
+   "label": "Genève, Bibliothèque de Genève"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/cjbg.json",
+   "@type": "sc:Collection",
+   "label": "Genève, Conservatoire et Jardin botaniques de la Ville de Genève"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/fbm.json",
+   "@type": "sc:Collection",
+   "label": "Genève, Fondation Barbier-Mueller pour l'étude de la poésie italienne de la Renaissance"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/cig.json",
+   "@type": "sc:Collection",
+   "label": "Genève, La Bibliothèque juive « Gérard Nordmann »"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/hba.json",
+   "@type": "sc:Collection",
+   "label": "Hermetschwil, Benediktinerinnenkloster"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bj.json",
+   "@type": "sc:Collection",
+   "label": "Krakow, Jagiellonian Library"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bcul.json",
+   "@type": "sc:Collection",
+   "label": "Lausanne, Bibliothèque cantonale et universitaire - Lausanne"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/kol.json",
+   "@type": "sc:Collection",
+   "label": "Luzern, Korporation Luzern"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/pal.json",
+   "@type": "sc:Collection",
+   "label": "Luzern, Provinzarchiv Schweizer Kapuziner Luzern"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/stalu.json",
+   "@type": "sc:Collection",
+   "label": "Luzern, Staatsarchiv"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/zhl.json",
+   "@type": "sc:Collection",
+   "label": "Luzern, Zentral- und Hochschulbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/maap.json",
+   "@type": "sc:Collection",
+   "label": "Mairengo, Archivio parrocchiale"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bkm.json",
+   "@type": "sc:Collection",
+   "label": "Mariastein, Benediktinerkloster"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bs.json",
+   "@type": "sc:Collection",
+   "label": "Montreux, Bibliotheca Sefarad"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bmm.json",
+   "@type": "sc:Collection",
+   "label": "Mulhouse, Bibliothèque municipale"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/kjm.json",
+   "@type": "sc:Collection",
+   "label": "Müstair, Benediktinerinnenkloster St. Johann"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bpun.json",
+   "@type": "sc:Collection",
+   "label": "Neuchâtel, Bibliothèque publique et universitaire de Neuchâtel"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/gnm.json",
+   "@type": "sc:Collection",
+   "label": "Nürnberg, Germanisches Nationalmuseum, Kupferstichkabinett, Graphische Sammlung"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/oms.json",
+   "@type": "sc:Collection",
+   "label": "Orselina, Convento della Madonna del Sasso"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bnf.json",
+   "@type": "sc:Collection",
+   "label": "Paris, Bibliothèque nationale de France"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/upl.json",
+   "@type": "sc:Collection",
+   "label": "Pennsylvania, University Libraries, Rare Book & Manuscript Library"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/arcj.json",
+   "@type": "sc:Collection",
+   "label": "Porrentruy, Archives cantonales jurassiennes"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bcj.json",
+   "@type": "sc:Collection",
+   "label": "Porrentruy, Bibliothèque cantonale jurassienne"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/quap.json",
+   "@type": "sc:Collection",
+   "label": "Quinto, Archivio parrocchiale"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/fdr.json",
+   "@type": "sc:Collection",
+   "label": "Romont, Abbaye de la Fille-Dieu Romont"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/mdi.json",
+   "@type": "sc:Collection",
+   "label": "Saint-Imier, Mémoires d'Ici"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/aasm.json",
+   "@type": "sc:Collection",
+   "label": "Saint-Maurice, Abbaye de Saint-Maurice"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/cps.json",
+   "@type": "sc:Collection",
+   "label": "Samedan, Chesa Planta Samedan"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bks.json",
+   "@type": "sc:Collection",
+   "label": "Sarnen, Benediktinerkollegium"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/staow.json",
+   "@type": "sc:Collection",
+   "label": "Sarnen, Staatsarchiv Obwalden"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/kgfs.json",
+   "@type": "sc:Collection",
+   "label": "Schaffhausen, Konzernarchiv Georg Fischer AG"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/stash.json",
+   "@type": "sc:Collection",
+   "label": "Schaffhausen, Staatsarchiv"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/sbs.json",
+   "@type": "sc:Collection",
+   "label": "Schaffhausen, Stadtbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/ebs.json",
+   "@type": "sc:Collection",
+   "label": "Schlatt, Eisenbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/das.json",
+   "@type": "sc:Collection",
+   "label": "Sils / Segl Maria, Dorfarchiv Sils i.E. / Segl"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/aev.json",
+   "@type": "sc:Collection",
+   "label": "Sion/Sitten, Archives de l'Etat du Valais/Staatsarchiv Wallis"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/acs.json",
+   "@type": "sc:Collection",
+   "label": "Sion/Sitten, Archives du Chapitre/Kapitelsarchiv"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/mvs.json",
+   "@type": "sc:Collection",
+   "label": "Sion/Sitten, Médiathèque Valais"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/biaso.json",
+   "@type": "sc:Collection",
+   "label": "Solothurn, Bischöfliches Archiv des Bistums Basel"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/dss.json",
+   "@type": "sc:Collection",
+   "label": "Solothurn, Domschatz der St.-Ursen-Kathedrale"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/staso.json",
+   "@type": "sc:Collection",
+   "label": "Solothurn, Staatsarchiv"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/zbs.json",
+   "@type": "sc:Collection",
+   "label": "Solothurn, Zentralbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/soap.json",
+   "@type": "sc:Collection",
+   "label": "Sonvico, Archivio parrocchiale"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/vad.json",
+   "@type": "sc:Collection",
+   "label": "St. Gallen, Kantonsbibliothek, Vadianische Sammlung"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/sasg.json",
+   "@type": "sc:Collection",
+   "label": "St. Gallen, Stadtarchiv der Ortsbürgergemeinde St. Gallen"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/ssg.json",
+   "@type": "sc:Collection",
+   "label": "St. Gallen, Stiftsarchiv (Abtei Pfäfers)"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/csg.json",
+   "@type": "sc:Collection",
+   "label": "St. Gallen, Stiftsbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/spl.json",
+   "@type": "sc:Collection",
+   "label": "St. Paul in Kärnten, Stiftsbibliothek St. Paul im Lavanttal"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/nlr.json",
+   "@type": "sc:Collection",
+   "label": "St. Petersburg, National Library of Russia"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/aws.json",
+   "@type": "sc:Collection",
+   "label": "Steinhausen, Archiv der Waldgenossenschaft Steinhausen"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/wbl.json",
+   "@type": "sc:Collection",
+   "label": "Stuttgart, Württembergische Landesbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/teap.json",
+   "@type": "sc:Collection",
+   "label": "Tesserete, Archivio parrocchiale"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/tap.json",
+   "@type": "sc:Collection",
+   "label": "Torre, Archivio parrocchiale"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/cea.json",
+   "@type": "sc:Collection",
+   "label": "Trogen, Kantonsbibliothek Appenzell Ausserrhoden"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/lsb.json",
+   "@type": "sc:Collection",
+   "label": "Überlingen, Leopold-Sophien-Bibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/gau.json",
+   "@type": "sc:Collection",
+   "label": "Urnäsch, Gemeindearchiv Urnäsch"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/utp.json",
+   "@type": "sc:Collection",
+   "label": "Utopia, armarium codicum bibliophilorum"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/mhv.json",
+   "@type": "sc:Collection",
+   "label": "Vevey, Musée historique de Vevey"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/dsoz.json",
+   "@type": "sc:Collection",
+   "label": "Wädenswil, Dokumentationsstelle Oberer Zürichsee"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/kmew.json",
+   "@type": "sc:Collection",
+   "label": "Wattwil, Kloster Maria der Engel Wattwil"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/kaw.json",
+   "@type": "sc:Collection",
+   "label": "Wil, Dominikanerinnenkloster St. Katharina"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/zos.json",
+   "@type": "sc:Collection",
+   "label": "Zofingen, Stadtbibliothek"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/bc.json",
+   "@type": "sc:Collection",
+   "label": "Zürich, Braginsky Collection"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/snm.json",
+   "@type": "sc:Collection",
+   "label": "Zürich, Schweizerisches Nationalmuseum"
+  },
+  {
+   "@id": "https://e-codices.ch/metadata/iiif/collection/zbz.json",
+   "@type": "sc:Collection",
+   "label": "Zürich, Zentralbibliothek"
+  }
+ ]
+}

@@ -1,13 +1,16 @@
 import type { IIIFCollection, IIIFCollectionEntry } from "../iiif/types.ts";
-import { serializeFrontmatter, type Frontmatter } from "./frontmatter.ts";
+import { mdBlock, mdInline, mdLink } from "../text/markdown.ts";
+import { isoDate } from "./builder.ts";
+import { serializeFrontmatter } from "./frontmatter.ts";
+
+export type CollectionEntryStatus = "imported" | "existing" | "failed" | "skipped" | "cancelled";
 
 export interface CollectionImportReport {
   entry: IIIFCollectionEntry;
-  /** `imported` = note created; `failed` = error; `skipped` = sub-collection. */
-  status: "imported" | "failed" | "skipped";
-  /** Basename of the created note, for wiki-linking. */
-  noteStem?: string;
-  /** Present when `status === 'failed'`. */
+  /** `existing` = already in the vault; `skipped` = sub-collection. */
+  status: CollectionEntryStatus;
+  /** Path of the note without extension, for linking. */
+  notePath?: string;
   errorMessage?: string;
 }
 
@@ -17,99 +20,81 @@ export interface BuildIndexNoteOptions {
   reports: CollectionImportReport[];
 }
 
-/**
- * Assemble the index note that sits at the top of a collection folder.
- * The index holds a frontmatter block for Dataview queries and a
- * table enumerating every item — imported successfully, failed, or
- * skipped as a sub-collection.
- */
+/** Note at the top of a collection folder: every item and its outcome. */
 export function buildCollectionIndexNote(
   collection: IIIFCollection,
   opts: BuildIndexNoteOptions,
 ): string {
-  const imported = opts.reports.filter((r) => r.status === "imported").length;
-  const failed = opts.reports.filter((r) => r.status === "failed").length;
-  const skipped = opts.reports.filter((r) => r.status === "skipped").length;
+  const count = (s: CollectionEntryStatus): number =>
+    opts.reports.filter((r) => r.status === s).length;
+  const counts: Array<[number, string]> = [
+    [count("imported"), "imported"],
+    [count("existing"), "already in the vault"],
+    [count("failed"), "failed"],
+    [count("cancelled"), "not imported (cancelled)"],
+    [count("skipped"), "sub-collections"],
+  ];
 
-  const fm: Frontmatter = {
+  const frontmatter = serializeFrontmatter({
     iiif_collection: opts.collectionUrl,
     iiif_version: collection.version,
-    title: collection.label,
+    title: collection.label.replace(/\s+/g, " "),
     item_count: collection.items.length,
-    imported: opts.importedAt.toISOString().slice(0, 10),
-    imported_ok: imported,
-    imported_failed: failed,
-    sub_collections: skipped,
+    imported: isoDate(opts.importedAt),
+    imported_ok: count("imported") + count("existing"),
+    imported_failed: count("failed") + count("cancelled"),
+    sub_collections: count("skipped"),
     tags: ["iiif", "iiif-collection"],
-  };
+  });
 
-  const sections: string[] = [];
-  sections.push(`# ${collection.label}`);
+  const sections = [
+    `# ${mdInline(collection.label)}`,
+    `> ${[
+      `${collection.items.length} item${collection.items.length === 1 ? "" : "s"}`,
+      ...counts.filter(([n]) => n > 0).map(([n, what]) => `${n} ${what}`),
+    ].join(" · ")}`,
+  ];
+  if (collection.summary) sections.push("## Description", mdBlock(collection.summary));
 
-  const stats: string[] = [];
-  stats.push(`${collection.items.length} item${collection.items.length === 1 ? "" : "s"}`);
-  if (imported > 0) stats.push(`${imported} imported`);
-  if (failed > 0) stats.push(`${failed} failed`);
-  if (skipped > 0) stats.push(`${skipped} sub-collection${skipped === 1 ? "" : "s"}`);
-  sections.push(`> ${stats.join(" · ")}`);
+  const manifests = opts.reports.filter((r) => r.entry.type === "Manifest");
+  if (manifests.length > 0) sections.push("## Manifests", renderManifestTable(manifests));
 
-  if (collection.summary) {
-    sections.push("## Description", collection.summary);
-  }
-
-  const manifestReports = opts.reports.filter((r) => r.entry.type === "Manifest");
-  const subCollectionReports = opts.reports.filter((r) => r.entry.type === "Collection");
-
-  if (manifestReports.length > 0) {
-    sections.push("## Manifests", renderManifestTable(manifestReports));
-  }
-
-  if (subCollectionReports.length > 0) {
+  const subs = opts.reports.filter((r) => r.entry.type === "Collection");
+  if (subs.length > 0) {
     sections.push(
       "## Sub-collections",
-      "_Not imported automatically — re-run the import command on each URL to expand._\n\n" +
-        subCollectionReports
-          .map((r) => `- [${escapeInlineCell(r.entry.label)}](${r.entry.id})`)
-          .join("\n"),
+      "_Not imported automatically: run the import command on an address to add it._",
+      subs.map((r) => `- ${mdLink(r.entry.label, r.entry.id)}`).join("\n"),
     );
   }
-
-  return [
-    "---",
-    serializeFrontmatter(fm).trimEnd(),
-    "---",
-    "",
-    sections.join("\n\n") + "\n",
-  ].join("\n");
+  return `---\n${frontmatter.trimEnd()}\n---\n\n${sections.join("\n\n")}\n`;
 }
 
 function renderManifestTable(reports: CollectionImportReport[]): string {
-  const rows = reports.map((r, i) => {
-    const label = escapeInlineCell(r.entry.label);
-    const note = r.status === "imported" && r.noteStem
-      ? `[[${r.noteStem}]]`
-      : "—";
-    const status = renderStatus(r);
-    return `| ${i + 1} | ${label} | ${note} | ${status} |`;
-  });
-  return [
-    "| # | Label | Note | Status |",
-    "| ---: | --- | --- | --- |",
-    rows.join("\n"),
-  ].join("\n");
+  const rows = reports.map(
+    (r, i) =>
+      `| ${i + 1} | ${mdInline(r.entry.label)} | ${r.notePath ? tableLink(r.notePath) : "—"} | ${status(r)} |`,
+  );
+  return ["| # | Label | Note | Status |", "| ---: | --- | --- | --- |", ...rows].join("\n");
 }
 
-function renderStatus(r: CollectionImportReport): string {
+/** Full path, because several notes may share a name. */
+function tableLink(path: string): string {
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  return name === path ? `[[${path}]]` : `[[${path}\\|${name}]]`;
+}
+
+function status(r: CollectionImportReport): string {
   switch (r.status) {
     case "imported":
-      return "✅ imported";
+      return "imported";
+    case "existing":
+      return "already in the vault";
     case "skipped":
-      return "⤵️ sub-collection";
+      return "sub-collection";
+    case "cancelled":
+      return `cancelled, ${mdLink("manifest", r.entry.id)}`;
     case "failed":
-      return `❌ ${escapeInlineCell(r.errorMessage ?? "failed")}`;
+      return `failed: ${mdInline(r.errorMessage ?? "unknown error")} ${mdLink("manifest", r.entry.id)}`;
   }
-}
-
-function escapeInlineCell(s: string): string {
-  return s.replace(/\|/g, "\\|").replace(/\n/g, " ");
 }

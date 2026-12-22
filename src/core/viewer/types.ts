@@ -1,17 +1,9 @@
-/**
- * Identifiers for the external IIIF viewers the plugin knows how to
- * hand off to. `custom` means "use the user-supplied URL template" —
- * handy for self-hosted Mirador/UV instances or other viewers.
- */
-export type ViewerKind = "mirador" | "universal" | "custom";
+/** `custom` uses the address template given in the settings. */
+export type ViewerKind = "mirador" | "universal" | "theseus" | "custom";
 
 export interface ViewerPreset {
   kind: ViewerKind;
   label: string;
-  /**
-   * URL template with `{url}` placeholder for the (URL-encoded)
-   * IIIF manifest URL. Additional placeholders in the future:
-   *   `{contentState}` — base64url-encoded IIIF Content State
-   */
+  /** `{url}` is replaced by the encoded manifest address. */
   template: string;
 }

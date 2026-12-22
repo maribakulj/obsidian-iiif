@@ -8,9 +8,18 @@
 
 export type IIIFVersion = "2" | "3";
 
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export interface IIIFMetadataPair {
   label: string;
   value: string;
+  /** The same label in the other languages the manifest provides. */
+  labelVariants?: string[];
 }
 
 export interface IIIFImageService {
@@ -30,6 +39,30 @@ export interface IIIFResource {
   type?: string;
 }
 
+/**
+ * One image painted onto a canvas. A canvas has several when it offers
+ * a choice (natural light, X-ray…) or assembles separate images.
+ */
+export interface IIIFPaintedImage {
+  label?: string;
+  service?: IIIFImageService;
+  imageUrl?: string;
+  /** Where the image sits on the canvas; absent = the whole canvas. */
+  target?: Rect;
+  /** Part of the image that is shown; absent = the whole image. */
+  crop?: Rect;
+  /** The manifest rotates the image: regions cannot be mapped reliably. */
+  rotated?: boolean;
+}
+
+/** Annotations attached to a canvas, embedded or to be fetched. */
+export interface IIIFAnnotationSource {
+  id: string;
+  label?: string;
+  /** Present when the page is embedded in the manifest. */
+  embedded?: unknown;
+}
+
 export interface IIIFCanvas {
   id: string;
   label: string;
@@ -41,6 +74,10 @@ export interface IIIFCanvas {
   imageUrl?: string;
   thumbnail?: string;
   seeAlso: IIIFResource[];
+  rendering?: IIIFResource[];
+  /** Every painted image; `imageService` is that of the first one. */
+  images?: IIIFPaintedImage[];
+  annotations?: IIIFAnnotationSource[];
 }
 
 export interface IIIFManifest {
@@ -78,5 +115,3 @@ export interface IIIFCollection {
   items: IIIFCollectionEntry[];
   raw: unknown;
 }
-
-export type IIIFTopLevel = IIIFManifest | IIIFCollection;

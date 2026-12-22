@@ -1,0 +1,358 @@
+{
+ "@context": "http://iiif.io/api/presentation/3/context.json",
+ "homepage": [
+  {
+   "id": "https://www.getty.edu/art/collection/object/103QTZ",
+   "type": "Text"
+  }
+ ],
+ "id": "https://media.getty.edu/iiif/manifest/db379bba-801c-4650-bc31-3ff2f712eb21",
+ "items": [
+  {
+   "height": 9255,
+   "id": "https://media.getty.edu/iiif/manifest/canvas/8094f61e-e458-42bd-90cf-a0ed0dcc90b9",
+   "items": [
+    {
+     "id": "https://media.getty.edu/iiif/manifest/annopage/p0",
+     "items": [
+      {
+       "body": {
+        "height": 9255,
+        "id": "https://media.getty.edu/iiif/image/8094f61e-e458-42bd-90cf-a0ed0dcc90b9/full/max/0/default.jpg",
+        "service": [
+         {
+          "id": "https://media.getty.edu/iiif/image/8094f61e-e458-42bd-90cf-a0ed0dcc90b9",
+          "profile": "level1",
+          "sizes": [
+           {
+            "height": 144,
+            "width": 99
+           },
+           {
+            "height": 289,
+            "width": 199
+           },
+           {
+            "height": 578,
+            "width": 398
+           },
+           {
+            "height": 1156,
+            "width": 797
+           },
+           {
+            "height": 2313,
+            "width": 1595
+           },
+           {
+            "height": 4627,
+            "width": 3190
+           }
+          ],
+          "type": "ImageService3"
+         }
+        ],
+        "type": "Image",
+        "width": 6381
+       },
+       "id": "https://media.getty.edu/iiif/manifest/anno-8094f61e-e458-42bd-90cf-a0ed0dcc90b9",
+       "motivation": "painting",
+       "target": "https://media.getty.edu/iiif/manifest/canvas/8094f61e-e458-42bd-90cf-a0ed0dcc90b9",
+       "type": "Annotation"
+      }
+     ],
+     "type": "AnnotationPage"
+    }
+   ],
+   "label": {
+    "en": [
+     "Front"
+    ]
+   },
+   "metadata": [
+    {
+     "label": {
+      "en": [
+       "Open Content Quality"
+      ]
+     },
+     "value": {
+      "en": [
+       "Yes"
+      ]
+     }
+    }
+   ],
+   "rights": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "thumbnail": [
+    {
+     "id": "https://media.getty.edu/iiif/image/8094f61e-e458-42bd-90cf-a0ed0dcc90b9/full/!414,600/0/default.jpg",
+     "service": [
+      {
+       "id": "https://media.getty.edu/iiif/image/8094f61e-e458-42bd-90cf-a0ed0dcc90b9",
+       "profile": "level1",
+       "type": "ImageService3"
+      }
+     ],
+     "type": "Image"
+    }
+   ],
+   "type": "Canvas",
+   "width": 6381
+  },
+  {
+   "height": 9557,
+   "id": "https://media.getty.edu/iiif/manifest/canvas/0bd92353-059c-466c-87ab-00086c02304e",
+   "items": [
+    {
+     "id": "https://media.getty.edu/iiif/manifest/annopage/p1",
+     "items": [
+      {
+       "body": {
+        "height": 9557,
+        "id": "https://media.getty.edu/iiif/image/0bd92353-059c-466c-87ab-00086c02304e/full/max/0/default.jpg",
+        "service": [
+         {
+          "id": "https://media.getty.edu/iiif/image/0bd92353-059c-466c-87ab-00086c02304e",
+          "profile": "level1",
+          "sizes": [
+           {
+            "height": 149,
+            "width": 106
+           },
+           {
+            "height": 298,
+            "width": 212
+           },
+           {
+            "height": 597,
+            "width": 425
+           },
+           {
+            "height": 1194,
+            "width": 850
+           },
+           {
+            "height": 2389,
+            "width": 1700
+           },
+           {
+            "height": 4778,
+            "width": 3401
+           }
+          ],
+          "type": "ImageService3"
+         }
+        ],
+        "type": "Image",
+        "width": 6803
+       },
+       "id": "https://media.getty.edu/iiif/manifest/anno-0bd92353-059c-466c-87ab-00086c02304e",
+       "motivation": "painting",
+       "target": "https://media.getty.edu/iiif/manifest/canvas/0bd92353-059c-466c-87ab-00086c02304e",
+       "type": "Annotation"
+      }
+     ],
+     "type": "AnnotationPage"
+    }
+   ],
+   "label": {
+    "en": [
+     "Back"
+    ]
+   },
+   "metadata": [
+    {
+     "label": {
+      "en": [
+       "Open Content Quality"
+      ]
+     },
+     "value": {
+      "en": [
+       "Yes"
+      ]
+     }
+    }
+   ],
+   "rights": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "thumbnail": [
+    {
+     "id": "https://media.getty.edu/iiif/image/0bd92353-059c-466c-87ab-00086c02304e/full/!427,600/0/default.jpg",
+     "service": [
+      {
+       "id": "https://media.getty.edu/iiif/image/0bd92353-059c-466c-87ab-00086c02304e",
+       "profile": "level1",
+       "type": "ImageService3"
+      }
+     ],
+     "type": "Image"
+    }
+   ],
+   "type": "Canvas",
+   "width": 6803
+  }
+ ],
+ "label": {
+  "en": [
+   "Jeanne (Spring)"
+  ]
+ },
+ "metadata": [
+  {
+   "label": {
+    "en": [
+     "Artist/Maker"
+    ]
+   },
+   "value": {
+    "en": [
+     "douard Manet (French, 1832 - 1883)"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Title"
+    ]
+   },
+   "value": {
+    "en": [
+     "Jeanne (Spring)"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Material"
+    ]
+   },
+   "value": {
+    "en": [
+     "Oil on canvas"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Dimensions"
+    ]
+   },
+   "value": {
+    "en": [
+     "Unframed: 74  51.5 cm (29 1/8  20 1/4 in.)",
+     "Framed [Outer Dim]: 98.7  75.9  9.2 cm (38 7/8  29 7/8  3 5/8 in.)"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Accession Number"
+    ]
+   },
+   "value": {
+    "en": [
+     "2014.62"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Collection"
+    ]
+   },
+   "value": {
+    "en": [
+     "<a href=\"http://www.getty.edu/art/collection/\">The J. Paul Getty Museum</a>"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Rights Statement"
+    ]
+   },
+   "value": {
+    "en": [
+     "<p>Images provided here are believed to be in the public domain and     are available under <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">CC0</a>     through Getty&rsquo;s <a href=\"http://www.getty.edu/about/opencontent.html\">Open Content Program</a>.     Texts provided here are &copy; J. Paul Getty Trust, licensed under     <a href=\"https://creativecommons.org/licenses/by/4.0/legalcode\">CC BY 4.0</a>.     Terms of use for the Getty logo can be found     <a href=\"http://www.getty.edu/legal/copyright.html#logo\"> here</a>.    </p>"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Date Modified"
+    ]
+   },
+   "value": {
+    "en": [
+     "2026-12-18T08:08:10.635005Z"
+    ]
+   }
+  }
+ ],
+ "provider": [
+  {
+   "id": "https://www.getty.edu/about/",
+   "label": {
+    "en": [
+     "J. Paul Getty Trust"
+    ]
+   },
+   "logo": [
+    {
+     "format": "image/png",
+     "height": 529,
+     "id": "https://www.getty.edu/global/images/getty_logo_primary_blk.png",
+     "type": "Image",
+     "width": 486
+    }
+   ],
+   "type": "Agent"
+  }
+ ],
+ "requiredStatement": {
+  "label": {
+   "en": [
+    "attribution"
+   ]
+  },
+  "value": {
+   "en": [
+    "<p>Images provided here are believed to be in the public domain and     are available under <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">CC0</a>     through Getty&rsquo;s <a href=\"http://www.getty.edu/about/opencontent.html\">Open Content Program</a>.     Texts provided here are &copy; J. Paul Getty Trust, licensed under     <a href=\"https://creativecommons.org/licenses/by/4.0/legalcode\">CC BY 4.0</a>.     Terms of use for the Getty logo can be found     <a href=\"http://www.getty.edu/legal/copyright.html#logo\"> here</a>.    </p>"
+   ]
+  }
+ },
+ "rights": "http://creativecommons.org/publicdomain/zero/1.0/",
+ "seeAlso": [
+  {
+   "id": "https://data.getty.edu/museum/collection/object/951295b7-dfb2-42fa-b06e-5a1c350dd88d",
+   "type": "Text"
+  }
+ ],
+ "summary": {
+  "en": [
+   "<p>A chic young woman in a day dress with floral accents holds a parasol against a background of exuberant foliage. She looks straight ahead, a picture of poise and detachment even as she seems fully aware of the viewer''s admiring gaze. Representing aspiring Parisian actress Jeanne Demarsy as the embodiment of Spring, this portrait debuted at the last major public exhibition of Manet''s life, the Paris Salon of 1882. For more than two decades, Manet''s paintings were rejected by the Salon or met with controversy; <em>Spring</em> was the most unalloyed success of the artist''s Salon career, a career that ended tragically a year later when Manet died of causes related to syphilis.   </p>\n<p>Appealing to critics primarily on account of Jeanne''s charm, <em>Spring</em> also showcased Manet''s mastery of his medium. The painting exhibits a marvelous range of brushwork, from the thin, delicate floral touches on the dress to the smooth handling of Jeanne''s face and the broad, sketch-like strokes of the backdrop. The painting''s sensual handling and bright, vibrant palette evoke the pleasures of the season it celebrates.  </p>\n<p>When composing <em>Spring</em>, Manet had in view both the latest fashion trends and old artistic traditions. An avid connoisseur of feminine <em>couture</em>, he pieced together Jeanne''s ensemble himself by scouring dressmakers'' and milliners'' shops. Posing his model in the studio, however, he referred to portrait conventions of the early Italian Renaissance, presenting her half-length, in profile, and against a mass of greenery. More than just an ephemeral \"fashion-plate,\" Manet''s archetypal <em>Spring</em> was conceived as a picture for the ages, summarizing his modern epoch through the figure of a beautiful <em>Parisienne</em>.  </p>"
+  ]
+ },
+ "thumbnail": [
+  {
+   "id": "https://media.getty.edu/iiif/image/8094f61e-e458-42bd-90cf-a0ed0dcc90b9/full/!414,600/0/default.jpg",
+   "service": [
+    {
+     "id": "https://media.getty.edu/iiif/image/8094f61e-e458-42bd-90cf-a0ed0dcc90b9",
+     "profile": "level1",
+     "type": "ImageService3"
+    }
+   ],
+   "type": "Image"
+  }
+ ],
+ "type": "Manifest"
+}

@@ -1,462 +1,212 @@
-import { App, Modal, Notice, Setting } from "obsidian";
-import { fetchJson, ManifestFetchError } from "../../core/http/fetcher.ts";
-import { buildThumbnailUrl } from "../../core/iiif/image-api.ts";
-import { IIIFParseError, parseManifest } from "../../core/iiif/parser.ts";
-import {
-  clampRect,
-  displayToSource,
-  normalizeDrag,
-  type Rect,
-  rectIsTrivial,
-} from "../../core/iiif/region-math.ts";
-import type { IIIFCanvas, IIIFManifest } from "../../core/iiif/types.ts";
-import { buildRegionSnippet } from "../../core/note/region-snippet.ts";
-import type { IIIFSettings } from "../../settings/types.ts";
+import type { PluginContext } from "../../context.ts";
+import { type CanvasGeometry, geometryOf, visibleImageArea } from "../../core/iiif/canvas-geometry.ts";
+import type { ImageInfo } from "../../core/iiif/image-info.ts";
+import type { IIIFCanvas, IIIFPaintedImage, Rect } from "../../core/iiif/types.ts";
+import { regionUrl } from "../../core/note/region-snippet.ts";
+import { formatError } from "../../core/util/errors.ts";
+import { loadImageInfo } from "../../vault/image-info.ts";
+import { loadManifest, type LoadedManifest } from "../../vault/sources.ts";
+import { renderCanvasGrid } from "../shared/canvas-grid.ts";
+import { IIIFModal } from "../shared/modal.ts";
+import { renderRegionStage, type RegionStage } from "./region-stage.ts";
 
-export type RegionInsertHandler = (snippet: string) => void;
-
-type Phase = "source" | "canvas" | "region" | "done";
-
-interface RegionPickerState {
-  phase: Phase;
-  url: string;
-  fetching: boolean;
-  manifest: IIIFManifest | null;
-  selectedCanvas: IIIFCanvas | null;
-  displayDim: { w: number; h: number }; // rendered thumbnail size in CSS px
-  selectionDisplay: Rect | null; // selection in display px
+export interface RegionSelection {
+  source: LoadedManifest;
+  canvas: IIIFCanvas;
+  painted: IIIFPaintedImage;
+  service: string;
+  info: ImageInfo;
+  geometry: CanvasGeometry;
+  /** Native image pixels, checked against `info.json`. */
+  region: Rect;
   caption: string;
 }
 
-/**
- * Three-step picker:
- *   1. (optional) paste a manifest URL if we don't already have one
- *   2. pick a canvas from the thumbnail grid
- *   3. draw a rectangle on the canvas
- * Then: preview → insert a Markdown image embed with a cropped IIIF
- * Image API URL at the user's cursor.
- */
-export class RegionPickerModal extends Modal {
-  private state: RegionPickerState;
+interface CanvasStep {
+  canvas: IIIFCanvas;
+  imageIndex: number;
+  region: Rect | null;
+  caption: string;
+}
+
+/** Manifest → canvas → region. The choices survive going back. */
+export class RegionPickerModal extends IIIFModal {
+  private url = "";
+  private readonly grid = { query: "", page: 1 };
+  private step: CanvasStep | null = null;
 
   constructor(
-    app: App,
-    private readonly settings: IIIFSettings,
-    initialManifest: IIIFManifest | null,
-    private readonly onInsert: RegionInsertHandler,
+    private readonly ctx: PluginContext,
+    private source: LoadedManifest | null,
+    private readonly onInsert: (selection: RegionSelection) => Promise<void>,
   ) {
-    super(app);
-    this.state = {
-      phase: initialManifest ? "canvas" : "source",
-      url: "",
-      fetching: false,
-      manifest: initialManifest,
-      selectedCanvas: null,
-      displayDim: { w: 0, h: 0 },
-      selectionDisplay: null,
-      caption: "",
-    };
+    super(ctx.app, "iiif-wide");
   }
 
-  onOpen(): void {
-    this.modalEl.style.width = "min(1100px, 90vw)";
-    this.render();
+  protected render(): void {
+    if (!this.source) this.renderSource();
+    else this.renderCanvases(this.source);
   }
 
-  onClose(): void {
-    this.contentEl.empty();
-  }
-
-  // ---------- rendering ----------
-
-  private render(): void {
-    this.contentEl.empty();
-    this.contentEl.addClass("iiif-region-picker");
-    this.renderHeader();
-    switch (this.state.phase) {
-      case "source":
-        this.renderSourceStep();
-        break;
-      case "canvas":
-        this.renderCanvasStep();
-        break;
-      case "region":
-        this.renderRegionStep();
-        break;
-      case "done":
-        this.renderDoneStep();
-        break;
-    }
-  }
-
-  private renderHeader(): void {
-    const hdr = this.contentEl.createDiv({ cls: "iiif-rp-header" });
-    hdr.createEl("h2", { text: "Insert IIIF region" });
-
-    const steps: Array<{ id: Phase; label: string }> = [
-      { id: "source", label: "1. Source" },
-      { id: "canvas", label: "2. Canvas" },
-      { id: "region", label: "3. Region" },
-      { id: "done", label: "4. Preview" },
-    ];
-    const bc = hdr.createDiv({ cls: "iiif-rp-breadcrumb" });
-    for (const s of steps) {
-      const span = bc.createSpan({ text: s.label });
-      if (s.id === this.state.phase) span.addClass("iiif-rp-active");
-      bc.createSpan({ text: " › " });
-    }
-    bc.lastChild?.remove(); // trailing separator
-  }
-
-  // ---------- phase: source ----------
-
-  private renderSourceStep(): void {
-    const body = this.contentEl.createDiv({ cls: "iiif-rp-body" });
-    new Setting(body)
-      .setName("Manifest URL")
-      .setDesc("Paste a IIIF Presentation API v2 or v3 manifest URL.")
-      .addText((t) => {
-        t.inputEl.style.width = "100%";
-        t.setPlaceholder("https://example.org/iiif/.../manifest.json");
-        t.setValue(this.state.url);
-        t.onChange((v) => {
-          this.state.url = v;
-        });
-        t.inputEl.addEventListener("keydown", (ev) => {
-          if (ev.key === "Enter") {
-            ev.preventDefault();
-            void this.fetchManifest();
-          }
-        });
-        setTimeout(() => t.inputEl.focus(), 0);
-      });
-
-    this.renderActions([
-      { label: "Cancel", onClick: () => this.close() },
-      {
-        label: this.state.fetching ? "Fetching…" : "Next",
-        cls: "mod-cta",
-        disabled: this.state.fetching || this.state.url.trim().length === 0,
-        onClick: () => void this.fetchManifest(),
-      },
-    ]);
-  }
-
-  private async fetchManifest(): Promise<void> {
-    if (this.state.fetching) return;
-    this.state.fetching = true;
-    this.render();
-    try {
-      const raw = await fetchJson(this.state.url);
-      this.state.manifest = parseManifest(raw, {
-        preferredLanguages: this.settings.preferredLanguages,
-      });
-      this.state.phase = "canvas";
-    } catch (e) {
-      new Notice(formatErrorForUser(e));
-    } finally {
-      this.state.fetching = false;
-      this.render();
-    }
-  }
-
-  // ---------- phase: canvas ----------
-
-  private renderCanvasStep(): void {
-    const m = this.state.manifest;
-    if (!m) return;
-    const body = this.contentEl.createDiv({ cls: "iiif-rp-body" });
-    body.createEl("p", {
-      text: `${m.label} — ${m.canvases.length} canvas${m.canvases.length === 1 ? "" : "es"}`,
-      cls: "iiif-rp-subtitle",
-    });
-
-    const grid = body.createDiv({ cls: "iiif-rp-grid" });
-    const apiV = m.version === "2" ? "2" : "3";
-    for (const [index, canvas] of m.canvases.entries()) {
-      const tile = grid.createDiv({ cls: "iiif-rp-tile" });
-      tile.setAttr("role", "button");
-      tile.setAttr("tabindex", "0");
-      tile.setAttr("aria-label", `Canvas ${index + 1}: ${canvas.label}`);
-
-      const thumbUrl = canvas.imageService?.id
-        ? buildThumbnailUrl(canvas.imageService.id, 200, apiV)
-        : canvas.thumbnail;
-      if (thumbUrl) {
-        const img = tile.createEl("img");
-        img.src = thumbUrl;
-        img.loading = "lazy";
-        img.alt = canvas.label;
-      } else {
-        tile.createDiv({ cls: "iiif-rp-no-thumb", text: "no preview" });
-      }
-      tile.createDiv({ cls: "iiif-rp-tile-label", text: `${index + 1}. ${canvas.label}` });
-
-      const select = (): void => {
-        if (!canvas.imageService?.id) {
-          new Notice("This canvas has no IIIF Image service — cannot crop a region.");
-          return;
-        }
-        this.state.selectedCanvas = canvas;
-        this.state.selectionDisplay = null;
-        this.state.phase = "region";
+  private renderSource(): void {
+    this.renderUrlForm({
+      title: "Insert IIIF region",
+      name: "Manifest address",
+      desc: "Address of a IIIF Presentation manifest, version 2 or 3.",
+      value: this.url,
+      submit: "Next",
+      load: async (url) => {
+        this.url = url;
+        this.source = await loadManifest(this.ctx, url, { signal: this.signal });
+        this.step = null;
+        this.grid.page = 1;
         this.render();
-      };
-      tile.addEventListener("click", select);
-      tile.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter" || ev.key === " ") {
-          ev.preventDefault();
-          select();
+      },
+    });
+  }
+
+  private renderCanvases(source: LoadedManifest): void {
+    const body = this.reset("Insert IIIF region: choose a canvas");
+    body.createEl("p", { text: source.manifest.label, cls: "iiif-muted" });
+    renderCanvasGrid(body, {
+      canvases: source.manifest.canvases,
+      state: this.grid,
+      onPick: (canvas) => {
+        // Coming back to the same canvas keeps the region already drawn.
+        if (this.step?.canvas !== canvas) {
+          this.step = { canvas, imageIndex: 0, region: null, caption: "" };
         }
-      });
+        void this.renderRegion(source, this.step);
+      },
+    });
+    this.setActions([
+      {
+        label: "Other manifest",
+        onClick: () => {
+          this.source = null;
+          this.render();
+        },
+      },
+      { label: "Cancel", onClick: () => this.close() },
+    ]);
+  }
+
+  private async renderRegion(source: LoadedManifest, step: CanvasStep): Promise<void> {
+    const { canvas } = step;
+    const body = this.reset("Insert IIIF region: draw a region");
+    body.createEl("p", { text: canvas.label, cls: "iiif-muted" });
+    const back = { label: "Back", onClick: () => this.renderCanvases(source) };
+    this.setActions([back]);
+
+    const images = (canvas.images ?? []).filter((i) => i.service);
+    if (images.length > 1) this.renderImageChoice(body, source, step, images);
+    const painted = images[step.imageIndex];
+    const service = painted?.service?.id;
+    const status = body.createEl("p", { text: "Checking the image…", attr: { role: "status" } });
+    if (!painted || !service) {
+      status.setText("This canvas has no IIIF image service: a region cannot be cut out of it.");
+      return;
     }
+    let info: ImageInfo;
+    try {
+      info = await loadImageInfo(this.ctx, service, this.signal);
+    } catch (e) {
+      if (this.isStale(body)) return;
+      status.setText(`The size of the image could not be read. ${formatError(e)}`);
+      this.setActions([
+        back,
+        { label: "Try again", cta: true, onClick: () => this.renderRegion(source, step) },
+      ]);
+      return;
+    }
+    if (this.isStale(body)) return;
+    if (!info.canCrop) {
+      status.setText("This server only delivers whole images: a region cannot be cut out.");
+      return;
+    }
+    status.remove();
 
-    this.renderActions([
-      {
-        label: "Back",
-        onClick: () => {
-          this.state.phase = "source";
-          this.render();
+    const geometry = geometryOf(canvas, painted, { w: info.width, h: info.height });
+    const defaultCaption = `${source.manifest.label}, ${canvas.label}`;
+    let stage: RegionStage | null = null;
+    const showActions = (busy = false): void =>
+      this.setActions([
+        { ...back, disabled: busy },
+        {
+          label: "Clear",
+          disabled: busy || !step.region,
+          onClick: () => stage?.select(null),
         },
+        {
+          label: busy ? "Inserting…" : "Insert",
+          cta: true,
+          disabled: busy || !step.region,
+          onClick: async () => {
+            if (!step.region) return;
+            showActions(true);
+            try {
+              await this.onInsert({
+                source,
+                canvas,
+                painted,
+                service,
+                info,
+                geometry,
+                region: step.region,
+                caption: step.caption.trim() || defaultCaption,
+              });
+              this.close();
+            } catch (e) {
+              showActions();
+              throw e;
+            }
+          },
+        },
+      ]);
+
+    stage = renderRegionStage(body, {
+      bounds: visibleImageArea(geometry),
+      initial: step.region,
+      imageUrl: (view) => regionUrl(service, view, this.ctx.settings.regionPickerDisplayWidth, info),
+      onChange: (region) => {
+        step.region = region;
+        showActions();
       },
-      { label: "Cancel", onClick: () => this.close() },
-    ]);
+    });
+    const caption = body.createEl("input", {
+      type: "text",
+      cls: "iiif-caption",
+      placeholder: defaultCaption,
+      value: step.caption,
+    });
+    caption.setAttr("aria-label", "Caption");
+    caption.addEventListener("input", () => {
+      step.caption = caption.value;
+    });
+    showActions();
   }
 
-  // ---------- phase: region ----------
-
-  private renderRegionStep(): void {
-    const canvas = this.state.selectedCanvas;
-    const manifest = this.state.manifest;
-    if (!canvas || !manifest) return;
-    const service = canvas.imageService?.id;
-    if (!service) return;
-    const apiV = manifest.version === "2" ? "2" : "3";
-
-    const body = this.contentEl.createDiv({ cls: "iiif-rp-body" });
-    body.createEl("p", {
-      text: `${canvas.label} — ${canvas.width}×${canvas.height}px. Drag to select a region.`,
-      cls: "iiif-rp-subtitle",
-    });
-
-    const stage = body.createDiv({ cls: "iiif-rp-stage" });
-    const img = stage.createEl("img", { cls: "iiif-rp-image" });
-    img.src = buildThumbnailUrl(service, this.settings.regionPickerDisplayWidth, apiV);
-    img.alt = canvas.label;
-    img.draggable = false;
-
-    const overlay = stage.createDiv({ cls: "iiif-rp-overlay" });
-    const selRect = overlay.createDiv({ cls: "iiif-rp-selection" });
-    selRect.style.display = "none";
-
-    const readout = body.createDiv({ cls: "iiif-rp-readout" });
-    readout.setText("Drag inside the image to draw a selection.");
-
-    const refreshReadout = (): void => {
-      const sel = this.state.selectionDisplay;
-      if (!sel) {
-        readout.setText("Drag inside the image to draw a selection.");
-        return;
-      }
-      const src = displayToSource(sel, this.state.displayDim, {
-        w: canvas.width,
-        h: canvas.height,
-      });
-      readout.setText(
-        `Source region: x=${src.x}, y=${src.y}, ${src.w}×${src.h}px ` +
-          `(original ${canvas.width}×${canvas.height})`,
-      );
-    };
-
-    const drawSelection = (): void => {
-      const sel = this.state.selectionDisplay;
-      if (!sel) {
-        selRect.style.display = "none";
-        return;
-      }
-      selRect.style.display = "block";
-      selRect.style.left = `${sel.x}px`;
-      selRect.style.top = `${sel.y}px`;
-      selRect.style.width = `${sel.w}px`;
-      selRect.style.height = `${sel.h}px`;
-    };
-
-    img.addEventListener("load", () => {
-      this.state.displayDim = { w: img.clientWidth, h: img.clientHeight };
-      overlay.style.width = `${img.clientWidth}px`;
-      overlay.style.height = `${img.clientHeight}px`;
-      drawSelection();
-      refreshReadout();
-    });
-
-    let dragStart: { x: number; y: number } | null = null;
-    overlay.addEventListener("pointerdown", (ev) => {
-      if (ev.button !== 0) return;
-      overlay.setPointerCapture(ev.pointerId);
-      const rect = overlay.getBoundingClientRect();
-      dragStart = { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
-      this.state.selectionDisplay = { x: dragStart.x, y: dragStart.y, w: 0, h: 0 };
-      drawSelection();
-      refreshReadout();
-    });
-
-    overlay.addEventListener("pointermove", (ev) => {
-      if (!dragStart) return;
-      const rect = overlay.getBoundingClientRect();
-      const current = { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
-      const raw = normalizeDrag(dragStart, current);
-      this.state.selectionDisplay = clampRect(raw, this.state.displayDim);
-      drawSelection();
-      refreshReadout();
-    });
-
-    const endDrag = (ev: PointerEvent): void => {
-      if (!dragStart) return;
-      dragStart = null;
-      if (overlay.hasPointerCapture(ev.pointerId)) overlay.releasePointerCapture(ev.pointerId);
-    };
-    overlay.addEventListener("pointerup", endDrag);
-    overlay.addEventListener("pointercancel", endDrag);
-
-    this.renderActions([
-      {
-        label: "Back",
-        onClick: () => {
-          this.state.phase = "canvas";
-          this.render();
-        },
-      },
-      {
-        label: "Reset",
-        onClick: () => {
-          this.state.selectionDisplay = null;
-          drawSelection();
-          refreshReadout();
-        },
-      },
-      {
-        label: "Next",
-        cls: "mod-cta",
-        disabled: !this.state.selectionDisplay || rectIsTrivial(this.state.selectionDisplay),
-        onClick: () => {
-          this.state.phase = "done";
-          this.render();
-        },
-      },
-    ]);
-  }
-
-  // ---------- phase: done ----------
-
-  private renderDoneStep(): void {
-    const canvas = this.state.selectedCanvas;
-    const manifest = this.state.manifest;
-    const selection = this.state.selectionDisplay;
-    if (!canvas || !manifest || !selection) return;
-    const service = canvas.imageService?.id;
-    if (!service) return;
-
-    const source = displayToSource(selection, this.state.displayDim, {
-      w: canvas.width,
-      h: canvas.height,
-    });
-    const apiV = manifest.version === "2" ? "2" : "3";
-    const snippet = buildRegionSnippet({
-      service,
-      source,
-      displayWidth: this.settings.regionInsertWidth,
-      apiVersion: apiV,
-      caption: this.state.caption || `${manifest.label} — ${canvas.label}`,
-    });
-
-    const body = this.contentEl.createDiv({ cls: "iiif-rp-body" });
-    body.createEl("p", {
-      text: `Region ${source.w}×${source.h}px (from ${canvas.width}×${canvas.height}).`,
-      cls: "iiif-rp-subtitle",
-    });
-
-    const preview = body.createDiv({ cls: "iiif-rp-preview" });
-    const img = preview.createEl("img");
-    img.src = extractUrl(snippet);
-    img.style.maxWidth = "100%";
-    img.alt = "region preview";
-
-    new Setting(body)
-      .setName("Caption")
-      .setDesc("Shown inside the Markdown embed — leave blank to use a default.")
-      .addText((t) => {
-        t.inputEl.style.width = "100%";
-        t.setValue(this.state.caption);
-        t.setPlaceholder(`${manifest.label} — ${canvas.label}`);
-        t.onChange((v) => {
-          this.state.caption = v;
-        });
-      });
-
-    body.createEl("p", { text: "Markdown that will be inserted:", cls: "iiif-rp-subtitle" });
-    const code = body.createEl("pre", { cls: "iiif-rp-code" });
-    code.setText(snippetWith(this.state.caption, manifest.label, canvas.label, snippet));
-
-    this.renderActions([
-      {
-        label: "Back",
-        onClick: () => {
-          this.state.phase = "region";
-          this.render();
-        },
-      },
-      { label: "Cancel", onClick: () => this.close() },
-      {
-        label: "Insert",
-        cls: "mod-cta",
-        onClick: () => {
-          const finalSnippet = buildRegionSnippet({
-            service,
-            source,
-            displayWidth: this.settings.regionInsertWidth,
-            apiVersion: apiV,
-            caption: this.state.caption || `${manifest.label} — ${canvas.label}`,
-          });
-          this.onInsert(finalSnippet);
-          this.close();
-        },
-      },
-    ]);
-  }
-
-  // ---------- shared ----------
-
-  private renderActions(
-    buttons: Array<{ label: string; cls?: string; disabled?: boolean; onClick: () => void }>,
+  private renderImageChoice(
+    body: HTMLElement,
+    source: LoadedManifest,
+    step: CanvasStep,
+    images: IIIFPaintedImage[],
   ): void {
-    const bar = this.contentEl.createDiv({ cls: "iiif-rp-actions" });
-    for (const b of buttons) {
-      const el = bar.createEl("button", { text: b.label });
-      if (b.cls) el.addClass(b.cls);
-      if (b.disabled) el.disabled = true;
-      el.addEventListener("click", b.onClick);
-    }
+    const select = body.createEl("select", { cls: "dropdown" });
+    select.setAttr("aria-label", "Image of this canvas");
+    images.forEach((image, i) => {
+      select.createEl("option", { value: String(i), text: image.label ?? `Image ${i + 1}` });
+    });
+    select.value = String(step.imageIndex);
+    select.addEventListener("change", () => {
+      step.imageIndex = Number(select.value);
+      step.region = null;
+      void this.renderRegion(source, step);
+    });
   }
-}
 
-function formatErrorForUser(e: unknown): string {
-  if (e instanceof ManifestFetchError) return `Fetch failed: ${e.message}`;
-  if (e instanceof IIIFParseError) return `Not a valid IIIF manifest: ${e.message}`;
-  if (e instanceof Error) return e.message;
-  return "Unknown error";
-}
-
-function extractUrl(mdImage: string): string {
-  const m = mdImage.match(/\]\(([^)]+)\)/);
-  return m ? m[1]! : "";
-}
-
-function snippetWith(
-  caption: string,
-  manifestLabel: string,
-  canvasLabel: string,
-  baseSnippet: string,
-): string {
-  if (caption.length > 0) return baseSnippet;
-  return baseSnippet.replace(/^\!\[[^\]]*\]/, `![${manifestLabel} — ${canvasLabel}]`);
+  /** The user moved on while we were waiting for the network. */
+  private isStale(body: HTMLElement): boolean {
+    return this.signal.aborted || !body.isConnected;
+  }
 }

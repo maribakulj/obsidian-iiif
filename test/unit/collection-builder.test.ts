@@ -33,7 +33,7 @@ describe("buildCollectionIndexNote", () => {
   it("emits frontmatter with collection URL, version, counts, tags", () => {
     const col = collection({ items: [entry()] });
     const reports: CollectionImportReport[] = [
-      { entry: entry(), status: "imported", noteStem: "Beatus de Silos" },
+      { entry: entry(), status: "imported", notePath: "Beatus de Silos" },
     ];
     const out = buildCollectionIndexNote(col, {
       collectionUrl: col.id,
@@ -52,7 +52,7 @@ describe("buildCollectionIndexNote", () => {
       items: [entry({ label: "One" }), entry({ id: "https://ex/m/2", label: "Two" })],
     });
     const reports: CollectionImportReport[] = [
-      { entry: col.items[0]!, status: "imported", noteStem: "One" },
+      { entry: col.items[0]!, status: "imported", notePath: "One" },
       {
         entry: col.items[1]!,
         status: "failed",
@@ -64,8 +64,8 @@ describe("buildCollectionIndexNote", () => {
       importedAt: FIXED,
       reports,
     });
-    assert.match(out, /\| 1 \| One \| \[\[One\]\] \| ✅ imported \|/);
-    assert.match(out, /\| 2 \| Two \| — \| ❌ network error \|/);
+    assert.match(out, /\| 1 \| One \| \[\[One\]\] \| imported \|/);
+    assert.match(out, /\| 2 \| Two \| — \| failed: network error \[manifest\]\(https:\/\/ex\/m\/2\) \|/);
   });
 
   it("lists sub-collections without importing them", () => {
@@ -77,7 +77,7 @@ describe("buildCollectionIndexNote", () => {
     });
     const reports: CollectionImportReport[] = [
       { entry: col.items[0]!, status: "skipped" },
-      { entry: col.items[1]!, status: "imported", noteStem: "Manifest B" },
+      { entry: col.items[1]!, status: "imported", notePath: "Manifest B" },
     ];
     const out = buildCollectionIndexNote(col, {
       collectionUrl: col.id,
@@ -93,7 +93,7 @@ describe("buildCollectionIndexNote", () => {
     const out = buildCollectionIndexNote(col, {
       collectionUrl: col.id,
       importedAt: FIXED,
-      reports: [{ entry: entry(), status: "imported", noteStem: "X" }],
+      reports: [{ entry: entry(), status: "imported", notePath: "X" }],
     });
     assert.match(out, /## Description/);
     assert.match(out, /Corpus des manuscrits/);
@@ -104,8 +104,19 @@ describe("buildCollectionIndexNote", () => {
     const out = buildCollectionIndexNote(collection({ items: [weird] }), {
       collectionUrl: "x",
       importedAt: FIXED,
-      reports: [{ entry: weird, status: "imported", noteStem: "Foo  bar" }],
+      reports: [{ entry: weird, status: "imported", notePath: "Foo  bar" }],
     });
     assert.match(out, /Foo \\\| bar/);
+  });
+
+  it("links by full path, so that two notes of the same name stay apart", () => {
+    const e = entry({ label: "One" });
+    const out = buildCollectionIndexNote(collection({ items: [e] }), {
+      collectionUrl: "x",
+      importedAt: FIXED,
+      reports: [{ entry: e, status: "existing", notePath: "IIIF/A/One" }],
+    });
+    assert.ok(out.includes("[[IIIF/A/One\\|One]]"));
+    assert.ok(out.includes("already in the vault"));
   });
 });

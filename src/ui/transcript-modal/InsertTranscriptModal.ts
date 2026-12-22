@@ -1,229 +1,99 @@
-import { App, Modal, Notice, Setting } from "obsidian";
-import { fetchJson, ManifestFetchError } from "../../core/http/fetcher.ts";
-import { IIIFParseError, parseManifest } from "../../core/iiif/parser.ts";
-import type { IIIFManifest } from "../../core/iiif/types.ts";
+import type { PluginContext } from "../../context.ts";
+import { mdInline } from "../../core/text/markdown.ts";
 import { collectTranscripts } from "../../core/transcripts/detect.ts";
-import { fetchTranscriptText, TranscriptFetchError } from "../../core/transcripts/fetch.ts";
+import { fetchTranscriptText } from "../../core/transcripts/fetch.ts";
 import type { TranscriptSource } from "../../core/transcripts/types.ts";
-import type { IIIFSettings } from "../../settings/types.ts";
+import { loadManifest, type LoadedManifest } from "../../vault/sources.ts";
+import { IIIFModal } from "../shared/modal.ts";
 
-export type TranscriptInsertHandler = (snippet: string) => void;
-
-type Phase = "source" | "pick";
-
-interface TranscriptState {
-  phase: Phase;
-  url: string;
-  fetching: boolean;
-  inserting: boolean;
-  manifest: IIIFManifest | null;
-}
-
-/**
- * Lists every ALTO / hOCR / plain-text transcript declared in a
- * manifest's `seeAlso` (manifest-level and per-canvas). User picks
- * one, we download and convert it, then insert a titled Markdown
- * section at the cursor.
- */
-export class InsertTranscriptModal extends Modal {
-  private state: TranscriptState;
+/** List the texts a manifest declares and insert one of them. */
+export class InsertTranscriptModal extends IIIFModal {
+  private url = "";
+  private busy = false;
 
   constructor(
-    app: App,
-    private readonly settings: IIIFSettings,
-    initialManifest: IIIFManifest | null,
-    private readonly onInsert: TranscriptInsertHandler,
+    private readonly ctx: PluginContext,
+    private source: LoadedManifest | null,
+    private readonly onInsert: (markdown: string) => void,
   ) {
-    super(app);
-    this.state = {
-      phase: initialManifest ? "pick" : "source",
-      url: "",
-      fetching: false,
-      inserting: false,
-      manifest: initialManifest,
-    };
+    super(ctx.app, "iiif-transcript");
   }
 
-  onOpen(): void {
-    this.modalEl.style.width = "min(720px, 90vw)";
-    this.render();
-  }
-
-  onClose(): void {
-    this.contentEl.empty();
-  }
-
-  private render(): void {
-    this.contentEl.empty();
-    this.contentEl.addClass("iiif-transcript-modal");
-    this.contentEl.createEl("h2", { text: "Insert IIIF transcript" });
-    if (this.state.phase === "source") this.renderSource();
-    else this.renderPick();
-  }
-
-  private renderSource(): void {
-    const body = this.contentEl.createDiv({ cls: "iiif-tm-body" });
-    new Setting(body)
-      .setName("Manifest URL")
-      .setDesc("Paste a IIIF Presentation API v2 or v3 manifest URL.")
-      .addText((t) => {
-        t.inputEl.style.width = "100%";
-        t.setPlaceholder("https://example.org/iiif/.../manifest.json");
-        t.setValue(this.state.url);
-        t.onChange((v) => {
-          this.state.url = v;
-        });
-        t.inputEl.addEventListener("keydown", (ev) => {
-          if (ev.key === "Enter") {
-            ev.preventDefault();
-            void this.fetchManifest();
-          }
-        });
-        setTimeout(() => t.inputEl.focus(), 0);
-      });
-
-    this.renderActions([
-      { label: "Cancel", onClick: () => this.close() },
-      {
-        label: this.state.fetching ? "Fetching…" : "Next",
-        cls: "mod-cta",
-        disabled: this.state.fetching || this.state.url.trim().length === 0,
-        onClick: () => void this.fetchManifest(),
-      },
-    ]);
-  }
-
-  private renderPick(): void {
-    const m = this.state.manifest;
-    if (!m) return;
-    const body = this.contentEl.createDiv({ cls: "iiif-tm-body" });
-    body.createEl("p", { text: m.label, cls: "iiif-tm-subtitle" });
-
-    const transcripts = collectTranscripts(m).filter((t) => t.format !== "unknown");
-    if (transcripts.length === 0) {
-      body.createEl("p", {
-        text:
-          "This manifest declares no ALTO, hOCR, or plain-text transcripts in its seeAlso arrays.",
-        cls: "iiif-tm-empty",
-      });
-      this.renderActions([
-        {
-          label: "Back",
-          onClick: () => {
-            this.state.phase = "source";
-            this.render();
-          },
+  protected render(): void {
+    if (this.source) this.renderList(this.source);
+    else {
+      this.renderUrlForm({
+        title: "Insert IIIF transcript",
+        name: "Manifest address",
+        desc: "Address of a IIIF Presentation manifest, version 2 or 3.",
+        value: this.url,
+        submit: "Next",
+        load: async (url) => {
+          this.url = url;
+          this.source = await loadManifest(this.ctx, url, { signal: this.signal });
+          this.render();
         },
-        { label: "Close", onClick: () => this.close() },
-      ]);
-      return;
+      });
     }
+  }
 
-    const list = body.createDiv({ cls: "iiif-tm-list" });
-    for (const t of transcripts) {
-      this.renderTranscriptRow(list, t);
+  private renderList({ manifest }: LoadedManifest): void {
+    const body = this.reset("Insert IIIF transcript");
+    body.createEl("p", { text: manifest.label, cls: "iiif-muted" });
+    const found = collectTranscripts(manifest).filter((t) => t.format !== "unknown");
+    if (found.length === 0) {
+      body.createEl("p", { text: "This manifest declares no text the plugin can read." });
     }
-
-    this.renderActions([
+    const list = body.createDiv({ cls: "iiif-rows" });
+    for (const t of found) {
+      const row = list.createDiv({ cls: "iiif-row" });
+      const main = row.createDiv();
+      main.createDiv({ text: scopeLabel(t, manifest.label) });
+      main.createDiv({
+        cls: "iiif-muted",
+        text: `${t.format.toUpperCase()} · ${t.resource.label ?? t.resource.id.split("/").pop()}`,
+      });
+      const button = row.createEl("button", { text: "Insert" });
+      button.addEventListener("click", () => {
+        if (this.busy) return;
+        this.busy = true;
+        button.setText("Loading…");
+        error.setText("");
+        this.insert(t, manifest.label)
+          .catch((e: unknown) => error.setText((e as Error).message))
+          .finally(() => {
+            this.busy = false;
+            button.setText("Insert");
+          });
+      });
+    }
+    const error = body.createEl("p", { cls: "iiif-error", attr: { role: "alert" } });
+    this.setActions([
       {
-        label: "Back",
+        label: "Other manifest",
         onClick: () => {
-          this.state.phase = "source";
+          this.source = null;
           this.render();
         },
       },
-      { label: "Cancel", onClick: () => this.close() },
+      { label: "Close", onClick: () => this.close() },
     ]);
   }
 
-  private renderTranscriptRow(parent: HTMLElement, source: TranscriptSource): void {
-    const row = parent.createDiv({ cls: "iiif-tm-row" });
-    const main = row.createDiv({ cls: "iiif-tm-row-main" });
-    main.createDiv({
-      cls: "iiif-tm-row-title",
-      text: source.resource.label ?? source.resource.id.split("/").pop() ?? source.resource.id,
+  private async insert(t: TranscriptSource, manifestLabel: string): Promise<void> {
+    const text = await fetchTranscriptText(this.ctx.http, t, {
+      maxChars: this.ctx.settings.transcriptMaxChars,
     });
-    const meta = main.createDiv({ cls: "iiif-tm-row-meta" });
-    meta.createSpan({ text: source.format.toUpperCase() });
-    meta.createSpan({ text: " · " });
-    meta.createSpan({
-      text:
-        source.scope.kind === "manifest"
-          ? "whole manifest"
-          : `canvas ${source.scope.canvasIndex + 1}: ${source.scope.canvasLabel}`,
-    });
-    if (source.resource.format) {
-      meta.createSpan({ text: " · " });
-      meta.createSpan({ text: source.resource.format });
-    }
-
-    const btn = row.createEl("button", { text: "Insert", cls: "mod-cta" });
-    btn.addEventListener("click", () => void this.insertTranscript(source));
-  }
-
-  private async fetchManifest(): Promise<void> {
-    if (this.state.fetching) return;
-    this.state.fetching = true;
-    this.render();
-    try {
-      const raw = await fetchJson(this.state.url);
-      this.state.manifest = parseManifest(raw, {
-        preferredLanguages: this.settings.preferredLanguages,
-      });
-      this.state.phase = "pick";
-    } catch (e) {
-      new Notice(formatErrorForUser(e));
-    } finally {
-      this.state.fetching = false;
-      this.render();
-    }
-  }
-
-  private async insertTranscript(source: TranscriptSource): Promise<void> {
-    if (this.state.inserting) return;
-    this.state.inserting = true;
-    const notice = new Notice("Fetching transcript…", 0);
-    try {
-      const result = await fetchTranscriptText(source, {
-        maxChars: this.settings.transcriptMaxChars,
-      });
-      const heading = buildHeading(source, this.state.manifest);
-      const snippet = `## ${heading}\n\n${result.text.trim()}\n`;
-      this.onInsert(snippet);
-      this.close();
-    } catch (e) {
-      new Notice(formatErrorForUser(e));
-      this.state.inserting = false;
-    } finally {
-      notice.hide();
-    }
-  }
-
-  private renderActions(
-    buttons: Array<{ label: string; cls?: string; disabled?: boolean; onClick: () => void }>,
-  ): void {
-    const bar = this.contentEl.createDiv({ cls: "iiif-tm-actions" });
-    for (const b of buttons) {
-      const el = bar.createEl("button", { text: b.label });
-      if (b.cls) el.addClass(b.cls);
-      if (b.disabled) el.disabled = true;
-      el.addEventListener("click", b.onClick);
-    }
+    const heading = `## Transcript: ${mdInline(scopeLabel(t, manifestLabel))}`;
+    // One Markdown line per line of the page.
+    const lines = text.split("\n").map((l) => (l.trim() ? mdInline(l) : ""));
+    this.onInsert(`${heading}\n\n${lines.join("\n")}\n`);
+    this.close();
   }
 }
 
-function buildHeading(source: TranscriptSource, manifest: IIIFManifest | null): string {
-  const fmt = source.format.toUpperCase();
-  if (source.scope.kind === "manifest") {
-    return `Transcript — ${manifest?.label ?? "IIIF manifest"} (${fmt})`;
-  }
-  return `Transcript — ${source.scope.canvasLabel} (${fmt})`;
-}
-
-function formatErrorForUser(e: unknown): string {
-  if (e instanceof ManifestFetchError) return `Fetch failed: ${e.message}`;
-  if (e instanceof IIIFParseError) return `Not a valid IIIF manifest: ${e.message}`;
-  if (e instanceof TranscriptFetchError) return `Transcript fetch failed: ${e.message}`;
-  if (e instanceof Error) return e.message;
-  return "Unknown error";
+function scopeLabel(t: TranscriptSource, manifestLabel: string): string {
+  return t.scope.kind === "manifest"
+    ? manifestLabel
+    : `${t.scope.canvasIndex + 1}. ${t.scope.canvasLabel}`;
 }

@@ -1,0 +1,255 @@
+import type { App, Editor } from "obsidian";
+import { parse, stringify } from "yaml";
+import type { PluginContext } from "../../src/context.ts";
+import { HttpClient, type RawResponse } from "../../src/core/http/client.ts";
+import { DEFAULT_SETTINGS, type IIIFSettings } from "../../src/settings/types.ts";
+import { type TAbstractFile, TFile, TFolder } from "./obsidian.ts";
+
+const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 1));
+
+/**
+ * Vault in memory. Like the real one on macOS and Windows it ignores
+ * case, and it checks for an existing file before an asynchronous
+ * write, which is what makes careless concurrent imports fail.
+ */
+export class FakeVault {
+  readonly root = new TFolder();
+  readonly contents = new Map<TFile, string | ArrayBuffer>();
+  private readonly index = new Map<string, TAbstractFile>();
+
+  constructor() {
+    this.root.path = "/";
+  }
+
+  getRoot(): TFolder {
+    return this.root;
+  }
+  getAbstractFileByPath(path: string): TAbstractFile | null {
+    const f = this.index.get(path.toLowerCase());
+    return f && f.path === path ? f : null;
+  }
+  getFiles(): TFile[] {
+    return [...this.contents.keys()];
+  }
+  getMarkdownFiles(): TFile[] {
+    return this.getFiles().filter((f) => f.extension === "md");
+  }
+
+  async createFolder(path: string): Promise<TFolder> {
+    await tick();
+    if (this.index.has(path.toLowerCase())) throw new Error("Folder already exists.");
+    const parts = path.split("/");
+    let folder = this.root;
+    parts.forEach((_, i) => {
+      const p = parts.slice(0, i + 1).join("/");
+      let next = this.index.get(p.toLowerCase()) as TFolder | undefined;
+      if (!next) this.attach((next = new TFolder()), p);
+      folder = next;
+    });
+    return folder;
+  }
+
+  async create(path: string, data: string | ArrayBuffer): Promise<TFile> {
+    if (this.index.has(path.toLowerCase())) throw new Error("File already exists.");
+    await tick();
+    if (this.index.has(path.toLowerCase())) throw new Error("File already exists.");
+    const f = new TFile();
+    this.attach(f, path);
+    this.contents.set(f, data);
+    return f;
+  }
+  createBinary(path: string, data: ArrayBuffer): Promise<TFile> {
+    return this.create(path, data);
+  }
+  async read(file: TFile): Promise<string> {
+    await tick();
+    return this.contents.get(file) as string;
+  }
+  async modify(file: TFile, data: string): Promise<void> {
+    await tick();
+    this.contents.set(file, data);
+  }
+  /** Move a file; links are left alone, unlike in the app. */
+  rename(file: TFile, path: string): void {
+    this.index.delete(file.path.toLowerCase());
+    if (file.parent) file.parent.children = file.parent.children.filter((c) => c !== file);
+    this.attach(file, path);
+  }
+
+  private attach(f: TAbstractFile, path: string): void {
+    const cut = path.lastIndexOf("/");
+    const parent = cut < 0 ? this.root : (this.index.get(path.slice(0, cut).toLowerCase()) as TFolder);
+    if (!parent) throw new Error(`ENOENT: no such folder: ${path}`);
+    f.path = path;
+    f.name = path.slice(cut + 1);
+    f.parent = parent;
+    parent.children.push(f);
+    this.index.set(path.toLowerCase(), f);
+    if (f instanceof TFile) {
+      const dot = f.name.lastIndexOf(".");
+      f.extension = f.name.slice(dot + 1);
+      f.basename = f.name.slice(0, dot);
+    }
+  }
+
+  // ---------- Shortcuts for tests ----------
+
+  paths(): string[] {
+    return this.getFiles().map((f) => f.path).sort();
+  }
+  text(path: string): string {
+    const f = this.getAbstractFileByPath(path);
+    if (!(f instanceof TFile)) throw new Error(`no file ${path}; there are: ${this.paths().join(", ")}`);
+    return this.contents.get(f) as string;
+  }
+  frontmatter(path: string): Record<string, unknown> {
+    return split(this.text(path)).fm ?? {};
+  }
+}
+
+function split(text: string): { fm?: Record<string, unknown>; body: string } {
+  const m = text.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
+  if (!m) return { body: text };
+  // An unreadable block has no properties, as in the app.
+  const fm = parse(m[1]!) as Record<string, unknown>;
+  return { fm, body: text.slice(m[0].length) };
+}
+
+export interface TestBench {
+  ctx: PluginContext;
+  vault: FakeVault;
+  /** Address → JSON value, text, or function producing a response. */
+  web: Record<string, unknown>;
+  requests: string[];
+  opened: string[];
+  setActive(file: unknown): void;
+}
+
+export function bench(settings: Partial<IIIFSettings> = {}): TestBench {
+  const vault = new FakeVault();
+  const web: Record<string, unknown> = {};
+  const requests: string[] = [];
+  const opened: string[] = [];
+  let active: TFile | null = null;
+
+  const http = new HttpClient({
+    sleep: () => Promise.resolve(),
+    request: async ({ url }): Promise<RawResponse> => {
+      requests.push(url);
+      await tick();
+      const hit = web[url];
+      const image = /\/default\.jpg$/.test(url);
+      if (hit === undefined && !image) {
+        return { status: 404, headers: {}, text: "", arrayBuffer: new ArrayBuffer(0) };
+      }
+      return {
+        status: 200,
+        headers: { "Content-Type": image ? "image/jpeg" : "application/json" },
+        text: typeof hit === "string" ? hit : JSON.stringify(hit),
+        arrayBuffer: new TextEncoder().encode(url).buffer as ArrayBuffer,
+      };
+    },
+  });
+
+  const app = {
+    vault,
+    workspace: {
+      getActiveFile: () => active,
+      getLeaf: () => ({
+        openFile: async (f: TFile) => {
+          opened.push(f.path);
+          active = f;
+        },
+      }),
+    },
+    metadataCache: {
+      getFileCache: (f: TFile) => {
+        const text = vault.contents.get(f);
+        return typeof text === "string" ? { frontmatter: split(text).fm } : null;
+      },
+      getFirstLinkpathDest: (link: string) =>
+        vault.getFiles().find((f) => [f.path, f.basename, f.path.replace(/\.md$/, "")].includes(link)) ??
+        null,
+    },
+    fileManager: {
+      processFrontMatter: async (f: TFile, change: (fm: Record<string, unknown>) => void) => {
+        const { fm = {}, body } = split(await vault.read(f));
+        change(fm);
+        await vault.modify(f, `---\n${stringify(fm)}---\n${body}`);
+      },
+    },
+  };
+  return {
+    ctx: { app: app as unknown as App, settings: { ...DEFAULT_SETTINGS, ...settings }, http },
+    vault,
+    web,
+    requests,
+    opened,
+    setActive: (f) => void (active = f as TFile | null),
+  };
+}
+
+export function fakeEditor(): Editor & { text: string } {
+  const e = {
+    text: "",
+    replaceSelection(s: string) {
+      e.text += s;
+    },
+  };
+  return e as unknown as Editor & { text: string };
+}
+
+/** Smallest useful version 3 manifest. */
+export function v3Manifest(
+  id: string,
+  label: string,
+  opts: { canvases?: number; extra?: Record<string, unknown> } = {},
+): Record<string, unknown> & { items: Array<Record<string, unknown>> } {
+  return {
+    "@context": "http://iiif.io/api/presentation/3/context.json",
+    id,
+    type: "Manifest",
+    label: { none: [label] },
+    items: Array.from({ length: opts.canvases ?? 1 }, (_, i) => {
+      const canvas = `${id}/canvas/${i + 1}`;
+      return {
+        id: canvas,
+        type: "Canvas",
+        label: { none: [`f. ${i + 1}`] },
+        width: 1000,
+        height: 1400,
+        items: [
+          {
+            type: "AnnotationPage",
+            items: [
+              {
+                type: "Annotation",
+                motivation: "painting",
+                target: canvas,
+                body: {
+                  id: `${id}/image/${i + 1}/full/max/0/default.jpg`,
+                  type: "Image",
+                  service: [{ id: `${id}/image/${i + 1}`, type: "ImageService3", profile: "level2" }],
+                },
+              },
+            ],
+          },
+        ],
+      };
+    }),
+    ...opts.extra,
+  };
+}
+
+/** `info.json` of an image; larger than the canvas, as is usual. */
+export function v3Info(id: string, width = 4000, height = 5600): Record<string, unknown> {
+  return {
+    "@context": "http://iiif.io/api/image/3/context.json",
+    id,
+    type: "ImageService3",
+    protocol: "http://iiif.io/api/image",
+    profile: "level2",
+    width,
+    height,
+  };
+}

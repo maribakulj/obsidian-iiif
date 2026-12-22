@@ -1,148 +1,94 @@
-import { type App, type Editor, Notice, TFile } from "obsidian";
-import {
-  AnnotationParseError,
-  parseAnnotationDocument,
-  type ParsedAnnotation,
-} from "../core/annotation/parse.ts";
-import { fetchJson, ManifestFetchError } from "../core/http/fetcher.ts";
-import { buildImageUrl } from "../core/iiif/image-api.ts";
-import { IIIFParseError, parseManifest } from "../core/iiif/parser.ts";
+import { type Editor, Notice, TFile } from "obsidian";
+import type { PluginContext } from "../context.ts";
+import { type AnnotationDocument, parseAnnotationDocument } from "../core/annotation/parse.ts";
 import type { IIIFManifest } from "../core/iiif/types.ts";
-import { resolveManifestFromActiveNote } from "./resolveManifest.ts";
-import type { IIIFSettings } from "../settings/types.ts";
-
-export interface ImportAnnotationsContext {
-  app: App;
-  settings: IIIFSettings;
-}
+import { mdInline } from "../core/text/markdown.ts";
+import { formatError } from "../core/util/errors.ts";
+import { loadManifest } from "../vault/sources.ts";
+import { loadActiveManifest } from "./activeNote.ts";
+import { annotationToEmbed } from "./annotationEmbeds.ts";
 
 /**
- * Read an annotation document (vault path or URL), translate each
- * annotation back into a Markdown image embed pointing at the right
- * Image API URL for its canvas + region, and insert the lot at the
- * editor cursor in document order.
- *
- * Annotations whose target canvas can't be matched to a parsed
- * manifest are still inserted as blockquoted captions so the user
- * sees what was missed.
+ * Insert the annotations of a document at the cursor. What cannot be
+ * shown as an image is written as a quotation with the reason.
  */
 export async function runImportAnnotations(
-  ctx: ImportAnnotationsContext,
+  ctx: PluginContext,
   editor: Editor,
   source: string,
 ): Promise<void> {
-  const { app, settings } = ctx;
-  const trimmed = source.trim();
-  if (trimmed.length === 0) {
-    new Notice("Provide a vault path or URL pointing at an annotation file.");
-    return;
-  }
-
-  let raw: unknown;
+  const progress = new Notice("Reading annotations…", 0);
   try {
-    raw = await readAnnotationSource(app, trimmed);
-  } catch (e) {
-    new Notice(formatError(e));
-    return;
-  }
-
-  let parsed: ParsedAnnotation[];
-  try {
-    parsed = parseAnnotationDocument(raw);
-  } catch (e) {
-    new Notice(formatError(e));
-    return;
-  }
-  if (parsed.length === 0) {
-    new Notice("No annotations found in the document.");
-    return;
-  }
-
-  const manifest = await resolveManifestForImport(ctx, parsed);
-  const lines: string[] = [];
-  let unmatched = 0;
-  for (const a of parsed) {
-    const embed = renderEmbed(a, manifest);
-    if (embed) lines.push(embed);
-    else {
-      unmatched++;
-      lines.push(renderFallback(a));
+    const doc = parseAnnotationDocument(await readSource(ctx, source.trim()));
+    if (doc.annotations.length === 0) {
+      new Notice(`No usable annotation in this document.${skippedSummary(doc)}`);
+      return;
     }
-  }
-  editor.replaceSelection(lines.join("\n\n") + "\n");
-  new Notice(
-    `Inserted ${parsed.length} annotation${parsed.length === 1 ? "" : "s"}` +
-      (unmatched > 0
-        ? ` (${unmatched} without canvas match — see blockquotes)`
-        : ""),
-  );
-}
-
-async function readAnnotationSource(app: App, source: string): Promise<unknown> {
-  if (/^https?:\/\//i.test(source)) {
-    return await fetchJson(source);
-  }
-  const file = app.vault.getAbstractFileByPath(source);
-  if (!(file instanceof TFile)) {
-    throw new Error(`Vault file not found: ${source}`);
-  }
-  const text = await app.vault.read(file);
-  try {
-    return JSON.parse(text);
+    const manifests = await manifestResolver(ctx);
+    const lines: string[] = [];
+    let quoted = 0;
+    for (const a of doc.annotations) {
+      const r = await annotationToEmbed(ctx, a, await manifests(a.manifestId, a.canvasId));
+      if ("embed" in r) {
+        lines.push(r.embed);
+        continue;
+      }
+      quoted++;
+      const text = mdInline(a.body || a.transcription || "(no text)");
+      lines.push(`> ${text}\n> _Not shown: ${mdInline(r.problem)}._ ${mdInline(a.canvasId)}`);
+    }
+    editor.replaceSelection(lines.join("\n\n") + "\n");
+    const n = doc.annotations.length;
+    new Notice(
+      `Inserted ${n} annotation${n === 1 ? "" : "s"}` +
+        (quoted > 0 ? `, ${quoted} of them as text only.` : ".") +
+        skippedSummary(doc),
+    );
   } catch (e) {
-    throw new Error(`File is not valid JSON: ${(e as Error).message}`);
+    new Notice(`Import failed. ${formatError(e)}`);
+  } finally {
+    progress.hide();
   }
 }
 
-async function resolveManifestForImport(
-  ctx: ImportAnnotationsContext,
-  parsed: ParsedAnnotation[],
-): Promise<IIIFManifest | null> {
-  // Prefer the active note's frontmatter so the user stays in control.
-  const fromNote = await resolveManifestFromActiveNote(ctx.app, ctx.settings);
-  if (fromNote) return fromNote;
-  const declared = parsed.map((p) => p.manifestId).find((id): id is string => !!id);
-  if (!declared) return null;
+export function skippedSummary(doc: AnnotationDocument): string {
+  if (doc.skipped.length === 0) return "";
+  const reasons = [...new Set(doc.skipped.map((s) => s.reason))].join(", ");
+  return ` ${doc.skipped.length} could not be read (${reasons}).`;
+}
+
+export async function readSource(ctx: PluginContext, source: string): Promise<unknown> {
+  if (/^https?:\/\//i.test(source)) return (await ctx.http.json(source)).data;
+  const file = ctx.app.vault.getAbstractFileByPath(source);
+  if (!(file instanceof TFile)) throw new Error(`no file at “${source}” in this vault`);
   try {
-    const raw = await fetchJson(declared);
-    return parseManifest(raw, { preferredLanguages: ctx.settings.preferredLanguages });
+    return JSON.parse(await ctx.app.vault.read(file)) as unknown;
   } catch {
-    return null;
+    throw new Error(`“${source}” is not valid JSON`);
   }
 }
 
-function renderEmbed(a: ParsedAnnotation, manifest: IIIFManifest | null): string | null {
-  if (!manifest) return null;
-  const canvas = manifest.canvases.find((c) => c.id === a.canvasId);
-  if (!canvas?.imageService?.id) return null;
-  const apiV = manifest.version === "2" ? "2" : "3";
-  const url = a.xywh
-    ? buildImageUrl({
-        service: canvas.imageService.id,
-        region: { kind: "absolute", x: a.xywh.x, y: a.xywh.y, w: a.xywh.w, h: a.xywh.h },
-        size: { kind: "max" },
-        apiVersion: apiV,
-      })
-    : buildImageUrl({
-        service: canvas.imageService.id,
-        size: { kind: "max" },
-        apiVersion: apiV,
-      });
-  const caption = (a.body || canvas.label).replace(/[\r\n]+/g, " ");
-  return `![${caption}](${url})`;
-}
+type ManifestResolver = (
+  id: string | undefined,
+  canvasId: string,
+) => Promise<IIIFManifest | null>;
 
-function renderFallback(a: ParsedAnnotation): string {
-  const lines: string[] = [];
-  if (a.body) lines.push(`> ${a.body}`);
-  lines.push(`> _Unmatched annotation — target_: \`${a.canvasId}\`` + (a.xywh ? ` \`xywh=${a.xywh.x},${a.xywh.y},${a.xywh.w},${a.xywh.h}\`` : ""));
-  return lines.join("\n");
-}
-
-function formatError(e: unknown): string {
-  if (e instanceof ManifestFetchError) return `Fetch failed: ${e.message}`;
-  if (e instanceof IIIFParseError) return `Parse failed: ${e.message}`;
-  if (e instanceof AnnotationParseError) return `Annotation parse failed: ${e.message}`;
-  if (e instanceof Error) return e.message;
-  return "Unknown error";
+/**
+ * An annotation usually names its manifest. When it does not, the
+ * manifest of the active note is used if it contains the canvas.
+ */
+async function manifestResolver(ctx: PluginContext): Promise<ManifestResolver> {
+  const active = await loadActiveManifest(ctx);
+  const failed = new Set<string>();
+  return async (id, canvasId) => {
+    if (active?.manifest.canvases.some((c) => c.id === canvasId)) return active.manifest;
+    if (!id || id === active?.url || id === active?.manifest.id) return active?.manifest ?? null;
+    if (failed.has(id)) return null;
+    try {
+      return (await loadManifest(ctx, id)).manifest;
+    } catch {
+      failed.add(id);
+      return null;
+    }
+  };
 }

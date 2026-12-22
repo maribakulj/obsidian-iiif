@@ -20,6 +20,11 @@ export const PRESETS: Record<Exclude<ViewerKind, "custom">, ViewerPreset> = {
     label: "Universal Viewer",
     template: "https://uv-v4.netlify.app/#?manifest={url}",
   },
+  theseus: {
+    kind: "theseus",
+    label: "Theseus",
+    template: "https://theseusviewer.org/?iiif-content={url}",
+  },
 };
 
 /** True when a template contains at least one `{url}` placeholder. */

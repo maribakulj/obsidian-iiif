@@ -1,0 +1,121 @@
+import { clampRect, displayToSource, normalizeDrag, rectIsTrivial } from "../../core/iiif/region-math.ts";
+import type { Rect } from "../../core/iiif/types.ts";
+
+export interface RegionStageOptions {
+  /** Selectable part of the image, in native pixels. */
+  bounds: Rect;
+  initial: Rect | null;
+  /** Address of the picture showing `view`. */
+  imageUrl: (view: Rect) => string;
+  onChange: (region: Rect | null) => void;
+}
+
+export interface RegionStage {
+  select(region: Rect | null): void;
+}
+
+/**
+ * Image on which a rectangle is drawn. The selection lives in native
+ * pixels; only the drawing uses percentages of the displayed picture,
+ * so resizing the window changes nothing.
+ */
+export function renderRegionStage(parent: HTMLElement, opts: RegionStageOptions): RegionStage {
+  const { bounds } = opts;
+  const view: Rect = bounds;
+  let region = opts.initial;
+
+  const stage = parent.createDiv({ cls: "iiif-stage" });
+  const img = stage.createEl("img", { attr: { alt: "", draggable: "false" } });
+  const overlay = stage.createDiv({ cls: "iiif-stage-overlay" });
+  const box = overlay.createDiv({ cls: "iiif-stage-selection" });
+  const problem = parent.createEl("p", { cls: "iiif-error", attr: { role: "alert" } });
+  img.addEventListener("error", () => {
+    problem.setText("The image could not be displayed. The server may be refusing this request.");
+  });
+
+  const row = parent.createDiv({ cls: "iiif-stage-readout" });
+  const field = row.createEl("input", { type: "text", placeholder: "x, y, width, height" });
+  field.setAttr("aria-label", "Region in image pixels: x, y, width, height");
+  const hint = row.createSpan({ cls: "iiif-muted" });
+
+  const place = (el: HTMLElement, r: Rect): void => {
+    el.setCssStyles({
+      left: `${((r.x - view.x) / view.w) * 100}%`,
+      top: `${((r.y - view.y) / view.h) * 100}%`,
+      width: `${(r.w / view.w) * 100}%`,
+      height: `${(r.h / view.h) * 100}%`,
+    });
+  };
+  const draw = (): void => {
+    box.toggleClass("is-visible", region !== null);
+    if (region) place(box, region);
+    if (field.ownerDocument.activeElement !== field) {
+      field.value = region ? `${region.x}, ${region.y}, ${region.w}, ${region.h}` : "";
+    }
+    hint.setText(
+      region ? `${region.w} × ${region.h} pixels` : "Drag on the image, or type the region.",
+    );
+  };
+  const select = (r: Rect | null): void => {
+    region = r;
+    draw();
+    opts.onChange(r);
+  };
+
+  field.addEventListener("input", () => {
+    const n = field.value.split(/[\s,;]+/).filter(Boolean).map(Number);
+    if (n.length === 0) return select(null);
+    const [x, y, w, h] = n as [number, number, number, number];
+    const valid =
+      n.length === 4 &&
+      n.every(Number.isInteger) &&
+      w > 0 &&
+      h > 0 &&
+      x >= bounds.x &&
+      y >= bounds.y &&
+      x + w <= bounds.x + bounds.w &&
+      y + h <= bounds.y + bounds.h;
+    select(valid ? { x, y, w, h } : null);
+    if (!valid) hint.setText(`Expected four whole numbers inside ${bounds.w} × ${bounds.h}.`);
+  });
+
+  let start: { x: number; y: number } | null = null;
+  let before: Rect | null = null;
+  const at = (ev: PointerEvent): { x: number; y: number } => {
+    const o = overlay.getBoundingClientRect();
+    return { x: ev.clientX - o.left, y: ev.clientY - o.top };
+  };
+  overlay.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    field.blur();
+    overlay.setPointerCapture(ev.pointerId);
+    start = at(ev);
+    before = region;
+  });
+  overlay.addEventListener("pointermove", (ev) => {
+    if (!start) return;
+    const shown = { w: overlay.clientWidth, h: overlay.clientHeight };
+    const drag = clampRect(normalizeDrag(start, at(ev)), shown);
+    if (rectIsTrivial(drag)) return;
+    const local = displayToSource(drag, shown, { w: view.w, h: view.h });
+    region = { ...local, x: local.x + view.x, y: local.y + view.y };
+    draw();
+  });
+  overlay.addEventListener("pointerup", () => {
+    if (!start) return;
+    start = null;
+    // A plain click is not a selection and does not erase one.
+    if (region !== before) select(region);
+  });
+  overlay.addEventListener("pointercancel", () => {
+    if (!start) return;
+    start = null;
+    region = before;
+    draw();
+  });
+
+  img.src = opts.imageUrl(view);
+  draw();
+  return { select };
+}

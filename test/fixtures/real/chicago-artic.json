@@ -1,0 +1,99 @@
+{
+ "@context": "http://iiif.io/api/presentation/2/context.json",
+ "@id": "https://api.artic.edu/api/v1/artworks/27992/manifest.json",
+ "@type": "sc:Manifest",
+ "label": "A Sunday on La Grande Jatte — 1884",
+ "description": [
+  {
+   "value": "In Ferris Bueller’s Day Off, Ferris’s best friend Cameron Frye intensely studies this nearly ten-foot-wide painting during a scene set at the Art Institute. Featuring people of every age and social class on the banks of the River Seine, A Sunday on La Grande Jatte—1884 has captivated visitors ever since its arrival at the museum in 1924.\nIf we, like Cameron, come closer to the painting, figures and forms dissolve into dots and dashes of complementary colors laid side by side, characteristic of Seurat’s pointillist technique. Many smaller painted and drawn sketches and several larger canvases, in which Seurat laid out the parameters for the landscape and figures, led up to this majestically composed scene. Seurat returned to the work two years after its start date, amplifying the silhouettes of some figures and adding others. Some of these, like the monkey on the leash, seem so integral to the final composition that it is hard to imagine them as add-ons, but others, like the man carrying a rolled newspaper in the furthest distance, are barely noticeable. To the artist, however, every decision was essential to his aim of making a painting of modern life equivalent to a classical Greek frieze.\n",
+   "language": "en"
+  }
+ ],
+ "metadata": [
+  {
+   "label": "Artist / Maker",
+   "value": "Georges Seurat (French, 1859–1891)"
+  },
+  {
+   "label": "Medium",
+   "value": "Oil on canvas"
+  },
+  {
+   "label": "Dimensions",
+   "value": "207.5 × 308.1 cm (81 3/4 × 121 1/4 in.)"
+  },
+  {
+   "label": "Object Number",
+   "value": "1926.224"
+  },
+  {
+   "label": "Collection",
+   "value": "<a href='https://www.artic.edu/collection' target='_blank'>Art Institute of Chicago</a>"
+  }
+ ],
+ "attribution": "Digital image courtesy of the Art Institute of Chicago.",
+ "logo": "https://raw.githubusercontent.com/Art-Institute-of-Chicago/template/main/aic-logo.gif",
+ "within": "https://www.artic.edu/collection",
+ "rendering": {
+  "@id": "https://www.artic.edu/artworks/27992",
+  "format": "text/html",
+  "label": "Full record"
+ },
+ "sequences": [
+  {
+   "@type": "sc:Sequence",
+   "canvases": [
+    {
+     "@type": "sc:Canvas",
+     "@id": "https://www.artic.edu/iiif/2/2d484387-2509-5e8e-2c43-22f9981972eb",
+     "label": "A Sunday on La Grande Jatte — 1884, 1884–86, border added 1888–89. Georges Seurat (French, 1859–1891)",
+     "width": 843,
+     "height": 565,
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "on": "https://www.artic.edu/iiif/2/2d484387-2509-5e8e-2c43-22f9981972eb",
+       "resource": {
+        "@type": "dctypes:Image",
+        "@id": "https://www.artic.edu/iiif/2/2d484387-2509-5e8e-2c43-22f9981972eb/full/843,/0/default.jpg",
+        "width": 843,
+        "height": 565,
+        "service": {
+         "@context": "http://iiif.io/api/image/2/context.json",
+         "@id": "https://www.artic.edu/iiif/2/2d484387-2509-5e8e-2c43-22f9981972eb",
+         "profile": "http://iiif.io/api/image/2/level2.json"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "@type": "sc:Canvas",
+     "@id": "https://www.artic.edu/iiif/2/6782523e-056b-ba22-69f9-b5f1b59efcb6",
+     "label": "A Sunday on La Grande Jatte — 1884, 1884–86, border added 1888–89. Georges Seurat (French, 1859–1891)",
+     "width": 843,
+     "height": 599,
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "on": "https://www.artic.edu/iiif/2/6782523e-056b-ba22-69f9-b5f1b59efcb6",
+       "resource": {
+        "@type": "dctypes:Image",
+        "@id": "https://www.artic.edu/iiif/2/6782523e-056b-ba22-69f9-b5f1b59efcb6/full/843,/0/default.jpg",
+        "width": 843,
+        "height": 599,
+        "service": {
+         "@context": "http://iiif.io/api/image/2/context.json",
+         "@id": "https://www.artic.edu/iiif/2/6782523e-056b-ba22-69f9-b5f1b59efcb6",
+         "profile": "http://iiif.io/api/image/2/level2.json"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -42,75 +42,56 @@ const DEFAULT_JOINER = "; ";
 
 export function pickLabel(value: RawValue, opts: LanguagePickOptions = {}): string | undefined {
   const joiner = opts.joiner ?? DEFAULT_JOINER;
-  const preferred = opts.preferred ?? [];
-
-  if (value == null) return undefined;
-
-  if (typeof value === "string") {
-    return value.length > 0 ? value : undefined;
+  const byLang = groupByLanguage(value);
+  if (byLang.size === 0) return undefined;
+  for (const lang of [...(opts.preferred ?? []), "none", "en"]) {
+    const match = findLanguage(byLang, lang);
+    if (match) return match.join(joiner);
   }
+  return [...byLang.values()][0]!.join(joiner);
+}
 
-  if (Array.isArray(value)) {
-    return pickFromArray(value, preferred, joiner);
-  }
+/** Every string of a value, across languages, without duplicates. */
+export function allLabels(value: RawValue): string[] {
+  return [...new Set([...groupByLanguage(value).values()].flat())];
+}
 
-  if (typeof value === "object") {
-    if (isV2Localized(value)) {
-      return value["@value"];
+/** Normalize every accepted shape to language → non-empty strings. */
+function groupByLanguage(value: unknown): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const add = (lang: string, v: unknown): void => {
+    if (typeof v === "number") v = String(v);
+    if (typeof v !== "string" || v.trim().length === 0) return;
+    const list = out.get(lang);
+    if (list) list.push(v);
+    else out.set(lang, [v]);
+  };
+  const visit = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(visit);
+    else if (typeof v === "string" || typeof v === "number") add("none", v);
+    else if (typeof v === "object" && v !== null) {
+      const o = v as Record<string, unknown>;
+      if ("@value" in o) {
+        add(typeof o["@language"] === "string" ? o["@language"] : "none", o["@value"]);
+        return;
+      }
+      // Some servers write `{ "en": "text" }` instead of `{ "en": ["text"] }`.
+      for (const [lang, strings] of Object.entries(o)) {
+        for (const s of Array.isArray(strings) ? strings : [strings]) add(lang, s);
+      }
     }
-    return pickFromLanguageMap(value as LanguageMap, preferred, joiner);
-  }
-
-  return undefined;
+  };
+  visit(value);
+  return out;
 }
 
-function pickFromArray(
-  arr: Array<string | V2LocalizedValue>,
-  preferred: string[],
-  joiner: string,
-): string | undefined {
-  if (arr.length === 0) return undefined;
-
-  if (typeof arr[0] === "string") {
-    const strings = arr.filter((x): x is string => typeof x === "string");
-    return strings.length > 0 ? strings.join(joiner) : undefined;
-  }
-
-  const localized = arr.filter(isV2Localized);
-  if (localized.length === 0) return undefined;
-
-  for (const lang of preferred) {
-    const match = localized.filter((v) => v["@language"] === lang);
-    if (match.length > 0) return match.map((v) => v["@value"]).join(joiner);
-  }
-  const unspecified = localized.filter((v) => !v["@language"]);
-  if (unspecified.length > 0) return unspecified.map((v) => v["@value"]).join(joiner);
-  return localized.map((v) => v["@value"]).join(joiner);
-}
-
-function pickFromLanguageMap(
-  map: LanguageMap,
-  preferred: string[],
-  joiner: string,
-): string | undefined {
-  for (const lang of preferred) {
-    const v = map[lang];
-    if (v && v.length > 0) return v.join(joiner);
-  }
-  if (map.none && map.none.length > 0) return map.none.join(joiner);
-  if (map.en && map.en.length > 0) return map.en.join(joiner);
-  for (const key of Object.keys(map)) {
-    const v = map[key];
-    if (v && v.length > 0) return v.join(joiner);
+/** Exact tag first, then the same primary language (`fr` ↔ `fr-FR`). */
+function findLanguage(byLang: Map<string, string[]>, wanted: string): string[] | undefined {
+  const w = wanted.toLowerCase();
+  for (const [lang, strings] of byLang) if (lang.toLowerCase() === w) return strings;
+  const primary = w.split("-")[0];
+  for (const [lang, strings] of byLang) {
+    if (lang.toLowerCase().split("-")[0] === primary) return strings;
   }
   return undefined;
-}
-
-function isV2Localized(value: unknown): value is V2LocalizedValue {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "@value" in value &&
-    typeof (value as Record<string, unknown>)["@value"] === "string"
-  );
 }

@@ -1,11 +1,10 @@
 /**
- * Minimal YAML frontmatter serializer.
+ * Minimal YAML frontmatter serializer for the flat values we emit:
+ * strings, numbers, booleans and arrays of those.
  *
- * Handles only what we emit: strings, numbers, booleans, ISO dates, and
- * arrays of those. No nested objects, no anchors, no flow style. Strings
- * are single-quoted when they contain characters that would otherwise
- * require YAML escaping; embedded single quotes are doubled per the
- * YAML 1.2 single-quoted scalar rules.
+ * A string is left unquoted only when it matches a short allow-list.
+ * Anything else is quoted, so an unusual title can never make the whole
+ * block unreadable.
  */
 
 export type FrontmatterValue =
@@ -25,9 +24,7 @@ export function serializeFrontmatter(fm: Frontmatter): string {
     if (Array.isArray(value)) {
       if (value.length === 0) continue;
       lines.push(`${key}:`);
-      for (const item of value) {
-        lines.push(`  - ${formatScalar(item)}`);
-      }
+      for (const item of value) lines.push(`  - ${formatScalar(item)}`);
     } else {
       lines.push(`${key}: ${formatScalar(value)}`);
     }
@@ -41,22 +38,29 @@ function formatScalar(v: string | number | boolean): string {
   return formatString(v);
 }
 
+/** Starts with a letter, then only characters YAML never interprets here. */
+const PLAIN = /^\p{L}(?:[\p{L}\p{M}\p{N} ._()/+–—-]*[\p{L}\p{M}\p{N}.)])?$/u;
+const RESERVED = /^(true|false|null|yes|no|on|off|y|n)$/i;
+/** Written bare so that Obsidian types the property as a date. */
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+// eslint-disable-next-line no-control-regex -- control characters are what we look for
+const NEEDS_ESCAPES = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\ufeff]|<%/;
+
 function formatString(s: string): string {
   if (s.length === 0) return '""';
-  if (needsQuoting(s)) {
-    return `'${s.replace(/'/g, "''")}'`;
-  }
-  return s;
+  if (NEEDS_ESCAPES.test(s)) return doubleQuoted(s);
+  if (ISO_DATE.test(s)) return s;
+  if (PLAIN.test(s) && !RESERVED.test(s)) return s;
+  return `'${s.replace(/'/g, "''")}'`;
 }
 
-/**
- * Quote when the value would otherwise be parsed as something other than
- * a plain string, or when it contains YAML-significant chars.
- */
-function needsQuoting(s: string): boolean {
-  if (/^[\s]/.test(s) || /[\s]$/.test(s)) return true;
-  if (/[:#&*!|>'"%@`,\[\]\{\}]/.test(s)) return true;
-  if (/^(true|false|null|yes|no|on|off|~)$/i.test(s)) return true;
-  if (/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(s)) return true;
-  return false;
+/** JSON strings are valid YAML double-quoted scalars. */
+function doubleQuoted(s: string): string {
+  return JSON.stringify(s)
+    .replace(/[\u007f-\u009f\u2028\u2029\ufeff]/g, (c) =>
+      "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
+    )
+    // A template tag in a title must not run when a template plugin
+    // processes newly created files.
+    .replace(/<%/g, "<\\x25");
 }

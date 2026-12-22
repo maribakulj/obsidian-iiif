@@ -1,64 +1,35 @@
-import {
-  buildImageUrl,
-  type IIIFImageApiVersion,
-} from "../iiif/image-api.ts";
+import { buildImageUrl } from "../iiif/image-api.ts";
+import type { ImageInfo } from "../iiif/image-info.ts";
 import type { IIIFCanvas } from "../iiif/types.ts";
+import { mdImage, mdUrl } from "../text/markdown.ts";
+import { regionUrl } from "./region-snippet.ts";
 
 export interface CanvasSnippetOptions {
-  /**
-   * Width (px) baked into the Image API URL. If the canvas has no
-   * image service declared, we fall back to its `imageUrl` or
-   * `thumbnail` verbatim and this option is ignored.
-   */
-  insertWidth: number;
-  apiVersion: IIIFImageApiVersion;
-  /**
-   * Caption placed inside the `[]`. Leave undefined to use the
-   * canvas label.
-   */
+  /** Desired width in pixels; reduced to what the server can deliver. */
+  width: number;
+  info?: ImageInfo;
   caption?: string;
 }
 
 /**
- * Assemble a Markdown image embed for an entire canvas. Prefers the
- * IIIF Image API (so the user can change the displayed size just by
- * editing the URL width); otherwise falls back to the canvas's raw
- * image URL or thumbnail.
+ * Markdown embed of a whole canvas. Without an image service, the
+ * static image or the thumbnail is used as is.
  */
-export function buildCanvasSnippet(
-  canvas: IIIFCanvas,
-  opts: CanvasSnippetOptions,
-): string {
-  const url = pickUrl(canvas, opts);
-  if (!url) {
-    throw new Error(`canvas "${canvas.label}" exposes neither an Image API service nor a static image URL`);
+export function buildCanvasSnippet(canvas: IIIFCanvas, opts: CanvasSnippetOptions): string {
+  const url = canvasImageUrl(canvas, opts);
+  if (!url) throw new Error(`“${canvas.label}” has no image that can be displayed`);
+  return mdImage(opts.caption ?? canvas.label, mdUrl(url));
+}
+
+function canvasImageUrl(canvas: IIIFCanvas, opts: CanvasSnippetOptions): string | undefined {
+  const service = canvas.imageService?.id;
+  if (!service) return canvas.imageUrl ?? canvas.thumbnail;
+  const crop = canvas.images?.[0]?.crop;
+  if (crop) return regionUrl(service, crop, opts.width, opts.info);
+  if (opts.info) {
+    const whole = { x: 0, y: 0, w: opts.info.width, h: opts.info.height };
+    return regionUrl(service, whole, opts.width, opts.info);
   }
-  const caption = sanitize(opts.caption ?? canvas.label);
-  return `![${caption}](${url})`;
-}
-
-/**
- * Assemble a batch of canvas snippets as a single Markdown block, each
- * separated by a blank line so each image renders standalone.
- */
-export function buildCanvasBatch(
-  canvases: IIIFCanvas[],
-  opts: CanvasSnippetOptions,
-): string {
-  return canvases.map((c) => buildCanvasSnippet(c, opts)).join("\n\n");
-}
-
-function pickUrl(canvas: IIIFCanvas, opts: CanvasSnippetOptions): string | undefined {
-  if (canvas.imageService?.id) {
-    return buildImageUrl({
-      service: canvas.imageService.id,
-      size: { kind: "width", w: opts.insertWidth },
-      apiVersion: opts.apiVersion,
-    });
-  }
-  return canvas.imageUrl ?? canvas.thumbnail;
-}
-
-function sanitize(s: string): string {
-  return s.replace(/[\r\n]+/g, " ");
+  const w = canvas.width > 0 ? Math.min(opts.width, canvas.width) : opts.width;
+  return buildImageUrl({ service, size: { kind: "width", w } });
 }

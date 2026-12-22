@@ -2,11 +2,7 @@ import type { IIIFResource } from "../iiif/types.ts";
 
 export type TranscriptFormat = "alto" | "hocr" | "plain" | "unknown";
 
-/**
- * A transcript candidate discovered by walking a manifest's `seeAlso`
- * entries (at both the manifest and canvas level). `scope` identifies
- * where the transcript was declared — useful for the picker UI.
- */
+/** A text resource declared by a manifest or by one of its canvases. */
 export interface TranscriptSource {
   /** Original IIIF resource. */
   resource: IIIFResource;
@@ -16,10 +12,4 @@ export interface TranscriptSource {
   scope:
     | { kind: "manifest" }
     | { kind: "canvas"; canvasId: string; canvasLabel: string; canvasIndex: number };
-}
-
-/** Result of a successful fetch + conversion. */
-export interface TranscriptText {
-  source: TranscriptSource;
-  text: string;
 }

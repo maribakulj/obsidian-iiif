@@ -8,7 +8,6 @@ import {
   detectVersion,
   IIIFParseError,
   parseCollection,
-  parseIIIF,
   parseManifest,
 } from "../../src/core/iiif/parser.ts";
 
@@ -289,21 +288,15 @@ describe("parseCollection", () => {
   });
 });
 
-describe("parseIIIF — dispatcher", () => {
-  it("dispatches a Manifest", () => {
-    const r = parseIIIF(load("v3-single-image.json"));
-    assert.equal("canvases" in r, true);
+describe("wrong kind of document", () => {
+  it("points to the right command", () => {
+    assert.throws(() => parseManifest(load("v3-collection.json")), /Import collection/);
+    assert.throws(() => parseCollection(load("v2-book.json")), /Import manifest/);
   });
-
-  it("dispatches a Collection", () => {
-    const r = parseIIIF(load("v3-collection.json"));
-    assert.equal("items" in r, true);
-  });
-
-  it("throws on unrecognized resource", () => {
-    assert.throws(
-      () => parseIIIF({ "@context": "http://iiif.io/api/presentation/3/context.json", type: "Other" }),
-      IIIFParseError,
-    );
+  it("does not modify the document it is given", () => {
+    const raw = load("v2-book.json");
+    const before = JSON.stringify(raw);
+    parseManifest(raw);
+    assert.equal(JSON.stringify(raw), before);
   });
 });

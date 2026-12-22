@@ -1,0 +1,935 @@
+{
+ "@context": [
+  "http://iiif.io/api/search/1/context.json",
+  "http://iiif.io/api/extension/navplace/context.json",
+  "http://iiif.io/api/presentation/3/context.json"
+ ],
+ "id": "https://collections.library.yale.edu/manifests/2002826",
+ "type": "Manifest",
+ "label": {
+  "none": [
+   "Roe"
+  ]
+ },
+ "homepage": [
+  {
+   "id": "https://collections.library.yale.edu/catalog/2002826",
+   "type": "Text",
+   "format": "text/html",
+   "label": {
+    "en": [
+     "Yale Digital Collections page"
+    ]
+   }
+  }
+ ],
+ "requiredStatement": {
+  "label": {
+   "en": [
+    "Provider"
+   ]
+  },
+  "value": {
+   "en": [
+    "Yale University Library"
+   ]
+  }
+ },
+ "rendering": [
+  {
+   "id": "https://collections.library.yale.edu/pdfs/2002826.pdf",
+   "type": "Text",
+   "format": "application/pdf",
+   "label": {
+    "en": [
+     "Download as PDF"
+    ]
+   }
+  }
+ ],
+ "seeAlso": [
+  {
+   "id": "https://collections.library.yale.edu/catalog/oai?verb=GetRecord&metadataPrefix=oai_mods&identifier=oai:collections.library.yale.edu:2002826",
+   "type": "Dataset",
+   "format": "application/mods+xml",
+   "profile": "http://www.loc.gov/mods/v3"
+  }
+ ],
+ "metadata": [
+  {
+   "label": {
+    "en": [
+     "Creator"
+    ]
+   },
+   "value": {
+    "none": [
+     "<span><i>From the Collection:</i> Johnson, James Weldon, 1871-1938</span>"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Contributor"
+    ]
+   },
+   "value": {
+    "none": [
+     "<span><i>From the Collection:</i> Johnson, Grace Nail, 1885-1976</span>"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Published/Created Date"
+    ]
+   },
+   "value": {
+    "none": [
+     "1909"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Description"
+    ]
+   },
+   "value": {
+    "none": [
+     "Includes wooden frame made for the Johnsons by a sailor on their way to Nicaragua"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Provenance"
+    ]
+   },
+   "value": {
+    "none": [
+     "Gift of Grace Nail Johnson, 1941-1976; Gift of Ollie Jewell Sims Okala, 1976-2001; Purchased from Sondra Kathryn Wilson on the James Weldon Johnson Memorial Collection of Negro Arts & Letters Fund, 2002-2006."
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Language"
+    ]
+   },
+   "value": {
+    "none": [
+     "English",
+     "Spanish",
+     "French"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Call Number"
+    ]
+   },
+   "value": {
+    "none": [
+     "JWJ MSS 49"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Collection Note"
+    ]
+   },
+   "value": {
+    "none": [
+     "Beinecke Rare Book and Manuscript Library > James Weldon Johnson and Grace Nail Johnson papers (JWJ MSS 49) > Photographs > Formal Portraits of James Weldon Johnson and Grace Nail Johnson > Grace Nail Johnson"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Container / Volume Information"
+    ]
+   },
+   "value": {
+    "none": [
+     "Box 103, folder 865-867"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Extent of Digitization"
+    ]
+   },
+   "value": {
+    "none": [
+     "Unspecified"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Finding Aid"
+    ]
+   },
+   "value": {
+    "none": [
+     "<span><a href=\"https://hdl.handle.net/10079/fa/beinecke.jwj\">https://hdl.handle.net/10079/fa/beinecke.jwj</a></span>"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Archives at Yale Item Page"
+    ]
+   },
+   "value": {
+    "none": [
+     "<span><a href=\"https://archives.yale.edu/repositories/11/archival_objects/358426\">https://archives.yale.edu/repositories/11/archival_objects/358426</a></span>"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Access"
+    ]
+   },
+   "value": {
+    "none": [
+     "Public"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Rights"
+    ]
+   },
+   "value": {
+    "none": [
+     "The use of this image may be subject to the copyright law of the United States (Title 17, United States Code) or to site license or other rights management terms and conditions. The person using the image is liable for any infringement."
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Citation"
+    ]
+   },
+   "value": {
+    "none": [
+     "James Weldon Johnson and Grace Nail Johnson Papers. Yale Collection of American Literature, Beinecke Rare Book and Manuscript Library."
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Orbis ID"
+    ]
+   },
+   "value": {
+    "none": [
+     "3660118"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Object ID (OID)"
+    ]
+   },
+   "value": {
+    "none": [
+     "2002826"
+    ]
+   }
+  }
+ ],
+ "provider": [
+  {
+   "id": "https://www.wikidata.org/wiki/Q2583293",
+   "type": "Agent",
+   "label": {
+    "en": [
+     "Yale Library"
+    ]
+   },
+   "homepage": [
+    {
+     "id": "https://library.yale.edu/",
+     "type": "Text",
+     "label": {
+      "en": [
+       "Yale Library homepage"
+      ]
+     },
+     "format": "text/html"
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "type": "Canvas",
+   "items": [
+    {
+     "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1011398/page/1",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1011398/image/1",
+       "type": "Annotation",
+       "motivation": "painting",
+       "target": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1011398",
+       "body": {
+        "id": "https://collections.library.yale.edu/iiif/2/1011398/full/full/0/default.jpg",
+        "type": "Image",
+        "format": "image/jpeg",
+        "height": 5108,
+        "width": 4204,
+        "service": [
+         {
+          "@id": "https://collections.library.yale.edu/iiif/2/1011398",
+          "@type": "ImageService2",
+          "profile": "http://iiif.io/api/image/2/level2.json"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1011398",
+   "label": {
+    "none": [
+     ""
+    ]
+   },
+   "thumbnail": [
+    {
+     "id": "https://collections.library.yale.edu/iiif/2/1011398/full/!300,300/0/default.jpg",
+     "type": "Image",
+     "format": "image/jpeg",
+     "height": 300,
+     "width": 247,
+     "service": [
+      {
+       "@id": "https://collections.library.yale.edu/iiif/2/1011398",
+       "@type": "ImageService2",
+       "profile": "http://iiif.io/api/image/2/level2.json"
+      }
+     ]
+    }
+   ],
+   "rendering": [
+    {
+     "id": "https://collections.library.yale.edu/iiif/2/1011398/full/full/0/default.jpg",
+     "label": {
+      "en": [
+       "Full size"
+      ]
+     },
+     "type": "Image",
+     "format": "image/jpeg"
+    },
+    {
+     "id": "https://collections.library.yale.edu/download/tiff/1011398",
+     "label": {
+      "en": [
+       "Full size original"
+      ]
+     },
+     "type": "Image",
+     "format": "image/tiff"
+    }
+   ],
+   "height": 5108,
+   "width": 4204,
+   "metadata": [
+    {
+     "label": {
+      "en": [
+       "Image ID"
+      ]
+     },
+     "value": {
+      "none": [
+       "1011398"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Image Caption"
+      ]
+     },
+     "value": {
+      "none": [
+       "[Portrait of Grace Nail Johnson]"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Link to this Image"
+      ]
+     },
+     "value": {
+      "none": [
+       "<span><a href='https://collections.library.yale.edu/catalog/2002826?child_oid=1011398' aria-label='Link to this image'>https://collections.library.yale.edu/catalog/2002826?child_oid=1011398</a></span>"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "type": "Canvas",
+   "items": [
+    {
+     "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021925/page/1",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021925/image/1",
+       "type": "Annotation",
+       "motivation": "painting",
+       "target": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021925",
+       "body": {
+        "id": "https://collections.library.yale.edu/iiif/2/1021925/full/full/0/default.jpg",
+        "type": "Image",
+        "format": "image/jpeg",
+        "height": 3274,
+        "width": 1608,
+        "service": [
+         {
+          "@id": "https://collections.library.yale.edu/iiif/2/1021925",
+          "@type": "ImageService2",
+          "profile": "http://iiif.io/api/image/2/level2.json"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021925",
+   "label": {
+    "none": [
+     "recto"
+    ]
+   },
+   "thumbnail": [
+    {
+     "id": "https://collections.library.yale.edu/iiif/2/1021925/full/!300,300/0/default.jpg",
+     "type": "Image",
+     "format": "image/jpeg",
+     "height": 300,
+     "width": 147,
+     "service": [
+      {
+       "@id": "https://collections.library.yale.edu/iiif/2/1021925",
+       "@type": "ImageService2",
+       "profile": "http://iiif.io/api/image/2/level2.json"
+      }
+     ]
+    }
+   ],
+   "rendering": [
+    {
+     "id": "https://collections.library.yale.edu/iiif/2/1021925/full/full/0/default.jpg",
+     "label": {
+      "en": [
+       "Full size"
+      ]
+     },
+     "type": "Image",
+     "format": "image/jpeg"
+    },
+    {
+     "id": "https://collections.library.yale.edu/download/tiff/1021925",
+     "label": {
+      "en": [
+       "Full size original"
+      ]
+     },
+     "type": "Image",
+     "format": "image/tiff"
+    }
+   ],
+   "height": 3274,
+   "width": 1608,
+   "metadata": [
+    {
+     "label": {
+      "en": [
+       "Image ID"
+      ]
+     },
+     "value": {
+      "none": [
+       "1021925"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Image Label"
+      ]
+     },
+     "value": {
+      "none": [
+       "recto"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Image Caption"
+      ]
+     },
+     "value": {
+      "none": [
+       "[Photograph of Mrs. Grace Nail Johnson standing, with hat and with handbag]"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Link to this Image"
+      ]
+     },
+     "value": {
+      "none": [
+       "<span><a href='https://collections.library.yale.edu/catalog/2002826?child_oid=1021925' aria-label='Link to this image'>https://collections.library.yale.edu/catalog/2002826?child_oid=1021925</a></span>"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "type": "Canvas",
+   "items": [
+    {
+     "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021926/page/1",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021926/image/1",
+       "type": "Annotation",
+       "motivation": "painting",
+       "target": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021926",
+       "body": {
+        "id": "https://collections.library.yale.edu/iiif/2/1021926/full/full/0/default.jpg",
+        "type": "Image",
+        "format": "image/jpeg",
+        "height": 3256,
+        "width": 1605,
+        "service": [
+         {
+          "@id": "https://collections.library.yale.edu/iiif/2/1021926",
+          "@type": "ImageService2",
+          "profile": "http://iiif.io/api/image/2/level2.json"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021926",
+   "label": {
+    "none": [
+     "verso"
+    ]
+   },
+   "thumbnail": [
+    {
+     "id": "https://collections.library.yale.edu/iiif/2/1021926/full/!300,300/0/default.jpg",
+     "type": "Image",
+     "format": "image/jpeg",
+     "height": 300,
+     "width": 148,
+     "service": [
+      {
+       "@id": "https://collections.library.yale.edu/iiif/2/1021926",
+       "@type": "ImageService2",
+       "profile": "http://iiif.io/api/image/2/level2.json"
+      }
+     ]
+    }
+   ],
+   "rendering": [
+    {
+     "id": "https://collections.library.yale.edu/iiif/2/1021926/full/full/0/default.jpg",
+     "label": {
+      "en": [
+       "Full size"
+      ]
+     },
+     "type": "Image",
+     "format": "image/jpeg"
+    },
+    {
+     "id": "https://collections.library.yale.edu/download/tiff/1021926",
+     "label": {
+      "en": [
+       "Full size original"
+      ]
+     },
+     "type": "Image",
+     "format": "image/tiff"
+    }
+   ],
+   "height": 3256,
+   "width": 1605,
+   "metadata": [
+    {
+     "label": {
+      "en": [
+       "Image ID"
+      ]
+     },
+     "value": {
+      "none": [
+       "1021926"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Image Label"
+      ]
+     },
+     "value": {
+      "none": [
+       "verso"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Image Caption"
+      ]
+     },
+     "value": {
+      "none": [
+       "[Photograph of Mrs. Grace Nail Johnson standing, with hat and with handbag]"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Link to this Image"
+      ]
+     },
+     "value": {
+      "none": [
+       "<span><a href='https://collections.library.yale.edu/catalog/2002826?child_oid=1021926' aria-label='Link to this image'>https://collections.library.yale.edu/catalog/2002826?child_oid=1021926</a></span>"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "type": "Canvas",
+   "items": [
+    {
+     "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021927/page/1",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021927/image/1",
+       "type": "Annotation",
+       "motivation": "painting",
+       "target": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021927",
+       "body": {
+        "id": "https://collections.library.yale.edu/iiif/2/1021927/full/full/0/default.jpg",
+        "type": "Image",
+        "format": "image/jpeg",
+        "height": 3274,
+        "width": 1620,
+        "service": [
+         {
+          "@id": "https://collections.library.yale.edu/iiif/2/1021927",
+          "@type": "ImageService2",
+          "profile": "http://iiif.io/api/image/2/level2.json"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021927",
+   "label": {
+    "none": [
+     "recto"
+    ]
+   },
+   "thumbnail": [
+    {
+     "id": "https://collections.library.yale.edu/iiif/2/1021927/full/!300,300/0/default.jpg",
+     "type": "Image",
+     "format": "image/jpeg",
+     "height": 300,
+     "width": 148,
+     "service": [
+      {
+       "@id": "https://collections.library.yale.edu/iiif/2/1021927",
+       "@type": "ImageService2",
+       "profile": "http://iiif.io/api/image/2/level2.json"
+      }
+     ]
+    }
+   ],
+   "rendering": [
+    {
+     "id": "https://collections.library.yale.edu/iiif/2/1021927/full/full/0/default.jpg",
+     "label": {
+      "en": [
+       "Full size"
+      ]
+     },
+     "type": "Image",
+     "format": "image/jpeg"
+    },
+    {
+     "id": "https://collections.library.yale.edu/download/tiff/1021927",
+     "label": {
+      "en": [
+       "Full size original"
+      ]
+     },
+     "type": "Image",
+     "format": "image/tiff"
+    }
+   ],
+   "height": 3274,
+   "width": 1620,
+   "metadata": [
+    {
+     "label": {
+      "en": [
+       "Image ID"
+      ]
+     },
+     "value": {
+      "none": [
+       "1021927"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Image Label"
+      ]
+     },
+     "value": {
+      "none": [
+       "recto"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Image Caption"
+      ]
+     },
+     "value": {
+      "none": [
+       "[Photograph of Grace Nail Johnson with arms folded]"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Link to this Image"
+      ]
+     },
+     "value": {
+      "none": [
+       "<span><a href='https://collections.library.yale.edu/catalog/2002826?child_oid=1021927' aria-label='Link to this image'>https://collections.library.yale.edu/catalog/2002826?child_oid=1021927</a></span>"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "type": "Canvas",
+   "items": [
+    {
+     "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021928/page/1",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021928/image/1",
+       "type": "Annotation",
+       "motivation": "painting",
+       "target": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021928",
+       "body": {
+        "id": "https://collections.library.yale.edu/iiif/2/1021928/full/full/0/default.jpg",
+        "type": "Image",
+        "format": "image/jpeg",
+        "height": 3269,
+        "width": 1624,
+        "service": [
+         {
+          "@id": "https://collections.library.yale.edu/iiif/2/1021928",
+          "@type": "ImageService2",
+          "profile": "http://iiif.io/api/image/2/level2.json"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1021928",
+   "label": {
+    "none": [
+     "verso"
+    ]
+   },
+   "thumbnail": [
+    {
+     "id": "https://collections.library.yale.edu/iiif/2/1021928/full/!300,300/0/default.jpg",
+     "type": "Image",
+     "format": "image/jpeg",
+     "height": 300,
+     "width": 149,
+     "service": [
+      {
+       "@id": "https://collections.library.yale.edu/iiif/2/1021928",
+       "@type": "ImageService2",
+       "profile": "http://iiif.io/api/image/2/level2.json"
+      }
+     ]
+    }
+   ],
+   "rendering": [
+    {
+     "id": "https://collections.library.yale.edu/iiif/2/1021928/full/full/0/default.jpg",
+     "label": {
+      "en": [
+       "Full size"
+      ]
+     },
+     "type": "Image",
+     "format": "image/jpeg"
+    },
+    {
+     "id": "https://collections.library.yale.edu/download/tiff/1021928",
+     "label": {
+      "en": [
+       "Full size original"
+      ]
+     },
+     "type": "Image",
+     "format": "image/tiff"
+    }
+   ],
+   "height": 3269,
+   "width": 1624,
+   "metadata": [
+    {
+     "label": {
+      "en": [
+       "Image ID"
+      ]
+     },
+     "value": {
+      "none": [
+       "1021928"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Image Label"
+      ]
+     },
+     "value": {
+      "none": [
+       "verso"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Image Caption"
+      ]
+     },
+     "value": {
+      "none": [
+       "[Photograph of Grace Nail Johnson with arms folded]"
+      ]
+     }
+    },
+    {
+     "label": {
+      "en": [
+       "Link to this Image"
+      ]
+     },
+     "value": {
+      "none": [
+       "<span><a href='https://collections.library.yale.edu/catalog/2002826?child_oid=1021928' aria-label='Link to this image'>https://collections.library.yale.edu/catalog/2002826?child_oid=1021928</a></span>"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "thumbnail": [
+  {
+   "id": "https://collections.library.yale.edu/iiif/2/1011398/full/!300,300/0/default.jpg",
+   "type": "Image",
+   "format": "image/jpeg",
+   "height": 300,
+   "width": 247,
+   "service": [
+    {
+     "@id": "https://collections.library.yale.edu/iiif/2/1011398",
+     "@type": "ImageService2",
+     "profile": "http://iiif.io/api/image/2/level2.json"
+    }
+   ]
+  }
+ ],
+ "start": {
+  "id": "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1011398",
+  "type": "Canvas"
+ },
+ "navDate": "1909-01-01T00:00:00Z"
+}
