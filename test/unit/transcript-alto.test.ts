@@ -1,6 +1,14 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { altoToText } from "../../src/core/transcripts/alto.ts";
+import { altoToText, parseAlto } from "../../src/core/transcripts/alto.ts";
+
+describe("a cut written inside the word", () => {
+  it("is understood as a hyphen", () => {
+    const xml = `<Page><TextLine><String CONTENT="Vereini¬"/></TextLine><TextLine><String CONTENT="gung"/></TextLine></Page>`;
+    assert.equal(altoToText(xml), "Vereinigung");
+    assert.equal(parseAlto(xml)[0]!.lines[0]!.text, "Vereini-");
+  });
+});
 
 describe("altoToText", () => {
   it("pulls CONTENT from String elements joined with spaces", () => {

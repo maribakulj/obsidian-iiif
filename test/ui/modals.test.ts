@@ -256,7 +256,7 @@ describe("fragments in the picker", () => {
   it("offers the sources of the vault, filtered by title", async () => {
     const { page } = await bench.open(web(1));
     await page.evaluate((url) => {
-      const files = ["Bible", "Psautier"].map((basename) => ({ basename, path: basename }));
+      const files = ["Bible", "Évangiles"].map((basename) => ({ basename, path: basename }));
       const app = {
         vault: { getMarkdownFiles: () => files },
         metadataCache: {
@@ -268,6 +268,8 @@ describe("fragments in the picker", () => {
       new ui.RegionPickerModal({ ...ui.ctx, app } as never, null, async () => {}).open();
     }, M);
     assert.equal(await page.locator(".iiif-known-item").count(), 2);
+    await page.fill("input", "evangiles");
+    assert.equal(await page.locator(".iiif-known-item").innerText(), "Évangiles");
     await page.fill("input", "bib");
     await page.locator(".iiif-known-item").click();
     await page.locator(".iiif-tile").waitFor();

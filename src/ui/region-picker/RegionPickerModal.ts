@@ -93,7 +93,7 @@ export class RegionPickerModal extends IIIFModal {
   }
 
   private renderCanvases(source: LoadedManifest): void {
-    const body = this.reset("Insert IIIF region: choose a canvas");
+    const body = this.reset("Choose a page");
     body.createEl("p", { text: source.manifest.label, cls: "iiif-muted" });
     renderCanvasGrid(body, {
       canvases: source.manifest.canvases,
@@ -120,7 +120,7 @@ export class RegionPickerModal extends IIIFModal {
 
   private async renderRegion(source: LoadedManifest, step: CanvasStep): Promise<void> {
     const { canvas } = step;
-    const body = this.reset("Insert IIIF region: draw a region");
+    const body = this.reset("Draw a region");
     body.createEl("p", { text: canvas.label, cls: "iiif-muted" });
     const back = { label: "Back", onClick: () => this.renderCanvases(source) };
     this.setActions([back]);
@@ -205,7 +205,9 @@ export class RegionPickerModal extends IIIFModal {
         },
       ]);
 
-    stage = renderRegionStage(body, {
+    // Side by side, so that a chosen line is seen on the image.
+    const columns = body.createDiv({ cls: "iiif-columns" });
+    stage = renderRegionStage(columns.createDiv(), {
       bounds: visibleImageArea(geometry),
       initial: step.region,
       imageUrl: (view) => regionUrl(service, view, this.ctx.settings.regionPickerDisplayWidth, info),
@@ -215,7 +217,7 @@ export class RegionPickerModal extends IIIFModal {
         showActions();
       },
     });
-    const lines = body.createDiv();
+    const lines = columns.createDiv();
     const caption = body.createEl("input", {
       type: "text",
       cls: "iiif-caption",
@@ -271,6 +273,7 @@ export class RegionPickerModal extends IIIFModal {
     if (!layer || this.isStale(body)) return;
     // Coming back to a page: the text is already there.
     if (!step.text) fillText();
+    columns.addClass("has-text");
     renderPageText(lines, layer, (line) => {
       const place = lineRegion(line, geometry.canvas);
       const region = place && canvasToImage(place, geometry);

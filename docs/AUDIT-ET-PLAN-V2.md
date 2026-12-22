@@ -10,8 +10,11 @@
 > reste celle du fichier `LICENSE` d'origine, Apache 2.0, et non MIT comme proposé en
 > section 6 ; la copie locale des détails est activée par défaut.
 >
-> Reste à faire, hors du code : essayer dans un vrai Obsidian, sur ordinateur et sur
-> téléphone ; vérifier Gallica, inaccessible depuis l'environnement de travail ; publier
+> Le plugin a été essayé dans Obsidian 1.15.1 sous Linux, y compris en mode mobile
+> simulé : import, région, ligne de texte, citation, visionneuse, vérification, échange
+> d'annotations, renommage, corpus, rafraîchissement, collection interrompue et reprise.
+>
+> Reste à faire, hors du code : essayer sur un vrai téléphone ; vérifier Gallica, inaccessible depuis l'environnement de travail ; publier
 > la version ; la soumettre au catalogue ; la faire utiliser par trois à cinq chercheurs.
 
 ## Résumé

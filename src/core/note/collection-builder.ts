@@ -20,6 +20,18 @@ export interface BuildIndexNoteOptions {
   reports: CollectionImportReport[];
 }
 
+/** Properties of the index that change from one run to the next. */
+export function indexCounts(reports: CollectionImportReport[]): Record<string, number> {
+  const count = (...s: CollectionEntryStatus[]): number =>
+    reports.filter((r) => s.includes(r.status)).length;
+  return {
+    item_count: reports.length,
+    imported_ok: count("imported", "existing"),
+    imported_failed: count("failed", "cancelled"),
+    sub_collections: count("skipped"),
+  };
+}
+
 /** Note at the top of a collection folder: every item and its outcome. */
 export function buildCollectionIndexNote(
   collection: IIIFCollection,
@@ -39,11 +51,8 @@ export function buildCollectionIndexNote(
     iiif_collection: opts.collectionUrl,
     iiif_version: collection.version,
     title: collection.label.replace(/\s+/g, " "),
-    item_count: collection.items.length,
     imported: isoDate(opts.importedAt),
-    imported_ok: count("imported") + count("existing"),
-    imported_failed: count("failed") + count("cancelled"),
-    sub_collections: count("skipped"),
+    ...indexCounts(opts.reports),
     tags: ["iiif", "iiif-collection"],
   });
 
@@ -70,12 +79,35 @@ export function buildCollectionIndexNote(
   return `---\n${frontmatter.trimEnd()}\n---\n\n${sections.join("\n\n")}\n`;
 }
 
+const TABLE_HEAD = "| # | Label | Note | Status |";
+const SUMMARY = /^> \d+ items?( · .*)?$/m;
+
+/**
+ * Bring the table and the count line of an index up to date, leaving
+ * everything written around them. Null when the table is gone.
+ */
+export function updateIndexBody(old: string, fresh: string): string | null {
+  const from = tableOf(old);
+  const to = tableOf(fresh);
+  if (!from || !to) return null;
+  const text = old.slice(0, from.start) + to.text + old.slice(from.end);
+  const line = fresh.match(SUMMARY)?.[0];
+  return line ? text.replace(SUMMARY, () => line) : text;
+}
+
+function tableOf(note: string): { start: number; end: number; text: string } | null {
+  const start = note.indexOf(TABLE_HEAD);
+  if (start < 0) return null;
+  const text = note.slice(start).match(/^(?:\|.*(?:\r?\n|$))+/)![0].trimEnd();
+  return { start, end: start + text.length, text };
+}
+
 function renderManifestTable(reports: CollectionImportReport[]): string {
   const rows = reports.map(
     (r, i) =>
       `| ${i + 1} | ${mdInline(r.entry.label)} | ${r.notePath ? tableLink(r.notePath) : "—"} | ${status(r)} |`,
   );
-  return ["| # | Label | Note | Status |", "| ---: | --- | --- | --- |", ...rows].join("\n");
+  return [TABLE_HEAD, "| ---: | --- | --- | --- |", ...rows].join("\n");
 }
 
 /** Full path, because several notes may share a name. */

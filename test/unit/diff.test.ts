@@ -40,6 +40,18 @@ describe("diffCanvases", () => {
   });
 });
 
+describe("pages without a label", () => {
+  const at = (n: number): IIIFManifest => manifest(canvas("c1", `Image ${n}`));
+
+  it("are not reported as renamed when they only moved", () => {
+    assert.deepEqual(diffCanvases(at(34), at(32)).relabeled, []);
+  });
+
+  it("are reported once the institution names them", () => {
+    assert.equal(diffCanvases(at(34), manifest(canvas("c1", "f. 17v"))).relabeled.length, 1);
+  });
+});
+
 describe("diffFields", () => {
   const base = { title: "Old", place: "Paris", canvas_count: 3 };
 

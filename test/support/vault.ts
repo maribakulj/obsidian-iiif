@@ -70,6 +70,11 @@ export class FakeVault {
     await tick();
     this.contents.set(file, data);
   }
+  async process(file: TFile, change: (old: string) => string): Promise<string> {
+    const text = change(await this.read(file));
+    this.contents.set(file, text);
+    return text;
+  }
   /** Move a file; links are left alone, unlike in the app. */
   rename(file: TFile, path: string): void {
     this.index.delete(file.path.toLowerCase());

@@ -23,7 +23,7 @@ export interface CitationInput extends SourceDescription {
  * (detail). https://…/manifest (accessed 2026-12-22). Rights: https://…`
  */
 export function buildCitation(c: CitationInput): string {
-  const where = [c.provider ?? c.repository, c.shelfmark, c.title, c.canvasLabel]
+  const where = [c.provider ?? c.repository, c.shelfmark, c.title?.replace(/\s*\.$/, ""), c.canvasLabel]
     .map((s) => s?.trim())
     .filter((s): s is string => !!s);
   const unique = where.filter((s, i) => where.indexOf(s) === i);

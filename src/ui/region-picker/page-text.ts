@@ -1,3 +1,4 @@
+import { fold } from "../../core/text/fold.ts";
 import type { TextLayer, TextLine } from "../../core/transcripts/layer.ts";
 
 /** Lines shown at once; a newspaper page can have a thousand. */
@@ -30,9 +31,12 @@ export function renderPageText(
     list.empty();
     for (const line of found.slice(0, SHOWN)) {
       const b = list.createEl("button", { cls: "iiif-page-line", text: line.text });
+      b.setAttr("aria-pressed", "false");
       b.addEventListener("click", () => {
-        for (const el of Array.from(list.children)) el.removeClass("is-selected");
-        b.addClass("is-selected");
+        for (const el of Array.from(list.children)) {
+          el.toggleClass("is-selected", el === b);
+          el.setAttribute("aria-pressed", String(el === b));
+        }
         onPick(line);
       });
     }
@@ -46,13 +50,4 @@ export function renderPageText(
   };
   search.addEventListener("input", render);
   render();
-}
-
-/** Case, accents and the long s do not matter in a search. */
-function fold(s: string): string {
-  return s
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .replace(/\u017f/g, "s")
-    .toLowerCase();
 }

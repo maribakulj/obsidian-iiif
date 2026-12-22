@@ -18,6 +18,12 @@ export function parseAlto(xml: string): TextLayer[] {
     if (line && line.words.length > 0) {
       line.text = line.words.map((w) => w.text).join(" ");
       const last = line.words[line.words.length - 1]!;
+      // Some engines write the cut inside the word, as a soft hyphen or `¬`.
+      if (/.[\u00ad\u00ac]$/.test(last.text)) {
+        last.text = last.text.slice(0, -1);
+        last.cut ??= "start";
+        line.text = line.words.map((w) => w.text).join(" ");
+      }
       if (hyphen !== undefined && !last.cut) last.cut = "start";
       if (last.cut === "start") line.text += hyphen || "-";
       line.rect ??= unionRect(line.words.map((w) => w.rect));

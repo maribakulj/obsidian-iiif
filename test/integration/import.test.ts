@@ -123,7 +123,9 @@ describe("importing a collection", () => {
     t.web[ids[1]!] = v3Manifest(ids[1]!, "Two");
     const second = await importCollection(t.ctx, collection("C", ids), "https://x.org/c");
     assert.deepEqual(second.reports.map((r) => r.status), ["existing", "imported"]);
-    assert.notEqual(first.indexFile.path, second.indexFile.path);
+    assert.equal(first.indexFile.path, second.indexFile.path);
+    const { imported_ok, imported_failed } = t.vault.frontmatter(second.indexFile.path);
+    assert.deepEqual([imported_ok, imported_failed], [2, 0]);
   });
 
   it("stops when asked and writes down what is missing", async () => {
@@ -139,5 +141,15 @@ describe("importing a collection", () => {
     assert.ok(count("imported") >= 4 && count("cancelled") >= 10);
     assert.equal(count("failed"), 0);
     assert.match(t.vault.text(indexFile.path), /not imported \(cancelled\)/);
+
+    // The second run completes the same index and keeps what was written in it.
+    const file = indexFile as unknown as TFile;
+    await t.vault.modify(file, `${await t.vault.read(file)}\nMes remarques\n`);
+    const again = await importCollection(t.ctx, collection("C", ids), "https://x.org/c");
+    assert.equal(again.indexFile.path, indexFile.path);
+    const text = t.vault.text(indexFile.path);
+    assert.doesNotMatch(text, /cancelled/);
+    assert.equal(text.match(/^\| \d+ \|/gm)!.length, 20);
+    assert.match(text, /\nMes remarques\n$/);
   });
 });

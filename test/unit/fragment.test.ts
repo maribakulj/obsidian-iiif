@@ -49,4 +49,9 @@ describe("citation", () => {
       "Bible. https://x.org/m",
     );
   });
+
+  it("does not double the full stop that ends a title", () => {
+    const text = buildCitation({ title: "Wunder / von Bolle.", canvasLabel: "4", manifest: "https://x.org/m" });
+    assert.equal(text, "Wunder / von Bolle, 4. https://x.org/m");
+  });
 });

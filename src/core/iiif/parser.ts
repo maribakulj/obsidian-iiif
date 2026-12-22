@@ -225,7 +225,7 @@ function parseCanvases(raw: unknown, read: TextReader): IIIFCanvas[] {
     const first = images[0];
     const canvas: IIIFCanvas = {
       id,
-      label: read.text(c["label"]) ?? `Image ${i + 1}`,
+      label: canvasLabel(read.text(c["label"]), i),
       width,
       height,
       imageService: first?.service,
@@ -239,6 +239,11 @@ function parseCanvases(raw: unknown, read: TextReader): IIIFCanvas[] {
     out.push(canvas);
   }
   return out;
+}
+
+/** Unnumbered pages are often labelled "-", which says nothing in a citation. */
+function canvasLabel(label: string | undefined, i: number): string {
+  return label && /[\p{L}\p{N}]/u.test(label) ? label : `Image ${i + 1}`;
 }
 
 function parseAnnotationSources(raw: unknown, read: TextReader): IIIFAnnotationSource[] {

@@ -46,7 +46,7 @@ need no change.
 | Command | What it does |
 | --- | --- |
 | Import manifest | Creates a note, or opens the one you already have |
-| Import collection | One note per manifest, and an index. Can be stopped and run again |
+| Import collection | One note per manifest, and an index. Can be stopped, then run again to complete it |
 | Insert region | Choose a page, draw or type a region, insert it |
 | Insert canvases | Insert whole pages |
 | Insert transcript | Insert a text the manifest declares: ALTO, hOCR or plain text |

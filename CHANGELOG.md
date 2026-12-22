@@ -24,6 +24,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Text in angle brackets survives export and import.
 - Regions that cannot be placed are left out of an export instead of guessed.
 - Images cropped or placed with less common selectors.
+- Importing a collection again completes its index instead of adding another.
+- Pages without a real label are cited as “Image 12” rather than “-”.
+- The chosen line stays visible next to the image, and **Insert** is always in
+  view.
 - When a server asks for a long pause, no further request is sent to it.
 
 ## [2.0.0] — fragments

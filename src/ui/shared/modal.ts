@@ -1,4 +1,5 @@
 import { type App, Modal, Notice, Setting } from "obsidian";
+import { fold } from "../../core/text/fold.ts";
 import { formatError } from "../../core/util/errors.ts";
 
 const KNOWN_SHOWN = 8;
@@ -125,9 +126,9 @@ export abstract class IIIFModal extends Modal {
     const list = body.createDiv({ cls: "iiif-known" });
     const showKnown = (): void => {
       list.empty();
-      const words = url.toLowerCase().split(/\s+/).filter(Boolean);
+      const words = fold(url).split(/\s+/).filter(Boolean);
       const matches = (opts.known ?? []).filter((k) =>
-        words.every((w) => `${k.title} ${k.url}`.toLowerCase().includes(w)),
+        words.every((w) => fold(`${k.title} ${k.url}`).includes(w)),
       );
       if (matches.length === 0) return;
       list.createEl("p", { cls: "iiif-muted", text: "Or choose from your vault" });
