@@ -48,7 +48,7 @@ A detail quoted in a note can now be found again, checked and reused.
 
 ## [1.0.1] — corrections and new name
 
-The plugin is now called **IIIF++**, identifier `iiif-plus-plus`: Obsidian does
+The plugin is now called **IIIF++**, identifier `iiif-plus`: Obsidian does
 not accept plugins with “obsidian” in their identifier. See the README to carry
 your settings over. Requires Obsidian 1.4.4.
 

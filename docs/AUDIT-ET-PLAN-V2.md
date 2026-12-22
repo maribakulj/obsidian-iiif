@@ -6,7 +6,7 @@
 > 1.0.1, 2.0.0 et 2.1.0. Les constats ci-dessous décrivent la version 1.0.0 et sont
 > conservés comme référence.
 >
-> Décisions prises : l'identifiant est `iiif-plus-plus` et le nom `IIIF++` ; la licence
+> Décisions prises : l'identifiant est `iiif-plus` et le nom `IIIF++` ; la licence
 > reste celle du fichier `LICENSE` d'origine, Apache 2.0, et non MIT comme proposé en
 > section 6 ; la copie locale des détails est activée par défaut.
 >

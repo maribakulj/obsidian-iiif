@@ -18,7 +18,7 @@ npm run test:ui    # windows, in Chromium (npx playwright install chromium)
 To try the plugin, link the repository into a test vault:
 
 ```bash
-ln -s "$(pwd)" /path/to/vault/.obsidian/plugins/iiif-plus-plus
+ln -s "$(pwd)" /path/to/vault/.obsidian/plugins/iiif-plus
 ```
 
 ## Where things are

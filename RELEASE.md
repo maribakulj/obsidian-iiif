@@ -20,6 +20,6 @@
 
 Sign in at [community.obsidian.md](https://community.obsidian.md) with the
 GitHub account that owns the repository and submit the plugin. The identifier is
-`iiif-plus-plus` and the name `IIIF++`. The identifier can never change
+`iiif-plus` and the name `IIIF++`. The identifier can never change
 afterwards. Before submitting, check the code with
 [`eslint-plugin-obsidianmd`](https://github.com/obsidianmd/eslint-plugin).

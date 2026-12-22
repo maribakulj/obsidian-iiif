@@ -20,7 +20,7 @@ IIIF++ is not in the community plugin list yet.
 
 1. Download `main.js`, `manifest.json` and `styles.css` from the
    [latest release](https://github.com/maribakulj/obsidian-iiif/releases/latest).
-2. Put them in `<your vault>/.obsidian/plugins/iiif-plus-plus/`.
+2. Put them in `<your vault>/.obsidian/plugins/iiif-plus/`.
 3. Restart Obsidian and enable **IIIF++** under *Settings → Community plugins*.
 
 With [BRAT](https://github.com/TfTHacker/obsidian42-brat), add the repository
