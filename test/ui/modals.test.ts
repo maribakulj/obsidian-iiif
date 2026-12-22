@@ -256,23 +256,65 @@ describe("fragments in the picker", () => {
   it("offers the sources of the vault, filtered by title", async () => {
     const { page } = await bench.open(web(1));
     await page.evaluate((url) => {
-      const files = ["Bible", "Évangiles"].map((basename) => ({ basename, path: basename }));
+      const files = ["Bible", "Évangiles"].map((basename, i) => ({ basename, path: basename, stat: { ctime: i } }));
       const app = {
         vault: { getMarkdownFiles: () => files },
         metadataCache: {
           getFileCache: (f: { basename: string }) => ({
-            frontmatter: { title: f.basename, iiif_manifest: f.basename === "Bible" ? url : "https://x.org/p" },
+            frontmatter: {
+              title: f.basename,
+              iiif_manifest: f.basename === "Bible" ? url : "https://x.org/p",
+              iiif_thumbnail: "https://x.org/t/default.jpg",
+            },
           }),
         },
       };
       new ui.RegionPickerModal({ ...ui.ctx, app } as never, null, async () => {}).open();
     }, M);
-    assert.equal(await page.locator(".iiif-known-item").count(), 2);
+    // The last one used comes first, with its picture.
+    assert.deepEqual(await page.locator(".iiif-known-item").allInnerTexts(), ["Évangiles", "Bible"]);
+    await page.waitForFunction(() => document.querySelector<HTMLImageElement>(".iiif-known-item img")!.naturalWidth > 0);
     await page.fill("input", "evangiles");
     assert.equal(await page.locator(".iiif-known-item").innerText(), "Évangiles");
     await page.fill("input", "bib");
     await page.locator(".iiif-known-item").click();
+    await page.getByText("Choose a page").waitFor();
     await page.locator(".iiif-tile").waitFor();
+    await page.close();
+  });
+
+  it("asks before contacting an unknown server, not for Gallica or a known document", async () => {
+    const G = "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/btest1";
+    const gallica = v3Manifest(`${G}/manifest.json`, "Hugo", { canvases: 3 });
+    gallica.items.forEach((c, i) => void (c["id"] = `${G}/f${i + 1}/canvas`));
+    const t = await bench.open({ ...web(1), [`${G}/manifest.json`]: gallica });
+    const { page } = t;
+    const share = (url: string) =>
+      page.evaluate((url) => {
+        document.querySelector(".modal")?.remove();
+        new ui.RegionPickerModal({ ...ui.bench().ctx, http: ui.ctx.http } as never, null, async () => {}, url).open();
+      }, url);
+    await share(M);
+    assert.equal(await page.inputValue("input"), M);
+    await page.waitForTimeout(200);
+    assert.deepEqual(t.requests, []);
+    await cta(page).click();
+    await page.getByText("Choose a page").waitFor();
+
+    await share("https://gallica.bnf.fr/ark:/12148/btest1");
+    await page.getByText("Choose a page").waitFor();
+    assert.equal(await page.locator(".iiif-tile").count(), 3);
+    // The page being read opens directly; the others are one step back.
+    await share("https://gallica.bnf.fr/ark:/12148/btest1/f2.item?rk=21459;2");
+    await page.getByText("Draw around the detail").waitFor();
+    await page.getByText("f. 2", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Back" }).click();
+    assert.equal(await page.locator(".iiif-tile").count(), 3);
+
+    for (const junk of ["true", "javascript:alert(1)", "file:///etc/passwd"]) {
+      await share(junk);
+      assert.equal(await page.inputValue("input"), "");
+    }
     await page.close();
   });
 });

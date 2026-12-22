@@ -18,7 +18,7 @@ import { createFragment, embedOf, listFragments } from "../../src/vault/fragment
 import { loadManifest } from "../../src/vault/sources.ts";
 import { real } from "../support/fixtures.ts";
 import { notices, type TFile } from "../support/obsidian.ts";
-import { bench, fakeEditor, type TestBench, v3Info, v3Manifest } from "../support/vault.ts";
+import { bench, fakeEditor, type TestBench, v3Info, v3Manifest, TextEditor } from "../support/vault.ts";
 
 const M = "https://x.org/m";
 const C = `${M}/canvas/1`;
@@ -89,14 +89,14 @@ async function importInto(t: TestBench, text: string): Promise<string> {
 
 describe("defects found in review", () => {
   it("1. never writes into another note", async () => {
-    const written: string[] = [];
+    const editor = new TextEditor("");
     const [a, b] = [{ basename: "A", path: "A.md" }, { basename: "B", path: "B.md" }];
     const view = { file: a };
-    const at = insertionPoint({ replaceSelection: (s: string) => written.push(s) } as never, view as never);
+    const at = insertionPoint(editor as never, view as never);
     await at.insert("one");
     view.file = b;
     await at.insert("two");
-    assert.deepEqual([written, copied], [["one"], ["two"]]);
+    assert.deepEqual([editor.text, copied], ["one", ["two"]]);
     assert.match(notices.at(-1)!, /You left “A”/);
   });
 

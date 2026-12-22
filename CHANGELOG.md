@@ -5,6 +5,21 @@ documented here.
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] — easier to reach
+
+### Added
+- An icon in the left bar and an entry in the menu of the editor.
+- The window shows your documents with their picture, the last used first.
+- `obsidian://iiif-plus?url=…` opens a document from the share menu of a phone or
+  from a bookmark. An address of Gallica opens the page you were reading.
+
+### Changed
+- *Insert region* is now called **Insert image detail**. Your hotkeys still work.
+- On a phone, the keyboard no longer opens over the list of your documents.
+
+### Fixed
+- Nothing is ever inserted among the properties of a note.
+
 ## [2.1.0] — text and image together
 
 ### Added

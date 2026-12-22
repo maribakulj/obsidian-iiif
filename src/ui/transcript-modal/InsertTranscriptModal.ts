@@ -4,7 +4,7 @@ import { collectTranscripts } from "../../core/transcripts/detect.ts";
 import { fetchTranscriptText } from "../../core/transcripts/fetch.ts";
 import type { TranscriptSource } from "../../core/transcripts/types.ts";
 import { listSourceNotes, loadManifest, type LoadedManifest } from "../../vault/sources.ts";
-import { IIIFModal } from "../shared/modal.ts";
+import { ADDRESS_HELP, ADDRESS_NAME, IIIFModal } from "../shared/modal.ts";
 
 /** List the texts a manifest declares and insert one of them. */
 export class InsertTranscriptModal extends IIIFModal {
@@ -24,9 +24,9 @@ export class InsertTranscriptModal extends IIIFModal {
     else {
       this.renderUrlForm({
         title: "Insert IIIF transcript",
-        name: "Manifest address",
+        name: ADDRESS_NAME,
         known: listSourceNotes(this.ctx),
-        desc: "Address of a IIIF Presentation manifest, version 2 or 3.",
+        desc: ADDRESS_HELP,
         value: this.url,
         submit: "Next",
         load: async (url) => {

@@ -6,15 +6,20 @@ import { imageToCanvas } from "../core/iiif/canvas-geometry.ts";
 import { buildCanvasSnippet } from "../core/note/canvas-snippet.ts";
 import { buildRegionSnippet, regionUrl } from "../core/note/region-snippet.ts";
 import { CanvasBrowserModal } from "../ui/canvas-browser/CanvasBrowserModal.ts";
-import { RegionPickerModal } from "../ui/region-picker/RegionPickerModal.ts";
+import { RegionPickerModal, type RegionSelection } from "../ui/region-picker/RegionPickerModal.ts";
 import { InsertTranscriptModal } from "../ui/transcript-modal/InsertTranscriptModal.ts";
 import { createFragment, embedOf, findSamePlace } from "../vault/fragments.ts";
 import { loadImageInfo } from "../vault/image-info.ts";
 import { loadActiveManifest } from "./activeNote.ts";
 
-export async function runInsertRegion(ctx: PluginContext, at: InsertionPoint): Promise<void> {
-  const source = await loadActiveManifest(ctx);
-  new RegionPickerModal(ctx, source, async (s) => {
+/** @param shared address received from another app, instead of the active note */
+export async function runInsertRegion(
+  ctx: PluginContext,
+  at: InsertionPoint,
+  shared?: string,
+): Promise<void> {
+  const source = shared === undefined ? await loadActiveManifest(ctx) : null;
+  const onInsert = async (s: RegionSelection): Promise<void> => {
     const width = ctx.settings.regionInsertWidth;
     if (s.asFragment) {
       const { same, reuse } = findSamePlace(ctx, s);
@@ -32,7 +37,10 @@ export async function runInsertRegion(ctx: PluginContext, at: InsertionPoint): P
           caption: s.caption,
           transcription: s.transcription,
         }));
-      await at.insert(embedOf(ctx, file, at.path));
+      if (at.nowhere) {
+        await ctx.app.workspace.getLeaf(false).openFile(file);
+        new Notice("No note was open, so here is the note of this detail. Embed it wherever you need it.");
+      } else await at.insert(embedOf(ctx, file, at.path));
       return;
     }
     // Ask for the image once: a refusal must show now, not in the note.
@@ -45,7 +53,8 @@ export async function runInsertRegion(ctx: PluginContext, at: InsertionPoint): P
       caption: s.caption,
     });
     await at.insert(s.transcription ? `${image}\n\n${mdQuote(s.transcription)}\n` : image);
-  }).open();
+  };
+  new RegionPickerModal(ctx, source, onInsert, shared).open();
 }
 
 export async function runInsertCanvas(ctx: PluginContext, at: InsertionPoint): Promise<void> {

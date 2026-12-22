@@ -1,6 +1,7 @@
 import { filterCanvases, paginate } from "../../core/iiif/canvas-filter.ts";
 import type { IIIFCanvas } from "../../core/iiif/types.ts";
 import { canvasThumbnails } from "../../core/note/thumbnail-selector.ts";
+import { renderPicture } from "./picture.ts";
 
 /** Kept small: some libraries allow about a hundred images a minute. */
 const PAGE_SIZE = 24;
@@ -73,24 +74,7 @@ export function renderCanvasGrid(parent: HTMLElement, opts: CanvasGridOptions): 
       tile.setAttr("aria-pressed", String(selected.has(canvas.id)));
       tile.toggleClass("is-selected", selected.has(canvas.id));
     };
-    const candidates = canvasThumbnails(canvas, 200);
-    const missing = (): void =>
-      void tile.prepend(tile.createDiv({ cls: "iiif-tile-missing", text: "no preview" }));
-    if (candidates.length > 0) {
-      const img = tile.createEl("img");
-      img.loading = "lazy";
-      img.alt = "";
-      let i = 0;
-      img.addEventListener("error", () => {
-        i++;
-        if (i < candidates.length) img.src = candidates[i]!;
-        else {
-          img.remove();
-          missing();
-        }
-      });
-      img.src = candidates[0]!;
-    } else missing();
+    renderPicture(tile, canvasThumbnails(canvas, 200));
     tile.createDiv({ cls: "iiif-tile-label", text: `${n}. ${canvas.label}` });
     // Only this tile changes, so keyboard focus and scrolling are kept.
     tile.addEventListener("click", () => {

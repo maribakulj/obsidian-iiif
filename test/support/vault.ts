@@ -17,6 +17,7 @@ export class FakeVault {
   readonly root = new TFolder();
   readonly contents = new Map<TFile, string | ArrayBuffer>();
   private readonly index = new Map<string, TAbstractFile>();
+  private clock = 0;
 
   constructor() {
     this.root.path = "/";
@@ -55,9 +56,13 @@ export class FakeVault {
     await tick();
     if (this.index.has(path.toLowerCase())) throw new Error("File already exists.");
     const f = new TFile();
+    f.stat.ctime = ++this.clock;
     this.attach(f, path);
     this.contents.set(f, data);
     return f;
+  }
+  getResourcePath(file: TFile): string {
+    return `app://local/${file.path}`;
   }
   createBinary(path: string, data: ArrayBuffer): Promise<TFile> {
     return this.create(path, data);
@@ -129,6 +134,10 @@ export interface TestBench {
   requests: string[];
   opened: string[];
   setActive(file: unknown): void;
+  /** View shown in the main area. */
+  setView(view: unknown): void;
+  /** What the plugin listens to in the workspace. */
+  events: Record<string, (...args: unknown[]) => void>;
   /** From now on, files are not indexed until `index()` is called. */
   freezeIndex(): void;
   index(): void;
@@ -143,6 +152,8 @@ export function bench(settings: Partial<IIIFSettings> = {}): TestBench {
   const opened: string[] = [];
   let active: TFile | null = null;
   let lag: Set<TFile> | null = null;
+  let view: unknown = null;
+  const events: Record<string, (...args: unknown[]) => void> = {};
   let cursor: { line: string; ch: number } | null = null;
 
   const http = new HttpClient({
@@ -174,6 +185,9 @@ export function bench(settings: Partial<IIIFSettings> = {}): TestBench {
           : null;
       },
       getActiveViewOfType: () => null,
+      getMostRecentLeaf: () => (view ? { view } : null),
+      onLayoutReady: (run: () => void) => run(),
+      on: (name: string, run: (...args: unknown[]) => void) => void (events[name] = run),
       getLeaf: () => ({
         openFile: async (f: TFile) => {
           opened.push(f.path);
@@ -214,10 +228,34 @@ export function bench(settings: Partial<IIIFSettings> = {}): TestBench {
     requests,
     opened,
     setActive: (f) => void (active = f as TFile | null),
+    setView: (v) => void (view = v),
+    events,
     freezeIndex: () => void (lag = new Set(vault.getFiles())),
     index: () => void (lag = null),
     setLine: (line, ch = 0) => void (cursor = line === null ? null : { line, ch }),
   };
+}
+
+/** Enough of an Obsidian editor to see where a text lands. */
+export class TextEditor {
+  constructor(
+    public text: string,
+    private at = { line: 0, ch: 0 },
+  ) {}
+  getValue = (): string => this.text;
+  getLine = (n: number): string => this.text.split("\n")[n]!;
+  lineCount = (): number => this.text.split("\n").length;
+  lastLine = (): number => this.lineCount() - 1;
+  getCursor = (): { line: number; ch: number } => this.at;
+  setCursor = (at: { line: number; ch: number }): void => void (this.at = at);
+  somethingSelected = (): boolean => false;
+  scrollIntoView = (): void => {};
+  replaceSelection(s: string): void {
+    const lines = this.text.split("\n");
+    const { line, ch } = this.at;
+    lines[line] = lines[line]!.slice(0, ch) + s + lines[line]!.slice(ch);
+    this.text = lines.join("\n");
+  }
 }
 
 export function fakeEditor(): InsertionPoint & { text: string } {

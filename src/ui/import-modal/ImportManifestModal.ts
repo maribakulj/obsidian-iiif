@@ -1,6 +1,6 @@
 import type { PluginContext } from "../../context.ts";
 import { loadManifest, type LoadedManifest } from "../../vault/sources.ts";
-import { IIIFModal, plural } from "../shared/modal.ts";
+import { ADDRESS_HELP, ADDRESS_NAME, IIIFModal, plural } from "../shared/modal.ts";
 
 /** Address → preview → import. */
 export class ImportManifestModal extends IIIFModal {
@@ -16,8 +16,8 @@ export class ImportManifestModal extends IIIFModal {
   protected render(): void {
     this.renderUrlForm({
       title: "Import IIIF manifest",
-      name: "Manifest address",
-      desc: "Address of a IIIF Presentation manifest, version 2 or 3.",
+      name: ADDRESS_NAME,
+      desc: ADDRESS_HELP,
       value: this.url,
       submit: "Preview",
       load: async (url) => {

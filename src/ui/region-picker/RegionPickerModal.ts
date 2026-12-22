@@ -7,6 +7,7 @@ import {
   imageToCanvas,
   visibleImageArea,
 } from "../../core/iiif/canvas-geometry.ts";
+import { pageInAddress } from "../../core/iiif/address.ts";
 import type { ImageInfo } from "../../core/iiif/image-info.ts";
 import type { IIIFCanvas, IIIFPaintedImage, Rect } from "../../core/iiif/types.ts";
 import { regionUrl } from "../../core/note/region-snippet.ts";
@@ -19,9 +20,9 @@ import {
 } from "../../core/transcripts/page-text.ts";
 import { formatError } from "../../core/util/errors.ts";
 import { loadImageInfo } from "../../vault/image-info.ts";
-import { listSourceNotes, loadManifest, type LoadedManifest } from "../../vault/sources.ts";
+import { isTrustedAddress, listSourceNotes, loadManifest, type LoadedManifest } from "../../vault/sources.ts";
 import { renderCanvasGrid } from "../shared/canvas-grid.ts";
-import { IIIFModal } from "../shared/modal.ts";
+import { ADDRESS_HELP, ADDRESS_NAME, IIIFModal } from "../shared/modal.ts";
 import { renderPageText } from "./page-text.ts";
 import { renderRegionStage, type RegionStage } from "./region-stage.ts";
 
@@ -56,6 +57,8 @@ interface CanvasStep {
 /** Manifest → canvas → region. The choices survive going back. */
 export class RegionPickerModal extends IIIFModal {
   private url = "";
+  /** The address came from another app and was not looked at yet. */
+  private shared = false;
   private readonly grid = { query: "", page: 1 };
   private step: CanvasStep | null = null;
   private asFragment: boolean;
@@ -64,8 +67,13 @@ export class RegionPickerModal extends IIIFModal {
     private readonly ctx: PluginContext,
     private source: LoadedManifest | null,
     private readonly onInsert: (selection: RegionSelection) => Promise<void>,
+    address?: string,
   ) {
     super(ctx.app, "iiif-wide");
+    if (address && /^https?:\/\//i.test(address.trim())) {
+      this.url = address.trim();
+      this.shared = true;
+    }
     this.asFragment = ctx.settings.regionsAsFragments;
   }
 
@@ -75,19 +83,25 @@ export class RegionPickerModal extends IIIFModal {
   }
 
   private renderSource(): void {
+    // Any page can send an address here: a new server is asked only after a click.
+    const arrived = this.shared;
+    this.shared = false;
     this.renderUrlForm({
-      title: "Insert IIIF region",
-      name: "Manifest address",
+      title: "Insert image detail",
+      name: ADDRESS_NAME,
       known: listSourceNotes(this.ctx),
-      desc: "Address of a IIIF Presentation manifest, version 2 or 3.",
+      desc: ADDRESS_HELP,
       value: this.url,
       submit: "Next",
+      immediately: arrived && isTrustedAddress(this.ctx, this.url),
       load: async (url) => {
         this.url = url;
         this.source = await loadManifest(this.ctx, url, { signal: this.signal });
         this.step = null;
         this.grid.page = 1;
-        this.render();
+        const page = pageInAddress(url, this.source.manifest.canvases);
+        if (page) this.pick(this.source, page);
+        else this.render();
       },
     });
   }
@@ -98,17 +112,11 @@ export class RegionPickerModal extends IIIFModal {
     renderCanvasGrid(body, {
       canvases: source.manifest.canvases,
       state: this.grid,
-      onPick: (canvas) => {
-        // Coming back to the same canvas keeps the region already drawn.
-        if (this.step?.canvas !== canvas) {
-          this.step = { canvas, imageIndex: 0, region: null, caption: "", text: "", textEdited: false };
-        }
-        void this.renderRegion(source, this.step);
-      },
+      onPick: (canvas) => this.pick(source, canvas),
     });
     this.setActions([
       {
-        label: "Other manifest",
+        label: "Other document",
         onClick: () => {
           this.source = null;
           this.render();
@@ -118,9 +126,17 @@ export class RegionPickerModal extends IIIFModal {
     ]);
   }
 
+  private pick(source: LoadedManifest, canvas: IIIFCanvas): void {
+    // Coming back to the same canvas keeps the region already drawn.
+    if (this.step?.canvas !== canvas) {
+      this.step = { canvas, imageIndex: 0, region: null, caption: "", text: "", textEdited: false };
+    }
+    void this.renderRegion(source, this.step);
+  }
+
   private async renderRegion(source: LoadedManifest, step: CanvasStep): Promise<void> {
     const { canvas } = step;
-    const body = this.reset("Draw a region");
+    const body = this.reset("Draw around the detail");
     body.createEl("p", { text: canvas.label, cls: "iiif-muted" });
     const back = { label: "Back", onClick: () => this.renderCanvases(source) };
     this.setActions([back]);
