@@ -1,7 +1,7 @@
 {
   "name": "iiif-plus",
   "version": "2.3.0",
-  "description": "Import IIIF manifests as notes, cut out image regions, and keep digitized manuscripts, prints and archives citable.",
+  "description": "Import IIIF manifests from libraries, museums and archives as notes, cut out image regions, and keep every detail citable.",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",

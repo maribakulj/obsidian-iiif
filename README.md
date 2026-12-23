@@ -1,10 +1,11 @@
 # IIIF++
 
-IIIF++ brings digitized manuscripts, prints, maps and archives into
-[Obsidian](https://obsidian.md). Give it the address of a
-[IIIF](https://iiif.io) manifest and it writes a note about the object,
-lets you cut out the passage you are studying, and keeps what is needed to find
-that passage again, check it and cite it.
+IIIF++ brings digitized collections into [Obsidian](https://obsidian.md):
+books, manuscripts, newspapers, maps, photographs, artworks, whatever a
+library, museum or archive publishes with [IIIF](https://iiif.io). Give it the
+address of a IIIF manifest and it writes a note about the object, lets you cut
+out the passage you are studying, and keeps what is needed to find that passage
+again, check it and cite it.
 
 It is not a viewer. For deep zoom it opens the object in Mirador, Universal
 Viewer, Theseus or a viewer of your own.
@@ -16,14 +17,17 @@ Viewer, Theseus or a viewer of your own.
 
 ## Install
 
-IIIF++ is not in the community plugin list yet.
+In Obsidian, open *Settings → Community plugins → Browse*, search for
+**IIIF++**, then install and enable it. You can also choose *Add to Obsidian* on
+its page in the
+[community directory](https://community.obsidian.md/plugins/iiif-plus).
 
-1. Download `main.js`, `manifest.json` and `styles.css` from the
-   [latest release](https://github.com/maribakulj/obsidian-iiif/releases/latest).
-2. Put them in `<your vault>/.obsidian/plugins/iiif-plus/`.
-3. Restart Obsidian and enable **IIIF++** under *Settings → Community plugins*.
-
-With [BRAT](https://github.com/TfTHacker/obsidian42-brat), add the repository
+To install it by hand, download `main.js`, `manifest.json` and `styles.css`
+from the
+[latest release](https://github.com/maribakulj/obsidian-iiif/releases/latest),
+put them in `<your vault>/.obsidian/plugins/iiif-plus/`, restart Obsidian and
+enable **IIIF++** under *Settings → Community plugins*. With
+[BRAT](https://github.com/TfTHacker/obsidian42-brat), add the repository
 `maribakulj/obsidian-iiif`.
 
 **Coming from version 1.0.0?** The plugin changed identifier. Install it in the

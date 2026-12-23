@@ -16,10 +16,15 @@
 5. The *Release* workflow builds and creates a **draft** with `main.js`,
    `manifest.json` and `styles.css`. Read it over, then publish it.
 
-## Community plugin list (once)
+## Community directory
 
-Sign in at [community.obsidian.md](https://community.obsidian.md) with the
-GitHub account that owns the repository and submit the plugin. The identifier is
-`iiif-plus` and the name `IIIF++`. The identifier can never change
-afterwards. Before submitting, check the code with
+IIIF++ is listed in the
+[Obsidian Community directory](https://community.obsidian.md/plugins/iiif-plus)
+under the identifier `iiif-plus`, which can never change. A published release
+reaches users without resubmitting. The directory scans each release and
+rebuilds `main.js` from the tagged commit: its findings appear on the entry's
+page at [community.obsidian.md](https://community.obsidian.md), under
+*Plugins*. The name, descriptions and categories shown there are edited on the
+same page; keep the short description in step with `manifest.json`. To check
+the code before a release, use
 [`eslint-plugin-obsidianmd`](https://github.com/obsidianmd/eslint-plugin).
