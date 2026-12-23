@@ -45,20 +45,32 @@ need no change.
 
 ## From your browser
 
-An address of the form `obsidian://iiif-plus?url=…` opens the window directly on
-a document, and on the page you are reading when it comes from Gallica. The
-result goes into the note that is open.
+**On an iPhone or iPad**, add the
+[IIIF++ shortcut](https://www.icloud.com/shortcuts/9ac6576107054b039942a098c0bbfead)
+once. Then:
 
-**On an iPhone or iPad**, make a shortcut once, then use it from the share menu
-of Safari:
+1. In Obsidian, open the note that will receive the image.
+2. In Safari, on the page of the document, open the share menu. If you see no
+   share button, touch and hold the address, then choose *Share*.
+3. Choose **IIIF++**. The *Obsidian* icon next to it is another function: it
+   saves the text of the page, without the image.
+
+The window opens on the document, and often on the page you are reading. The
+result goes into the open note.
+
+<details>
+<summary>Make the shortcut yourself</summary>
 
 1. In the *Shortcuts* app, create a shortcut and turn on *Show in Share Sheet* in
-   its details. Let it receive *URLs*.
+   its details first: *Shortcut Input* is offered only after that. Let it receive
+   *URLs* only.
 2. Add the action *URL Encode*, applied to *Shortcut Input*.
 3. Add the action *Open URLs* with `obsidian://iiif-plus?url=` followed by the
-   *URL Encoded Text*.
+   *URL Encoded Text*, without a space.
 
-**In any browser**, a bookmark with this address does the same:
+</details>
+
+**On a computer**, a bookmark with this address does the same:
 
 ```
 javascript:location.href='obsidian://iiif-plus?url='+encodeURIComponent(location.href)
