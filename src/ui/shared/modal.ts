@@ -6,7 +6,7 @@ import { renderPicture } from "./picture.ts";
 const KNOWN_SHOWN = 8;
 
 export const ADDRESS_NAME = "Address of the document";
-export const ADDRESS_HELP = "Of a IIIF manifest, or of a document on Gallica.";
+export const ADDRESS_HELP = "Of the page you are reading in a digital library, or of a IIIF manifest.";
 
 export interface ActionButton {
   label: string;

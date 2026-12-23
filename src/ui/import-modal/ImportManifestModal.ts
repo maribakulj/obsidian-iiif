@@ -1,5 +1,5 @@
 import type { PluginContext } from "../../context.ts";
-import { loadManifest, type LoadedManifest } from "../../vault/sources.ts";
+import { type LoadedManifest, openAddress } from "../../vault/sources.ts";
 import { ADDRESS_HELP, ADDRESS_NAME, IIIFModal, plural } from "../shared/modal.ts";
 
 /** Address → preview → import. */
@@ -22,7 +22,7 @@ export class ImportManifestModal extends IIIFModal {
       submit: "Preview",
       load: async (url) => {
         this.url = url;
-        this.renderPreview(await loadManifest(this.ctx, url, { signal: this.signal }));
+        this.renderPreview(await openAddress(this.ctx, url, { signal: this.signal }));
       },
     });
   }

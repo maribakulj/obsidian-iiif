@@ -287,7 +287,11 @@ describe("fragments in the picker", () => {
     const G = "https://openapi.bnf.fr/presentation/iiif/gallica/1.0.0/presentation/v3/ark:/12148/btest1";
     const gallica = v3Manifest(`${G}/manifest.json`, "Hugo", { canvases: 3 });
     gallica.items.forEach((c, i) => void (c["id"] = `${G}/f${i + 1}/canvas`));
-    const t = await bench.open({ ...web(1), [`${G}/manifest.json`]: gallica });
+    const t = await bench.open({
+      ...web(1),
+      [`${G}/manifest.json`]: gallica,
+      [`${G}/manifest.json/image/1/info.json`]: v3Info(`${G}/manifest.json/image/1`),
+    });
     const { page } = t;
     const share = (url: string) =>
       page.evaluate((url) => {
@@ -310,6 +314,15 @@ describe("fragments in the picker", () => {
     await page.getByText("f. 2", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Back" }).click();
     assert.equal(await page.locator(".iiif-tile").count(), 3);
+
+    // Mandragore gives the place of the illumination: only Insert is left to do.
+    t.requests.length = 0;
+    await share("https://mandragore.bnf.fr/mirador/ark:/12148/btest1/f1#100,140,500,700");
+    await page.locator(".iiif-stage-selection.is-visible").waitFor();
+    assert.equal(await page.inputValue(".iiif-stage-readout input"), "400, 560, 2000, 2800");
+    assert.ok(await cta(page).isEnabled());
+    await page.getByRole("button", { name: "Clear" }).click();
+    assert.ok(await cta(page).isDisabled());
 
     for (const junk of ["true", "javascript:alert(1)", "file:///etc/passwd"]) {
       await share(junk);

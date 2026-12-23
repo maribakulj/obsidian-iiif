@@ -3,7 +3,7 @@ import { mdInline } from "../../core/text/markdown.ts";
 import { collectTranscripts } from "../../core/transcripts/detect.ts";
 import { fetchTranscriptText } from "../../core/transcripts/fetch.ts";
 import type { TranscriptSource } from "../../core/transcripts/types.ts";
-import { listSourceNotes, loadManifest, type LoadedManifest } from "../../vault/sources.ts";
+import { listSourceNotes, type LoadedManifest, openAddress } from "../../vault/sources.ts";
 import { ADDRESS_HELP, ADDRESS_NAME, IIIFModal } from "../shared/modal.ts";
 
 /** List the texts a manifest declares and insert one of them. */
@@ -31,7 +31,7 @@ export class InsertTranscriptModal extends IIIFModal {
         submit: "Next",
         load: async (url) => {
           this.url = url;
-          this.source = await loadManifest(this.ctx, url, { signal: this.signal });
+          this.source = await openAddress(this.ctx, url, { signal: this.signal });
           this.render();
         },
       });

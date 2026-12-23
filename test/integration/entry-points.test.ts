@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { App, Editor, MarkdownFileInfo } from "obsidian";
 import { currentInsertionPoint, insertionPoint } from "../../src/commands/insertion.ts";
-import { pageInAddress } from "../../src/core/iiif/address.ts";
+import { pageAt, placeOf } from "../../src/core/iiif/address.ts";
 import type { IIIFCanvas } from "../../src/core/iiif/types.ts";
 import IIIFPlugin from "../../src/main.ts";
 import { listSourceNotes } from "../../src/vault/sources.ts";
@@ -79,12 +79,12 @@ describe("ways in", () => {
 
   it("finds the page shown by an address of Gallica", () => {
     const canvases = [1, 3, 30].map((n) => ({ id: `https://x/ark:/12148/b1/f${n}/canvas` }) as IIIFCanvas);
-    const page = (end: string) => pageInAddress(`https://gallica.bnf.fr/ark:/12148/b1${end}`, canvases)?.id;
+    const page = (end: string) => pageAt(placeOf(`https://gallica.bnf.fr/ark:/12148/b1${end}`)?.view, canvases)?.id;
     for (const end of ["/f30.item", "/f30", "/f30.image.r=hugo?rk=1;2", "/f30.highres"]) {
       assert.equal(page(end), canvases[2]!.id, end);
     }
     for (const end of ["", "/f4.item", "/f300.item", ".r=f30", "/f30x"]) assert.equal(page(end), undefined, end);
-    assert.equal(pageInAddress("https://x.org/f30/manifest", canvases), undefined);
+    assert.equal(placeOf("https://x.org/f30/manifest"), null);
   });
 
   it("lists the documents used last first, with a picture", async () => {

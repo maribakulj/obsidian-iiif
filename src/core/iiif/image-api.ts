@@ -9,7 +9,7 @@
  * rather than producing a silently broken URL.
  */
 
-export type IIIFImageApiVersion = "2" | "3";
+export type IIIFImageApiVersion = "1" | "2" | "3";
 
 export type IIIFQuality = "default" | "color" | "gray" | "bitonal";
 
@@ -66,7 +66,8 @@ export function buildImageUrl(opts: BuildImageUrlOptions): string {
   const region = formatRegion(opts.region ?? { kind: "full" });
   const size = formatSize(opts.size ?? { kind: "max" }, apiVersion);
   const rotation = formatRotation(opts.rotation ?? 0, opts.mirror ?? false);
-  const quality = opts.quality ?? "default";
+  // Version 1 called it “native”.
+  const quality = opts.quality ?? (apiVersion === "1" ? "native" : "default");
   const format = opts.format ?? "jpg";
 
   return `${base}/${region}/${size}/${rotation}/${quality}.${format}`;
