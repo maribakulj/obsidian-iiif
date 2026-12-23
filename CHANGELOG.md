@@ -5,6 +5,17 @@ documented here.
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.3.0] — from the page you are reading
+
+### Added
+- The address of an ordinary page of a digital library is enough: the plugin
+  looks on it for the manifest. For Gallica, Mandragore, Digital Bodleian, the
+  Munich and Heidelberg digital collections, Cambridge, the Internet Archive,
+  Yale and the BVMM, it follows from the address, often with the page.
+- **Mandragore**: the address of a record opens the folio with the illumination
+  already framed, and its shelfmark and subject as caption.
+- Images served with version 1 of the IIIF Image API.
+
 ## [2.2.0] — easier to reach
 
 ### Added

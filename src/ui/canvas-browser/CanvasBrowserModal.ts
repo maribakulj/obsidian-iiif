@@ -1,6 +1,6 @@
 import type { PluginContext } from "../../context.ts";
 import type { IIIFCanvas } from "../../core/iiif/types.ts";
-import { listSourceNotes, loadManifest, type LoadedManifest } from "../../vault/sources.ts";
+import { listSourceNotes, type LoadedManifest, openAddress } from "../../vault/sources.ts";
 import { renderCanvasGrid } from "../shared/canvas-grid.ts";
 import { ADDRESS_HELP, ADDRESS_NAME, IIIFModal } from "../shared/modal.ts";
 
@@ -30,7 +30,7 @@ export class CanvasBrowserModal extends IIIFModal {
         submit: "Next",
         load: async (url) => {
           this.url = url;
-          this.source = await loadManifest(this.ctx, url, { signal: this.signal });
+          this.source = await openAddress(this.ctx, url, { signal: this.signal });
           this.selected.clear();
           this.grid.page = 1;
           this.render();

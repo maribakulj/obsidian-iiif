@@ -33,9 +33,9 @@ need no change.
 
 ## First steps
 
-1. Find a manifest. Most digital libraries have a IIIF logo or a “IIIF
-   manifest” link next to the object. For Gallica, the address of the document
-   in your browser is enough.
+1. Find a document in a digital library and copy the address of its page. If the
+   plugin does not find the manifest from it, look on the page for a IIIF logo or
+   a “IIIF manifest” link and copy that address.
 2. Open the command palette and run **IIIF++: Import manifest**.
 3. In any note, tap the **crop icon** in the left bar (on a phone, in the ☰
    menu), or run **IIIF++: Insert image detail**. Choose the object and a page,
@@ -64,9 +64,17 @@ of Safari:
 javascript:location.href='obsidian://iiif-plus?url='+encodeURIComponent(location.href)
 ```
 
-This works with the pages of Gallica and with the address of any IIIF manifest.
-For a server you have not used yet, the plugin shows the address and waits for
-you to confirm.
+This works with the address of any IIIF manifest, and with that of a reading
+page when one of these is true:
+
+- The library is Gallica, Mandragore, Digital Bodleian, MDZ (Munich), Heidelberg,
+  Cambridge, the Internet Archive, Yale or the BVMM.
+- The page links its manifest, as those of Biblissima, the Vatican, e-codices and
+  Stanford do.
+
+A record of Mandragore opens with the illumination already framed, when the
+record says where it is. For a library outside the first list, the plugin shows
+the address and waits for you to confirm.
 
 ## Commands
 
@@ -169,7 +177,7 @@ otherwise. The text of the note is never touched.
 ## What the plugin sends and stores
 
 - It contacts only the institutions whose addresses you give it, and the
-  servers their manifests point to. Nothing else: no account, no statistics.
+  servers their pages and manifests point to. Nothing else: no account, no statistics.
 - The image of a fragment is copied to your vault. You can turn this off in the
   settings; check that the terms of use of the institution allow it. Other
   images, and the small pictures of your documents, are loaded from the

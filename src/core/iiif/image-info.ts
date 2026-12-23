@@ -39,7 +39,11 @@ export function parseImageInfo(raw: unknown): ImageInfo {
   const profile = Array.isArray(o["profile"]) ? o["profile"] : [o["profile"]];
   const context = JSON.stringify(o["@context"] ?? "");
   const apiVersion: IIIFImageApiVersion =
-    context.includes("/image/3/") || o["type"] === "ImageService3" ? "3" : "2";
+    context.includes("/image/3/") || o["type"] === "ImageService3"
+      ? "3"
+      : /image-api\/1|\/image\/1\//.test(context)
+        ? "1"
+        : "2";
 
   let level: number | undefined;
   const features = new Set<string>();

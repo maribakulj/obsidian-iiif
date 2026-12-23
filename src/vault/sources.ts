@@ -1,9 +1,10 @@
 import { TFile, TFolder, type Vault } from "obsidian";
 import type { PluginContext } from "../context.ts";
-import type { RequestOptions } from "../core/http/client.ts";
-import { manifestAddress } from "../core/iiif/address.ts";
+import { HttpError, type RequestOptions } from "../core/http/client.ts";
+import { manifestAddress, pageAt, type Place, placeOf } from "../core/iiif/address.ts";
 import { parseManifest } from "../core/iiif/parser.ts";
-import type { IIIFManifest } from "../core/iiif/types.ts";
+import type { IIIFCanvas, IIIFManifest, Rect } from "../core/iiif/types.ts";
+import { readWebPage } from "../core/iiif/web-page.ts";
 import { sha256 } from "../core/util/hash.ts";
 import { ensureFolder } from "./files.ts";
 
@@ -12,6 +13,8 @@ export interface LoadedManifest {
   url: string;
   /** Exact text received from the server. */
   text: string;
+  /** What the address showed, when it was that of a page being read. */
+  start?: { canvas: IIIFCanvas; box?: Rect; caption?: string };
 }
 
 export async function loadManifest(
@@ -23,6 +26,42 @@ export async function loadManifest(
   const { data, text } = await ctx.http.json(address, opts);
   const manifest = parseManifest(data, { preferredLanguages: ctx.settings.preferredLanguages });
   return { manifest, url: address, text };
+}
+
+/**
+ * Open what the user is looking at: the address of a manifest, of a
+ * reading room, or of any page that links its manifest. Only for an
+ * address the user gives. A saved one goes through `loadManifest`, which
+ * never replaces a document by another.
+ */
+export async function openAddress(
+  ctx: PluginContext,
+  url: string,
+  opts: RequestOptions = {},
+): Promise<LoadedManifest> {
+  const place = placeOf(url);
+  if (place) return openPlace(ctx, place, opts);
+  // The number of a visit has no place in a request.
+  const address = url.trim().replace(/;jsessionid=[^?#]*/i, "");
+  try {
+    return await loadManifest(ctx, address, opts);
+  } catch (e) {
+    if (!(e instanceof HttpError) || !e.page) throw e;
+    return openPlace(ctx, readWebPage(e.page, address), opts);
+  }
+}
+
+async function openPlace(ctx: PluginContext, place: Place, opts: RequestOptions): Promise<LoadedManifest> {
+  const [best, ...others] = place.manifests;
+  let source: LoadedManifest;
+  try {
+    source = await loadManifest(ctx, best!, opts);
+  } catch (e) {
+    if (!(e instanceof HttpError) || e.status !== 404 || others.length === 0) throw e;
+    return openPlace(ctx, { ...place, manifests: others }, opts);
+  }
+  const canvas = pageAt(place.view, source.manifest.canvases);
+  return canvas ? { ...source, start: { canvas, box: place.box, caption: place.caption } } : source;
 }
 
 // ---------- Source notes ----------
@@ -72,10 +111,13 @@ function thumbnailOf(ctx: PluginContext, file: TFile, fm: Record<string, unknown
   return remote && /^https?:/i.test(remote) ? remote : undefined;
 }
 
-/** An address that leads nowhere the user has not been, or to Gallica. */
+/** An address of a library the plugin knows, or of a document of the vault. */
 export function isTrustedAddress(ctx: PluginContext, url: string): boolean {
-  const address = manifestAddress(url);
-  return address !== url.trim() || findSourceNote(ctx, address) !== null;
+  return (
+    placeOf(url) !== null ||
+    /^https:\/\/mandragore\.bnf\.fr\//i.test(url.trim()) ||
+    findSourceNote(ctx, url.trim()) !== null
+  );
 }
 
 /**

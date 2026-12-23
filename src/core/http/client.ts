@@ -26,7 +26,12 @@ export interface RequestOptions {
 }
 
 export class HttpError extends Error {
-  constructor(message: string, readonly status?: number) {
+  constructor(
+    message: string,
+    readonly status?: number,
+    /** The web page received where data was expected. */
+    readonly page?: string,
+  ) {
     super(message);
     this.name = "HttpError";
   }
@@ -110,6 +115,8 @@ export class HttpClient {
         html
           ? "the address returns a web page, not IIIF data. Look for a “IIIF manifest” link on it"
           : "the answer is not valid JSON",
+        undefined,
+        html ? text : undefined,
       );
     }
   }

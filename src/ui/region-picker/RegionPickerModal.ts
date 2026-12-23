@@ -7,7 +7,6 @@ import {
   imageToCanvas,
   visibleImageArea,
 } from "../../core/iiif/canvas-geometry.ts";
-import { pageInAddress } from "../../core/iiif/address.ts";
 import type { ImageInfo } from "../../core/iiif/image-info.ts";
 import type { IIIFCanvas, IIIFPaintedImage, Rect } from "../../core/iiif/types.ts";
 import { regionUrl } from "../../core/note/region-snippet.ts";
@@ -20,7 +19,7 @@ import {
 } from "../../core/transcripts/page-text.ts";
 import { formatError } from "../../core/util/errors.ts";
 import { loadImageInfo } from "../../vault/image-info.ts";
-import { isTrustedAddress, listSourceNotes, loadManifest, type LoadedManifest } from "../../vault/sources.ts";
+import { isTrustedAddress, listSourceNotes, type LoadedManifest, openAddress } from "../../vault/sources.ts";
 import { renderCanvasGrid } from "../shared/canvas-grid.ts";
 import { ADDRESS_HELP, ADDRESS_NAME, IIIFModal } from "../shared/modal.ts";
 import { renderPageText } from "./page-text.ts";
@@ -48,6 +47,8 @@ interface CanvasStep {
   canvas: IIIFCanvas;
   imageIndex: number;
   region: Rect | null;
+  /** Detail the address pointed to, on the canvas; shown once. */
+  box?: Rect;
   caption: string;
   text: string;
   /** The text was changed by hand: do not replace it. */
@@ -96,11 +97,11 @@ export class RegionPickerModal extends IIIFModal {
       immediately: arrived && isTrustedAddress(this.ctx, this.url),
       load: async (url) => {
         this.url = url;
-        this.source = await loadManifest(this.ctx, url, { signal: this.signal });
+        this.source = await openAddress(this.ctx, url, { signal: this.signal });
         this.step = null;
         this.grid.page = 1;
-        const page = pageInAddress(url, this.source.manifest.canvases);
-        if (page) this.pick(this.source, page);
+        const { start } = this.source;
+        if (start) this.pick(this.source, start.canvas, start);
         else this.render();
       },
     });
@@ -126,10 +127,18 @@ export class RegionPickerModal extends IIIFModal {
     ]);
   }
 
-  private pick(source: LoadedManifest, canvas: IIIFCanvas): void {
+  private pick(source: LoadedManifest, canvas: IIIFCanvas, start?: LoadedManifest["start"]): void {
     // Coming back to the same canvas keeps the region already drawn.
     if (this.step?.canvas !== canvas) {
-      this.step = { canvas, imageIndex: 0, region: null, caption: "", text: "", textEdited: false };
+      this.step = {
+        canvas,
+        imageIndex: 0,
+        region: null,
+        box: start?.box,
+        caption: start?.caption ?? "",
+        text: "",
+        textEdited: false,
+      };
     }
     void this.renderRegion(source, this.step);
   }
@@ -174,6 +183,8 @@ export class RegionPickerModal extends IIIFModal {
     status.remove();
 
     const geometry = geometryOf(canvas, painted, { w: info.width, h: info.height });
+    if (step.box) step.region ??= canvasToImage(step.box, geometry);
+    step.box = undefined;
     const defaultCaption = (): string =>
       step.text.trim()
         ? `${excerpt(step.text)} (${canvas.label})`
