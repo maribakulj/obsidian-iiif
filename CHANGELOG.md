@@ -5,6 +5,15 @@ documented here.
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- The description no longer limits the plugin to manuscripts, prints and
+  archives: it works with any image a library, museum or archive publishes
+  with IIIF.
+- IIIF++ is in the Obsidian Community directory: install it from
+  *Settings → Community plugins*.
+
 ## [2.3.0] — from the page you are reading
 
 ### Added

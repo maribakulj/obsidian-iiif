@@ -3,7 +3,7 @@
   "name": "IIIF++",
   "version": "2.3.0",
   "minAppVersion": "1.4.4",
-  "description": "Import IIIF manifests as notes, cut out image regions, and keep digitized manuscripts, prints and archives citable.",
+  "description": "Import IIIF manifests from libraries, museums and archives as notes, cut out image regions, and keep every detail citable.",
   "author": "maribakulj",
   "authorUrl": "https://github.com/maribakulj",
   "isDesktopOnly": false
